@@ -6,6 +6,7 @@ export interface IUser extends Document {
   photo?: string; // Profile photo URL
   firstName?: string; // User's first name
   lastName?: string; // User's last name
+  username?: string; // User's first name
   isAdmin: boolean; // Whether the user is an admin
   favorites: Schema.Types.ObjectId[]; // Array of favorite interview questions
   createdAt: Date; // Timestamp when the user was created
@@ -18,7 +19,8 @@ const UserSchema = new Schema<IUser>(
     email: { type: String, required: true, unique: true }, // User's email
     photo: { type: String }, // Profile photo URL
     firstName: { type: String }, // User's first name
-    lastName: { type: String }, // User's last name
+    lastName: { type: String }, 
+    username: { type: String },// User's last name
     isAdmin: { type: Boolean, default: false }, // Whether the user is an admin
     favorites: [
       {
