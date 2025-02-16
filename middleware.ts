@@ -10,6 +10,7 @@ const isPublicRoute = createRouteMatcher([
   "/contact",
 ]);
 
+export default clerkMiddleware()
 // const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
 
 // export default clerkMiddleware(async (auth, req) => {
