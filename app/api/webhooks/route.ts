@@ -55,5 +55,8 @@ export async function POST(req: Request) {
   if(evt.type === 'user.created'){
     console.log('userId', evt.data.id)
   }
+  if(evt.type === 'user.deleted'){
+    console.log('User deleted')
+  }
   return new Response('Webhook received', { status: 200 })
 }
