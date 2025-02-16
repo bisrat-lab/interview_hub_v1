@@ -10,17 +10,17 @@ const isPublicRoute = createRouteMatcher([
   "/contact",
 ]);
 
-const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
+// const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
 
-export default clerkMiddleware(async (auth, req) => {
-  if (isAdminRoute(req)) {
-    const user = await auth.protect();
-    if (user.sessionClaims.role !== "admin") return notFound();
-  }
-  if (!isPublicRoute(req)) {
-    await auth.protect();
-  }
-});
+// export default clerkMiddleware(async (auth, req) => {
+//   if (isAdminRoute(req)) {
+//     const user = await auth.protect();
+//     if (user.sessionClaims.role !== "admin") return notFound();
+//   }
+//   if (!isPublicRoute(req)) {
+//     await auth.protect();
+//   }
+// });
 
 export const config = {
   matcher: [
