@@ -50,6 +50,9 @@ const Navbar = () => {
                 <Link href="/interview" className=" px-3 py-2">
                   Interview
                 </Link>
+                <Link href="/interview" className=" px-3 py-2">
+                  My Favorites
+                </Link>
                 <SignedIn>
                   <UserButton />
                 </SignedIn>

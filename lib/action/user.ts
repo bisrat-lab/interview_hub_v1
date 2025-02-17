@@ -9,11 +9,11 @@ interface UserData {
     image_url: string | null; // Allow null
     email_addresses: { email_address: string }[];
     username: string | null; // Allow null
-    role : 'Admin' | 'user'
+    role : 'admin' | 'user'
   }
 
   export const createOrUpdateUser = async (userData: UserData) => {
-    const { id, first_name, last_name, image_url, email_addresses, username } = userData;
+    const { id, first_name, last_name, image_url, email_addresses, username, role } = userData;
   
     try {
       await connectToDatabase(); // Ensure database connection
@@ -28,6 +28,7 @@ interface UserData {
             photo: image_url,
             email: email_addresses[0].email_address, // Use the first email address
             username,
+            role : role || "user",
           },
         },
         { new: true, upsert: true } // Return the updated document, or create if it doesn't exist

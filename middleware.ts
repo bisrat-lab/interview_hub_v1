@@ -18,9 +18,8 @@ export default clerkMiddleware(async (auth, req) => {
   // Protect admin routes
   if (isAdminRoute(req)) {
     const user = await auth.protect();
-    console.log("+++++++++++++++++++++++",user.sessionClaims);
     // Check if the user is an admin using publicMetadata
-    if (user.sessionClaims.role !== 'admin') {
+    if (user.sessionClaims.role !== "admin") {
       return notFound(); // Return 404 for non-admin users
     }
   }
