@@ -9,6 +9,7 @@ interface UserData {
     image_url: string | null; // Allow null
     email_addresses: { email_address: string }[];
     username: string | null; // Allow null
+    role : 'Admin' | 'user'
   }
 
   export const createOrUpdateUser = async (userData: UserData) => {

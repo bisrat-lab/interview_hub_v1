@@ -76,13 +76,14 @@ export async function POST(req: Request) {
         image_url,
         email_addresses,
         username,
+        role : 'user'
       });
       if (user && eventType === "user.created") {
         try {
           await client.users.updateUserMetadata(id, {
             publicMetadata: {
               userMongoId: user._id,
-              isAdmin: user.isAdmin,
+              role: user.role,
             },
           });
         } catch (error) {
