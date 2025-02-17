@@ -11,31 +11,25 @@ const isPublicRoute = createRouteMatcher([
   "/contact",
 ]);
 
+const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
 
- const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
+//  export default clerkMiddleware()
+export default clerkMiddleware(async (auth, req) => {
+  // Protect admin routes
+  if (isAdminRoute(req)) {
+    const user = await auth.protect();
+    console.log(user.sessionClaims);
+    // Check if the user is an admin using publicMetadata
+    if (user.sessionClaims.isAdmin !== true) {
+      return notFound(); // Return 404 for non-admin users
+    }
+  }
 
- export default clerkMiddleware()
-//  export default clerkMiddleware(async (auth, req) => {
-//   // Allow access to public routes
-//   if (isPublicRoute(req)) return;
-
-//   // Protect admin routes
-//   if (isAdminRoute(req)) {
-//     const user = await auth.protect();
-
-//     // Check if the user is an admin using publicMetadata
-//     if (user.sessionClaims.isAdmin !== true) {
-//       return notFound(); // Return 404 for non-admin users
-//     }
-//   }
-
-//   // Protect all other routes (require authentication)
-//   if (!isPublicRoute(req)) {
-//     await auth.protect();
-//   }
-// });
-
-
+  // Protect all other routes (require authentication)
+  if (!isPublicRoute(req)) {
+    await auth.protect();
+  }
+});
 
 export const config = {
   matcher: [
