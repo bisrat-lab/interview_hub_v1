@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
+import Navbar from "@/components/NavBar/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ClerkProvider } from "@clerk/nextjs";
 
@@ -31,7 +31,6 @@ export default function RootLayout({
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
-          
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
@@ -39,9 +38,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <div>
-              <main >
-                {children}
-              </main>
+              <main>{children}</main>
             </div>
           </ThemeProvider>
         </body>
