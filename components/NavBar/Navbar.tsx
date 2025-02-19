@@ -37,9 +37,6 @@ const Navbar = ({ role }: NavbarProps) => {
             <Link href="/about" className="px-3 py-2">
               About
             </Link>
-            <Link href="/contact" className="px-3 py-2">
-              Contact
-            </Link>
             <Link href="/blog" className="px-3 py-2">
               Blog
             </Link>
@@ -50,8 +47,8 @@ const Navbar = ({ role }: NavbarProps) => {
                 <Link href="/admin" className="px-3 py-2">
                   Admin
                 </Link>
-                <Link href="/favorites" className="px-3 py-2">
-                  My Favorites
+                <Link href="/interview" className="px-3 py-2">
+                  Interview
                 </Link>
               </>
             )}

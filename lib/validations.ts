@@ -1,0 +1,10 @@
+import { z } from "zod";
+
+export const questionSchema = z.object({
+  question: z.string().trim().min(10, "Question must be at least 10 characters long."),
+  answer: z.string().trim().min(10, "Answer must be at least 10 characters long."),
+  category: z.string().trim().min(1, "Category is required."),
+  level: z.string().trim().min(1, "Level is required."),
+  type: z.string().trim().min(1, "Type is required."),
+  codeExample: z.string().trim().optional(),
+});

@@ -4,6 +4,7 @@ export interface IInterviewQuestion extends Document {
   question: string; // The interview question
   answer: string; // The answer to the question
   description?: string; // Additional description or explanation
+  codeExample?: string; // Code example to demonstrate the answer
   category: string; // Category (e.g., JavaScript, HTML, CSS)
   level: string; // Difficulty level (e.g., Easy, Medium, Hard)
   type: string; // Type (e.g., Technical, Behavioral)
@@ -18,6 +19,7 @@ const InterviewQuestionSchema = new Schema<IInterviewQuestion>(
     question: { type: String, required: true, index: true }, // Indexed for faster search
     answer: { type: String, required: true },
     description: { type: String },
+    codeExample: { type: String }, // New field for code examples
     category: { type: String, required: true, index: true }, // Indexed for faster filtering
     level: { type: String, required: true, index: true }, // Indexed for faster filtering
     type: { type: String, required: true, index: true }, // Indexed for faster filtering
