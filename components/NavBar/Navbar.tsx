@@ -59,8 +59,8 @@ const Navbar = ({ role }: NavbarProps) => {
                   Admin
                   <span className="absolute left-0 bottom-0 h-0.5 bg-primary w-0 transition-all duration-300 group-hover:w-full"></span>
                 </Link>
-                <Link href="/my-post" className="px-3 py-2 font-semibold relative group text-sm">
-              Posts
+                <Link href="/hub" className="px-3 py-2 font-semibold relative group text-sm">
+              My Hub
               <span className="absolute left-0 bottom-0 h-0.5 bg-primary w-0 transition-all duration-300 group-hover:w-full"></span>
             </Link>
                 <div className="relative">
@@ -125,8 +125,8 @@ const Navbar = ({ role }: NavbarProps) => {
 
             {role === "user" && (
               <>
-              <Link href="/my-post" className="px-3 py-2 font-semibold relative group text-sm">
-              Posts
+              <Link href="/hub" className="px-3 py-2 font-semibold relative group text-sm">
+              My Hub
               <span className="absolute left-0 bottom-0 h-0.5 bg-primary w-0 transition-all duration-300 group-hover:w-full"></span>
             </Link>
                 <div className="relative">
@@ -246,7 +246,7 @@ const Navbar = ({ role }: NavbarProps) => {
               About
             </Link>
             <Link
-              href="/contact"
+              href="/hub"
               className="block px-3 py-2 text-sm"
               onClick={toggleMenu}
             >
@@ -292,11 +292,11 @@ const Navbar = ({ role }: NavbarProps) => {
                   Code Challenge
                 </Link>
                 <Link
-                  href="/favorites"
+                  href="/hub"
                   className="block px-3 py-2 text-sm"
                   onClick={toggleMenu}
                 >
-                  My Favorites
+                  My Hub
                 </Link>
               </>
             )}
@@ -325,11 +325,11 @@ const Navbar = ({ role }: NavbarProps) => {
                   Code Challenge
                 </Link>
                 <Link
-                  href="/favorites"
+                  href="/hub"
                   className="block px-3 py-2 text-sm"
                   onClick={toggleMenu}
                 >
-                  My Favorites
+                  My Hub
                 </Link>
               </>
             )}

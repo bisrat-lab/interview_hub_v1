@@ -1,34 +1,12 @@
 import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  ChevronLeft,
-  PlusCircle,
-  Award,
-  Edit,
-  Baby,
-  Rocket,
-  Zap,
-  Sword,
-  Shield,
-  Star,
-  Crown,
-} from "lucide-react";
+import { ChevronLeft, PlusCircle, Award, Star } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { fetchCurrentUserQuestions } from "@/lib/user/action/userPost";
 import { currentUser } from "@clerk/nextjs/server";
-
-// Reward Level Function
-export const getRewardLevel = (points: number) => {
-  if (points < 20) return { level: "Rookie Coder", icon: <Baby className="w-6 h-6" /> };
-  if (points < 50) return { level: "Code Explorer", icon: <Rocket className="w-6 h-6" /> };
-  if (points < 100) return { level: "Bug Slayer", icon: <Zap className="w-6 h-6" /> };
-  if (points < 200) return { level: "Algorithm Ninja", icon: <Sword className="w-6 h-6" /> };
-  if (points < 500) return { level: "Stack Overflow Guru", icon: <Shield className="w-6 h-6" /> };
-  if (points < 1000) return { level: "Code Wizard", icon: <Star className="w-6 h-6" /> };
-  return { level: "Legendary Hacker", icon: <Crown className="w-6 h-6" /> };
-};
+import { getRewardLevel } from "@/components/user/RewardLevel";
 
 const UserPostsPage = async () => {
   const user = await currentUser();
@@ -59,30 +37,56 @@ const UserPostsPage = async () => {
               Welcome Back, {user?.firstName}!
             </h1>
             <p className="text-gray-100 text-sm md:text-base mb-6 max-w-2xl">
-              Share interview experiences, earn points, and level up your coding journey!
+              Share interview experiences, earn points, and level up your coding
+              journey!
             </p>
 
             {/* Reward Points and Level */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/10 p-6 rounded-lg backdrop-blur-sm shadow-inner">
               {/* Points */}
               <div className="flex flex-col items-center text-center">
-                <h2 className="text-lg font-semibold text-gray-50">Reward Points</h2>
+                <h2 className="text-lg font-semibold text-gray-50">
+                  Reward Points
+                </h2>
                 <p className="text-5xl font-bold mt-3 flex items-center gap-3">
-                  <Award className="w-10 h-10 text-yellow-400 animate-pulse" /> {totalPoints}
+                  <Award className="w-10 h-10 text-yellow-400 animate-pulse" />{" "}
+                  {totalPoints}
                 </p>
                 <p className="text-sm text-gray-100 mt-2">
-                  Next level at {totalPoints < 1000 ? getRewardLevel(totalPoints + 1).level.split(" ")[0] : "Max"}: {totalPoints < 20 ? 20 : totalPoints < 50 ? 50 : totalPoints < 100 ? 100 : totalPoints < 200 ? 200 : totalPoints < 500 ? 500 : totalPoints < 1000 ? 1000 : "Max"} points
+                  Next level at{" "}
+                  {totalPoints < 1000
+                    ? getRewardLevel(totalPoints + 1).level.split(" ")[0]
+                    : "Max"}
+                  :{" "}
+                  {totalPoints < 20
+                    ? 20
+                    : totalPoints < 50
+                    ? 50
+                    : totalPoints < 100
+                    ? 100
+                    : totalPoints < 200
+                    ? 200
+                    : totalPoints < 500
+                    ? 500
+                    : totalPoints < 1000
+                    ? 1000
+                    : "Max"}{" "}
+                  points
                 </p>
               </div>
 
               {/* Level */}
               <div className="flex flex-col items-center text-center">
-                <h2 className="text-lg font-semibold text-gray-50">Your Level</h2>
+                <h2 className="text-lg font-semibold text-gray-50">
+                  Your Level
+                </h2>
                 <Badge className="mt-2 text-lg py-2 px-4 bg-yellow-400 text-gray-900 hover:bg-yellow-500 transition-all duration-300">
-                    {icon} <span className="ml-2">{level}</span>
-                  </Badge>
+                  {icon} <span className="ml-2">{level}</span>
+                </Badge>
                 <p className="text-sm text-gray-100 mt-2">
-                  {totalPoints < 1000 ? "Keep coding to unlock more ranks!" : "You’ve reached the top!"}
+                  {totalPoints < 1000
+                    ? "Keep coding to unlock more ranks!"
+                    : "You’ve reached the top!"}
                 </p>
               </div>
             </div>
@@ -127,21 +131,27 @@ const UserPostsPage = async () => {
               <div className="space-y-3 mt-auto">
                 {/* Category */}
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  <span className="font-medium text-gray-700 dark:text-gray-200">Category:</span>{" "}
+                  <span className="font-medium text-gray-700 dark:text-gray-200">
+                    Category:
+                  </span>{" "}
                   {question.category}
                 </p>
 
                 {/* Company */}
                 {question.company && (
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    <span className="font-medium text-gray-700 dark:text-gray-200">Company:</span>{" "}
+                    <span className="font-medium text-gray-700 dark:text-gray-200">
+                      Company:
+                    </span>{" "}
                     {question.company}
                   </p>
                 )}
 
                 {/* Status Badge */}
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-gray-700 dark:text-gray-200">Status:</span>
+                  <span className="font-medium text-gray-700 dark:text-gray-200">
+                    Status:
+                  </span>
                   <span
                     className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
                       question.status === "Approved"
