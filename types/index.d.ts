@@ -108,6 +108,7 @@ export interface User {
   lastName: string;
   username: string;
   role: string;
+  posts: string;
   createdAt: string;
 }
 
@@ -128,6 +129,6 @@ export interface Post {
   updatedAt: string;
 }
 
-export interface UserListProps {
+export interface UserPostListProps {
   posts: Post[];
 }
