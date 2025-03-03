@@ -20,16 +20,19 @@ export const adminSidebarLinks = [
   }
 ];
 
+
 export const tech = [
   {
     icon: '/icons/tech/html.svg',
-    title: "HTML",
+    category: 'HTML',
+    title: "HTML5",
     questions: 120,
     likes: 150,
     description: "Master HTML interview questions with real-world examples.",
   },
   {
     icon: '/icons/tech/css.svg',
+    category: 'CSS',
     title: "CSS",
     questions: 95,
     likes: 130,
@@ -37,6 +40,7 @@ export const tech = [
   },
   {
     icon: '/icons/tech/javascript.svg',
+    category: 'Javascript',
     title: "JavaScript",
     questions: 200,
     likes: 300,
@@ -44,6 +48,7 @@ export const tech = [
   },
   {
     icon: '/icons/tech/react.svg',
+    category: 'React',
     title: "React",
     questions: 180,
     likes: 250,
@@ -51,6 +56,7 @@ export const tech = [
   },
   {
     icon: '/icons/tech/java.svg',
+    category: 'Java',
     title: "Java",
     questions: 180,
     likes: 250,
@@ -58,6 +64,7 @@ export const tech = [
   },
   {
     icon: '/icons/tech/nextjs.svg',
+    category: 'Next.js',
     title: "Next.js",
     questions: 180,
     likes: 250,
@@ -65,12 +72,126 @@ export const tech = [
   },
   {
     icon: '/icons/tech/node.svg',
+    category: 'Node',
     title: "Next.js",
     questions: 180,
     likes: 250,
     description: "Ace Next.Js interviews with hands-on practice questions.",
   },
 ]
+
+export const professions = [
+  {
+    icon: "/icons/profession/frontend.svg",
+    category: "frontend",
+    title: "Frontend Developer",
+    questions: 40,
+    likes: 150,
+    description: "Specializes in building user interfaces and client-side functionality.",
+  },
+  {
+    icon: "/icons/profession/backend.svg",
+    category: "backend",
+    title: "Backend Developer",
+    questions: 55,
+    likes: 130,
+    description: "Focuses on server-side logic, databases, and APIs.",
+  },
+  {
+    icon: "/icons/profession/fullstack.svg",
+    category: "fullstack",
+    title: "Full-Stack Developer",
+    questions: 60,
+    likes: 200,
+    description: "Handles both frontend and backend development tasks.",
+  },
+  {
+    icon: "/icons/profession/devops.svg",
+    category: "devops",
+    title: "DevOps Engineer",
+    questions: 50,
+    likes: 180,
+    description: "Automates deployment and manages infrastructure for scalable applications.",
+  },
+  {
+    icon: "/icons/profession/software.svg",
+    category: "software",
+    title: "Software Engineer",
+    questions: 70,
+    likes: 250,
+    description: "Designs and develops software applications across the development lifecycle.",
+  },
+  {
+    icon: "/icons/profession/data.svg",
+    category: "datascience",
+    title: "Data Scientist",
+    questions: 45,
+    likes: 220,
+    description: "Analyzes complex data to provide actionable insights using machine learning.",
+  },
+  {
+    icon: "/icons/profession/cloud.svg",
+    category: "cloud",
+    title: "Cloud Engineer",
+    questions: 35,
+    likes: 160,
+    description: "Manages cloud infrastructure and services for scalability and reliability.",
+  },
+  {
+    icon: "/icons/profession/mobile.svg",
+    category: "mobile",
+    title: "Mobile Developer",
+    questions: 30,
+    likes: 140,
+    description: "Develops applications for iOS and Android platforms.",
+  },
+  {
+    icon: "/icons/profession/uiux.svg",
+    category: "uiux",
+    title: "UI/UX Designer",
+    questions: 25,
+    likes: 120,
+    description: "Designs user interfaces and experiences for optimal usability.",
+  },
+  {
+    icon: "/icons/profession/cybersecurity.svg",
+    category: "cybersecurity",
+    title: "Cybersecurity Specialist",
+    questions: 40,
+    likes: 190,
+    description: "Protects systems and networks from cyber threats.",
+  },
+];
+
+
+export const language_version  = [
+  {lang : "javascript", version: "18.15.0" },
+  {lang : "typescript", version: "5.0.3" },
+  {lang : "python", version: "3.10.0" },
+  {lang : "java", version: "15.0.2" },
+  {lang : "csharp", version: "6.12.0" },
+  {lang : "php", version: "8.2.3" },
+]
+
+export const LANGUAGE_VERSIONS : { [key: string]: string } = {
+  javascript: "18.15.0",
+  typescript: "5.0.3",
+  python: "3.10.0",
+  java: "15.0.2",
+  csharp: "6.12.0",
+  php: "8.2.3",
+};
+  
+
+export const CODE_SNIPPETS: { [key: string]: string } = {
+  javascript: `\nfunction greet(name) {\n\tconsole.log("Hello, " + name + "!");\n}\n\ngreet("Alex");\n`,
+  typescript: `\ntype Params = {\n\tname: string;\n}\n\nfunction greet(data: Params) {\n\tconsole.log("Hello, " + data.name + "!");\n}\n\ngreet({ name: "Alex" });\n`,
+  python: `\ndef greet(name):\n\tprint("Hello, " + name + "!")\n\ngreet("Alex")\n`,
+  java: `\npublic class HelloWorld {\n\tpublic static void main(String[] args) {\n\t\tSystem.out.println("Hello World");\n\t}\n}\n`,
+  csharp:
+    'using System;\n\nnamespace HelloWorld\n{\n\tclass Hello { \n\t\tstatic void Main(string[] args) {\n\t\t\tConsole.WriteLine("Hello World in C#");\n\t\t}\n\t}\n}\n',
+  php: "<?php\n\n$name = 'Alex';\necho $name;\n",
+};
 
 export const interviewQuestions: InterviewQuestion[] = [
     {_id:"1",
@@ -289,4 +410,256 @@ export const interviewQuestions: InterviewQuestion[] = [
       createdBy: "65f8c8f8e4b0c1a2b3c4d5e6", // Replace with a valid ObjectId
       likes: 14,
     },
+    {_id:"11",
+      question: "What is the difference between `let`, `const`, and `var` in JavaScript?",
+      answer: "`let` and `const` are block-scoped, while `var` is function-scoped. `let` allows reassignment, but `const` does not.",
+      description: "Understanding variable declarations is fundamental in JavaScript.",
+      codeExample: `
+  // Example of let
+  let x = 10;
+  x = 20; // Valid
+  
+  // Example of const
+  const y = 30;
+  y = 40; // Error: Assignment to constant variable
+  
+  // Example of var
+  var z = 50;
+  z = 60; // Valid
+  `,
+      category: "JavaScript",
+      level: "Easy",
+      type: "Technical",
+      createdBy: "65f8c8f8e4b0c1a2b3c4d5e6", // Replace with a valid ObjectId
+      likes: 15,
+    },
+    {_id:"12",
+      question: "What is the difference between `let`, `const`, and `var` in JavaScript?",
+      answer: "`let` and `const` are block-scoped, while `var` is function-scoped. `let` allows reassignment, but `const` does not.",
+      description: "Understanding variable declarations is fundamental in JavaScript.",
+      codeExample: `
+  // Example of let
+  let x = 10;
+  x = 20; // Valid
+  
+  // Example of const
+  const y = 30;
+  y = 40; // Error: Assignment to constant variable
+  
+  // Example of var
+  var z = 50;
+  z = 60; // Valid
+  `,
+      category: "JavaScript",
+      level: "Easy",
+      type: "Technical",
+      createdBy: "65f8c8f8e4b0c1a2b3c4d5e6", // Replace with a valid ObjectId
+      likes: 15,
+    },
+    {_id:"13",
+      question: "What is the difference between `let`, `const`, and `var` in JavaScript?",
+      answer: "`let` and `const` are block-scoped, while `var` is function-scoped. `let` allows reassignment, but `const` does not.",
+      description: "Understanding variable declarations is fundamental in JavaScript.",
+      codeExample: `
+  // Example of let
+  let x = 10;
+  x = 20; // Valid
+  
+  // Example of const
+  const y = 30;
+  y = 40; // Error: Assignment to constant variable
+  
+  // Example of var
+  var z = 50;
+  z = 60; // Valid
+  `,
+      category: "JavaScript",
+      level: "Easy",
+      type: "Technical",
+      createdBy: "65f8c8f8e4b0c1a2b3c4d5e6", // Replace with a valid ObjectId
+      likes: 15,
+    },
+    {_id:"14",
+      question: "What is the difference between `let`, `const`, and `var` in JavaScript?",
+      answer: "`let` and `const` are block-scoped, while `var` is function-scoped. `let` allows reassignment, but `const` does not.",
+      description: "Understanding variable declarations is fundamental in JavaScript.",
+      codeExample: `
+  // Example of let
+  let x = 10;
+  x = 20; // Valid
+  
+  // Example of const
+  const y = 30;
+  y = 40; // Error: Assignment to constant variable
+  
+  // Example of var
+  var z = 50;
+  z = 60; // Valid
+  `,
+      category: "JavaScript",
+      level: "Easy",
+      type: "Technical",
+      createdBy: "65f8c8f8e4b0c1a2b3c4d5e6", // Replace with a valid ObjectId
+      likes: 15,
+    },
+    {_id:"15",
+      question: "What is the difference between `let`, `const`, and `var` in JavaScript?",
+      answer: "`let` and `const` are block-scoped, while `var` is function-scoped. `let` allows reassignment, but `const` does not.",
+      description: "Understanding variable declarations is fundamental in JavaScript.",
+      codeExample: `
+  // Example of let
+  let x = 10;
+  x = 20; // Valid
+  
+  // Example of const
+  const y = 30;
+  y = 40; // Error: Assignment to constant variable
+  
+  // Example of var
+  var z = 50;
+  z = 60; // Valid
+  `,
+      category: "JavaScript",
+      level: "Easy",
+      type: "Technical",
+      createdBy: "65f8c8f8e4b0c1a2b3c4d5e6", // Replace with a valid ObjectId
+      likes: 15,
+    },
+    {_id:"16",
+      question: "What is the difference between `let`, `const`, and `var` in JavaScript?",
+      answer: "`let` and `const` are block-scoped, while `var` is function-scoped. `let` allows reassignment, but `const` does not.",
+      description: "Understanding variable declarations is fundamental in JavaScript.",
+      codeExample: `
+  // Example of let
+  let x = 10;
+  x = 20; // Valid
+  
+  // Example of const
+  const y = 30;
+  y = 40; // Error: Assignment to constant variable
+  
+  // Example of var
+  var z = 50;
+  z = 60; // Valid
+  `,
+      category: "JavaScript",
+      level: "Easy",
+      type: "Technical",
+      createdBy: "65f8c8f8e4b0c1a2b3c4d5e6", // Replace with a valid ObjectId
+      likes: 15,
+    },
   ];
+
+
+  export const CodeChallengeData = [
+    {
+      "title": "Reverse a String",
+      "description": "Write a function that takes a string as input and returns the string reversed.",
+      "difficulty": "Easy",
+      "examples": "Input: 'hello'\nOutput: 'olleh'",
+      "starterCode": "function reverseString(str) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "'hello'", "output": "'olleh'" },
+        { "input": "'world'", "output": "'dlrow'" }
+      ]
+    },
+    {
+      "title": "Two Sum",
+      "description": "Given an array of integers and a target sum, return the indices of the two numbers that add up to the target.",
+      "difficulty": "Easy",
+      "examples": "Input: [2, 7, 11, 15], target = 9\nOutput: [0, 1]",
+      "starterCode": "function twoSum(nums, target) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "[2, 7, 11, 15], 9", "output": "[0, 1]" },
+        { "input": "[3, 2, 4], 6", "output": "[1, 2]" }
+      ]
+    },
+    {
+      "title": "Palindrome Check",
+      "description": "Write a function to check if a given string is a palindrome.",
+      "difficulty": "Easy",
+      "examples": "Input: 'racecar'\nOutput: true",
+      "starterCode": "function isPalindrome(str) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "'racecar'", "output": "true" },
+        { "input": "'hello'", "output": "false" }
+      ]
+    },
+    {
+      "title": "FizzBuzz",
+      "description": "Write a program that prints the numbers from 1 to 100. But for multiples of 3, print 'Fizz' instead of the number, and for multiples of 5, print 'Buzz'. For numbers that are multiples of both 3 and 5, print 'FizzBuzz'.",
+      "difficulty": "Easy",
+      "examples": "Input: 15\nOutput: ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz']",
+      "starterCode": "function fizzBuzz(n) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "15", "output": "['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz']" },
+        { "input": "5", "output": "['1', '2', 'Fizz', '4', 'Buzz']" }
+      ]
+    },
+    {
+      "title": "Linked List Cycle",
+      "description": "Given a linked list, determine if it has a cycle in it.",
+      "difficulty": "Medium",
+      "examples": "Input: head = [3, 2, 0, -4], pos = 1\nOutput: true",
+      "starterCode": "function hasCycle(head) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "[3, 2, 0, -4], 1", "output": "true" },
+        { "input": "[1, 2], 0", "output": "false" }
+      ]
+    },
+    {
+      "title": "Binary Search",
+      "description": "Implement a binary search algorithm to find the index of a target value in a sorted array.",
+      "difficulty": "Medium",
+      "examples": "Input: [1, 2, 3, 4, 5], target = 4\nOutput: 3",
+      "starterCode": "function binarySearch(nums, target) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "[1, 2, 3, 4, 5], 4", "output": "3" },
+        { "input": "[1, 2, 3, 4, 5], 6", "output": "-1" }
+      ]
+    },
+    {
+      "title": "Merge Two Sorted Lists",
+      "description": "Merge two sorted linked lists and return it as a new sorted list.",
+      "difficulty": "Medium",
+      "examples": "Input: l1 = [1, 2, 4], l2 = [1, 3, 4]\nOutput: [1, 1, 2, 3, 4, 4]",
+      "starterCode": "function mergeTwoLists(l1, l2) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "[1, 2, 4], [1, 3, 4]", "output": "[1, 1, 2, 3, 4, 4]" },
+        { "input": "[], [0]", "output": "[0]" }
+      ]
+    },
+    {
+      "title": "Longest Substring Without Repeating Characters",
+      "description": "Given a string, find the length of the longest substring without repeating characters.",
+      "difficulty": "Medium",
+      "examples": "Input: 'abcabcbb'\nOutput: 3",
+      "starterCode": "function lengthOfLongestSubstring(s) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "'abcabcbb'", "output": "3" },
+        { "input": "'bbbbb'", "output": "1" }
+      ]
+    },
+    {
+      "title": "Valid Parentheses",
+      "description": "Given a string containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.",
+      "difficulty": "Easy",
+      "examples": "Input: '()[]{}'\nOutput: true",
+      "starterCode": "function isValid(s) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "'()[]{}'", "output": "true" },
+        { "input": "'(]'", "output": "false" }
+      ]
+    },
+    {
+      "title": "Maximum Subarray",
+      "description": "Given an integer array, find the contiguous subarray (containing at least one number) which has the largest sum and return its sum.",
+      "difficulty": "Medium",
+      "examples": "Input: [-2, 1, -3, 4, -1, 2, 1, -5, 4]\nOutput: 6",
+      "starterCode": "function maxSubArray(nums) {\n  // Your code here\n}",
+      "testCases": [
+        { "input": "[-2, 1, -3, 4, -1, 2, 1, -5, 4]", "output": "6" },
+        { "input": "[1]", "output": "1" }
+      ]
+    }
+  ]

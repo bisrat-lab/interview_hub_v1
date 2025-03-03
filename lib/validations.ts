@@ -6,5 +6,19 @@ export const questionSchema = z.object({
   category: z.string().trim().min(1, "Category is required."),
   level: z.string().trim().min(1, "Level is required."),
   type: z.string().trim().min(1, "Type is required."),
+  interview: z.string().trim().min(1, "Interview Type is required."),
   codeExample: z.string().trim().optional(),
+});
+
+
+
+export const userQuestionSchema = z.object({
+  question: z.string().trim().min(10, "Question must be at least 10 characters long."),
+  answer: z.string().trim().optional(),
+  category: z.string().trim().min(1, "Category is required."),
+  level: z.string().trim().min(1, "Level is required."),
+  type: z.string().trim().min(1, "Type is required."),
+  interview: z.string().trim().min(1, "Interview Type is required."),
+  codeExample: z.string().trim().optional(),
+  company: z.string().trim().optional(),
 });

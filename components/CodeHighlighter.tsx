@@ -1,4 +1,4 @@
-// components/CodeHighlighter.tsx
+'use client'
 import React, { useEffect } from 'react';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-javascript'; // JavaScript
@@ -11,7 +11,6 @@ interface CodeHighlighterProps {
 
 const CodeHighlighter: React.FC<CodeHighlighterProps> = ({ code, language }) => {
   useEffect(() => {
-    // Highlight code when the component mounts or updates
     Prism.highlightAll();
   }, [code, language]);
 

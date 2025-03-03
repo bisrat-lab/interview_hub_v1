@@ -1,4 +1,4 @@
-
+import { Types } from "mongoose";
 
 export interface InterviewQuestion {
     _id: string; // MongoDB ObjectId as string
@@ -45,4 +45,89 @@ export interface SelectFieldProps {
   error?: string;
   placeholder?: string;
   required?: boolean;
+}
+
+export interface InterviewQuestion {
+  question: string;
+  answer: string;
+  category: string;
+  level: string;
+  type: string;
+  codeExample?: string;
+}
+
+
+
+
+
+
+export interface IInterviewQuestion {
+  question: string;
+  answer: string;
+  description?: string;
+  codeExample?: string;
+  category: string;
+  level: string;
+  type: string;
+  createdBy: Types.ObjectId; // Reference to the User model
+  likes?: number;
+}
+
+export interface CreateInterviewParams {
+  question: string;
+  answer: string;
+  description?: string;
+  codeExample?: string;
+  category: string;
+  level: string;
+  type: string;
+  interview: string;
+  createdBy: string; // User ID as a string
+}
+
+
+export interface CreateUserInterviewParams {
+  question: string;
+  answer?: string;
+  description?: string;
+  codeExample?: string;
+  category: string;
+  level: string;
+  type: string;
+  interview: string;
+  status: string;
+  company ?:string;
+  createdBy: string; // User ID as a string
+}
+
+export interface User {
+  clerkId: string;
+  email: string;
+  photo: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+  role: string;
+  createdAt: string;
+}
+
+export interface UserListProps {
+  users: User[];
+}
+
+// types.ts
+export interface Post {
+  _id: string;
+  question: string;
+  answer?: string;
+  category: string;
+  company?: string;
+  status: "Pending" | "Approved" | "Rejected";
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserListProps {
+  posts: Post[];
 }

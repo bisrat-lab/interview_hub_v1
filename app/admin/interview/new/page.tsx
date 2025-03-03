@@ -7,8 +7,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import QuestionForm from '@/components/adminComponent/Forms/QuestionForm';
+import { getCurrentUserRole } from '@/lib/clerk/getCurentRole';
 
-const page = () => {
+const page = async() => {
+  const {userId}  = await getCurrentUserRole();
+  
   return (
     <div className="p-6 ">
       {/* Back Button */}
@@ -24,7 +27,7 @@ const page = () => {
 
         {/* Individual Question Form */}
         <div className=' border p-7 rounded-lg bg-white dark:bg-slate-900'>
-        <QuestionForm />
+        <QuestionForm userId={userId} />
 
         </div>
 

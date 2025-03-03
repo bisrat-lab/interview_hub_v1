@@ -1,0 +1,82 @@
+import React from "react";
+import { connectToDatabase } from "@/lib/mongoDb/mongoose";
+import User from "@/lib/models/user.model";
+import Link from "next/link";
+
+import InterviewList from "@/components/InterviewList";
+import InterviewQuestion from "@/lib/models/InterviewQuestion.model";
+
+import { Button } from "@/components/ui/button";
+import { auth } from "@clerk/nextjs/server";
+
+interface IInterviewQuestion {
+  _id: string;
+  question: string;
+  answer: string;
+  description?: string;
+  codeExample?: string;
+  category: string;
+  level: string;
+  type: string;
+  createdBy: string;
+  likes: number;
+}
+
+const fetchQuestions = async () => {
+  await connectToDatabase();
+  const question = await InterviewQuestion.find({}).lean();
+  return JSON.parse(JSON.stringify(question));
+};
+
+const fetchUserFavorites = async (userId: string | any) => {
+  await connectToDatabase();
+  const user = await User.findOne({ clerkId: userId });
+
+  // Extract the $oid values from the favorites array and convert them to strings
+  const favorites = user?.favorites.map((fav: any) => fav.toString()) || [];
+
+  return favorites;
+};
+
+const InterviewCategoryPage = async ({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}) => {
+  const { userId } = await auth();
+  // const { userId } = await getCurrentUserRole();
+  const { category } = await params;
+
+  const interviewQuestions = await fetchQuestions();
+  const userFavorites = userId ? await fetchUserFavorites(userId) : [];
+
+  // console.log("User Favorites:", userFavorites);
+
+  // Filter questions based on the category
+  const filteredQuestions = interviewQuestions.filter(
+    (question: any) => question.category === category
+  );
+
+  return (
+    <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
+      {/* Back Button */}
+      <div className="mb-6">
+        <Button asChild className="inline-block px-4 py-2  rounded">
+          <Link href="/interview/language-specific">Back to Categories </Link>
+        </Button>
+      </div>
+
+      <h1 className="text-3xl font-bold text-center mb-8">
+        {category} Interview Questions
+      </h1>
+
+      <InterviewList
+        InterviewData={filteredQuestions}
+        category={category}
+        userFavorites={userFavorites}
+      />
+    </div>
+  );
+};
+
+export default InterviewCategoryPage;

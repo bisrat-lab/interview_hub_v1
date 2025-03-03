@@ -6,7 +6,7 @@ import { Input } from '../ui/input'
 const Footer = () => {
   return (
     <footer className="bg-gray-800 text-white py-12">
-    <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+    <div className="container mx-auto  grid grid-cols-1 md:grid-cols-4 gap-8  max-w-7xl px-4 md:px-6 lg:px-8 py-8">
       <div>
         <h3 className="text-lg font-bold mb-4">InterviewPrep</h3>
         <p className="text-sm text-gray-400">

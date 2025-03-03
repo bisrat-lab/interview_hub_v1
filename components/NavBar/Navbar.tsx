@@ -12,10 +12,19 @@ interface NavbarProps {
 
 const Navbar = ({ role }: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isInterviewDropdownOpen, setIsInterviewDropdownOpen] = useState(false);
 
   // Toggle mobile menu
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
+  };
+
+  const toggleInterviewDropdown = () => {
+    setIsInterviewDropdownOpen(!isInterviewDropdownOpen);
+  };
+
+  const closeDropdown = () => {
+    setIsInterviewDropdownOpen(false);
   };
 
   return (
@@ -34,29 +43,143 @@ const Navbar = ({ role }: NavbarProps) => {
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-4">
             <ThemeToggle />
-            <Link href="/about" className="px-3 py-2">
-              About
-            </Link>
-            <Link href="/blog" className="px-3 py-2">
+            
+            <Link href="/blog" className="px-3 py-2 font-semibold relative group text-sm">
               Blog
+              <span className="absolute left-0 bottom-0 h-0.5 bg-primary w-0 transition-all duration-300 group-hover:w-full"></span>
             </Link>
 
             {/* Role-Based Menu Items */}
             {role === "admin" && (
               <>
-                <Link href="/admin" className="px-3 py-2">
+                <Link
+                  href="/admin"
+                  className="px-3 py-2 font-semibold relative group text-sm"
+                >
                   Admin
+                  <span className="absolute left-0 bottom-0 h-0.5 bg-primary w-0 transition-all duration-300 group-hover:w-full"></span>
                 </Link>
-                <Link href="/interview" className="px-3 py-2">
+                <Link href="/my-post" className="px-3 py-2 font-semibold relative group text-sm">
+              Posts
+              <span className="absolute left-0 bottom-0 h-0.5 bg-primary w-0 transition-all duration-300 group-hover:w-full"></span>
+            </Link>
+                <div className="relative">
+                  <button
+                    onClick={toggleInterviewDropdown}
+                    className="px-3 py-2 focus:outline-none flex items-center font-semibold text-sm"
+                  >
+                    Interview Prep
+                    <svg
+                      className={`ml-2 h-4 w-4 transition-transform ${
+                        isInterviewDropdownOpen ? "rotate-180" : ""
+                      }`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </button>
+                  {isInterviewDropdownOpen && (
+                    <div className="absolute mt-2 w-64 bg-white dark:bg-gray-800 shadow-lg rounded-lg z-50">
+                      <Link
+                        href="/interview/by-profession"
+                        onClick={closeDropdown}
+                        className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      >
+                        <p className="font-semibold text-sm mb-1">Role-Based</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          Questions tailored for specific roles like Frontend,
+                          Backend, and Full-Stack Developers.
+                        </p>
+                      </Link>
+                      <hr />
+                      <Link
+                        href="/interview/language-specific"
+                        onClick={closeDropdown}
+                        className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      >
+                        <p className="font-semibold text-sm mb-1">Language-Specific </p>
+                        <p className="text-xs  text-gray-500 dark:text-gray-400">
+                          Questions focused on programming languages like
+                          JavaScript, Python, and more.
+                        </p>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+                {/* <Link href="/interview" className="px-3 py-2">
                   Interview
+                </Link> */}
+                <Link href="/code-challenge" className="px-3 py-2 font-semibold relative group text-sm">
+                  Code Challenge
+                  <span className="absolute left-0 bottom-0 h-0.5 bg-primary w-0 transition-all duration-300 group-hover:w-full"></span>
                 </Link>
               </>
             )}
 
             {role === "user" && (
               <>
-                <Link href="/interview" className="px-3 py-2">
-                  Interview
+              <Link href="/my-post" className="px-3 py-2 font-semibold relative group text-sm">
+              Posts
+              <span className="absolute left-0 bottom-0 h-0.5 bg-primary w-0 transition-all duration-300 group-hover:w-full"></span>
+            </Link>
+                <div className="relative">
+                  <button
+                    onClick={toggleInterviewDropdown}
+                    className="px-3 py-2 focus:outline-none flex items-center font-semibold "
+                  >
+                    Interview Prep
+                    <svg
+                      className={`ml-2 h-4 w-4 transition-transform ${
+                        isInterviewDropdownOpen ? "rotate-180" : ""
+                      }`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </button>
+                  {isInterviewDropdownOpen && (
+                    <div className="absolute mt-2 w-64 bg-white dark:bg-gray-800 shadow-lg rounded-lg z-50">
+                      <Link
+                        href="/interview/by-profession"
+                        onClick={closeDropdown}
+                        className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      >
+                        <p className="font-semibold">Role-Based</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          Questions tailored for specific roles like Frontend,
+                          Backend, and Full-Stack Developers.
+                        </p>
+                      </Link>
+                      <Link
+                        href="/interview/language-specific"
+                        onClick={closeDropdown}
+                        className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      >
+                        <p className="font-semibold">Language-Specific </p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          Questions focused on programming languages like
+                          JavaScript, Python, and more.
+                        </p>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+                <Link href="/code-challenge" className="px-3 py-2">
+                  Code Challenge
                 </Link>
                 <Link href="/favorites" className="px-3 py-2">
                   My Favorites
@@ -117,19 +240,23 @@ const Navbar = ({ role }: NavbarProps) => {
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             <Link
               href="/about"
-              className="block px-3 py-2"
+              className="block px-3 py-2 text-sm"
               onClick={toggleMenu}
             >
               About
             </Link>
             <Link
               href="/contact"
-              className="block px-3 py-2"
+              className="block px-3 py-2 text-sm"
               onClick={toggleMenu}
             >
               Contact
             </Link>
-            <Link href="/blog" className="block px-3 py-2" onClick={toggleMenu}>
+            <Link
+              href="/blog"
+              className="block px-3 py-2 text-sm"
+              onClick={toggleMenu}
+            >
               Blog
             </Link>
 
@@ -138,14 +265,35 @@ const Navbar = ({ role }: NavbarProps) => {
               <>
                 <Link
                   href="/admin"
-                  className="block px-3 py-2"
+                  className="block px-3 py-2 text-sm"
                   onClick={toggleMenu}
                 >
                   Admin
                 </Link>
                 <Link
+                  href="/by-profession"
+                  className="block px-3 py-2 text-sm"
+                  onClick={toggleMenu}
+                >
+                  Role-Based Questions
+                </Link>
+                <Link
+                  href="/interview"
+                  className="block px-3 py-2 text-sm"
+                  onClick={toggleMenu}
+                >
+                  Language-Specific Questions
+                </Link>
+                <Link
+                  href="/code-challenge"
+                  className="block px-3 py-2 text-sm"
+                  onClick={toggleMenu}
+                >
+                  Code Challenge
+                </Link>
+                <Link
                   href="/favorites"
-                  className="block px-3 py-2"
+                  className="block px-3 py-2 text-sm"
                   onClick={toggleMenu}
                 >
                   My Favorites
@@ -156,15 +304,29 @@ const Navbar = ({ role }: NavbarProps) => {
             {role === "user" && (
               <>
                 <Link
-                  href="/interview"
-                  className="block px-3 py-2"
+                  href="/by-profession"
+                  className="block px-3 py-2 text-sm"
                   onClick={toggleMenu}
                 >
-                  Interview
+                  Role-Based Questions
+                </Link>
+                <Link
+                  href="/interview"
+                  className="block px-3 py-2 text-sm"
+                  onClick={toggleMenu}
+                >
+                  Language-Specific Questions
+                </Link>
+                <Link
+                  href="/code-challenge"
+                  className="block px-3 py-2 text-sm"
+                  onClick={toggleMenu}
+                >
+                  Code Challenge
                 </Link>
                 <Link
                   href="/favorites"
-                  className="block px-3 py-2"
+                  className="block px-3 py-2 text-sm"
                   onClick={toggleMenu}
                 >
                   My Favorites

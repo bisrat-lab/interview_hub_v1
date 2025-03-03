@@ -1,4 +1,3 @@
-// components/QuestionForm.tsx
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,8 +24,13 @@ import {
 } from "@/components/ui/select";
 // import { toast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { createInterview } from "@/lib/admin/actions/interview";
+import { toast } from "@/hooks/use-toast";
+import { createProfessionInterview } from "@/lib/admin/actions/profession";
+import { useState } from "react";
 
-const QuestionForm = () => {
+const QuestionForm = ({ userId }: { userId: any }) => {
+  const [interviewType, setInterviewType] = useState<"profession" | "language" | "">("");
   const router = useRouter();
 
   // Initialize the form
@@ -38,31 +42,109 @@ const QuestionForm = () => {
       category: "",
       level: "",
       type: "",
+      interview: "",
       codeExample: "",
     },
   });
 
   // Handle form submission
+  // const onSubmit = async (values: z.infer<typeof questionSchema>) => {
+  //   if(values.interview === 'language'){
+  //     const result = await createInterview({
+  //       ...values,
+  //       createdBy: userId, // Pass the user ID from props
+  //     });
+
+  //     if (result.success) {
+  //       toast({
+  //         title: "Success",
+  //         description: result.message,
+  //       });
+
+  //       // Redirect to the interview questions page
+  //       router.push("/admin/interview");
+  //     } else {
+  //       toast({
+  //         title: "Error",
+  //         description: result.message,
+  //         variant: "destructive",
+  //       });
+  //     }
+  //   }else if(values.interview ==="profession" ) {
+  //       const professionResult = await createProfessionInterview({
+  //         ...values,
+  //         createdBy: userId,
+  //       })
+  //       if (professionResult.success) {
+  //         toast({
+  //           title: "Success",
+  //           description: professionResult.message,
+  //         });
+
+  //         // Redirect to the interview questions page
+  //         router.push("/admin/interview");
+  //       } else {
+  //         toast({
+  //           title: "Error",
+  //           description: professionResult.message,
+  //           variant: "destructive",
+  //         });
+  //       }
+  //   }
+
+  // };
   const onSubmit = async (values: z.infer<typeof questionSchema>) => {
     try {
-      // Simulate an API call or database operation
-      console.log("Form Data:", values);
+      let result;
 
-      // Show success toast
-    //   toast({
-    //     title: "Success",
-    //     description: "Question created successfully!",
-    //   });
+      // Check the selected interview type
+      if (values.interview === "language") {
+        // Create a document in the "createInterview" model for Language-Specific questions
+        result = await createInterview({
+          ...values,
+          createdBy: userId, // Pass the user ID from props
+        });
+      } else if (values.interview === "profession") {
+        // Create a document in the "createProfessionInterview" model for Role-Based questions
+        result = await createProfessionInterview({
+          ...values,
+          createdBy: userId, // Pass the user ID from props
+        });
+      } else {
+        // Handle invalid interview type (optional)
+        toast({
+          title: "Error",
+          description: "Invalid interview type selected.",
+          variant: "destructive",
+        });
+        return;
+      }
 
-      // Redirect or reset the form
-    //   router.push("/admin/interview");
+      // Handle the result of the creation process
+      if (result?.success) {
+        toast({
+          title: "Success",
+          description: result.message,
+        });
+
+        // Redirect to the interview questions page
+        router.push("/admin/interview");
+      } else {
+        toast({
+          title: "Error",
+          description:
+            result?.message || "An error occurred while creating the question.",
+          variant: "destructive",
+        });
+      }
     } catch (error) {
-      // Show error toast
-    //   toast({
-    //     title: "Error",
-    //     description: "Failed to create question. Please try again.",
-    //     variant: "destructive",
-    //   });
+      // Handle unexpected errors
+      console.error("Error submitting form:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -107,8 +189,90 @@ const QuestionForm = () => {
           )}
         />
 
-        {/* Category Field */}
-        <FormField
+<FormField
+          control={form.control}
+          name="interview"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Interview Type</FormLabel>
+              <FormControl>
+                <Select
+                  onValueChange={(value) => {
+                    field.onChange(value); // Update the form value
+                    setInterviewType(value as "profession" | "language"); // Update the state
+                  }}
+                  value={field.value}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select the type of Interview" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="profession">Role-Based</SelectItem>
+                    <SelectItem value="language">Language-Specific</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+ {/* Category Field (Conditional Rendering) */}
+ {interviewType === "language" && (
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Language-Specific Category</FormLabel>
+                <FormControl>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="JavaScript">JavaScript</SelectItem>
+                      <SelectItem value="HTML">HTML</SelectItem>
+                      <SelectItem value="CSS">CSS</SelectItem>
+                      <SelectItem value="Python">Python</SelectItem>
+                      <SelectItem value="Java">Java</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+
+        {interviewType === "profession" && (
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Role-Based Category</FormLabel>
+                <FormControl>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a profession" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Frontend Developer">Frontend Developer</SelectItem>
+                      <SelectItem value="Backend Developer">Backend Developer</SelectItem>
+                      <SelectItem value="Full-Stack Developer">Full-Stack Developer</SelectItem>
+                      <SelectItem value="DevOps Engineer">DevOps Engineer</SelectItem>
+                      <SelectItem value="Data Scientist">Data Scientist</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+
+       
+        {/* <FormField
           control={form.control}
           name="category"
           render={({ field }) => (
@@ -131,7 +295,7 @@ const QuestionForm = () => {
               <FormMessage />
             </FormItem>
           )}
-        />
+        /> */}
 
         {/* Level Field */}
         <FormField
@@ -179,6 +343,28 @@ const QuestionForm = () => {
             </FormItem>
           )}
         />
+
+        {/* <FormField
+          control={form.control}
+          name="interview"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Interview</FormLabel>
+              <FormControl>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select the type of Interview" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="profession">Role-Based </SelectItem>
+                    <SelectItem value="language">Language-Specific</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        /> */}
 
         {/* Code Example Field */}
         <FormField
