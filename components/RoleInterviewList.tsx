@@ -117,7 +117,7 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
 
   return (
     <div className="">
-      <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+      <div className="container max-w-7xl mx-auto  md:px-6 lg:px-8">
         {/* Filter Menu */}
         <div className="mb-10 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
