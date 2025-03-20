@@ -222,9 +222,10 @@ const InterviewList: React.FC<InterviewListProps> = ({
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="-m-3 md:px-8">
-                  <div className="flex items-center justify-between my-3">
+                  <div className="flex items-center justify-between my-3 ">
                     <Button
                       variant="outline"
+                      size="sm"
                       className="rounded-full border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 flex items-center gap-2"
                       onClick={() => handleToggleAnswer(question._id)}
                     >

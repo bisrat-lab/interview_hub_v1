@@ -282,7 +282,7 @@ const HomePage = () => {
                 difficulty levels, and code snippets, and is categorized by
                 type: Technical, Coding, Behavioral, and more.
               </p>
-              <div className="flex gap-4">
+              <div className="md:flex space-y-3 md:space-y-0   gap-4">
                 <Button
                   asChild
                   className="w-fit bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-full text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
