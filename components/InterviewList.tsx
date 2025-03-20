@@ -117,7 +117,7 @@ const InterviewList: React.FC<InterviewListProps> = ({
   };
   return (
     <div className="">
-      <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+      <div className="container max-w-7xl mx-auto  md:px-6 lg:px-8">
         {/* Filter Menu */}
         <div className="mb-10 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -172,10 +172,10 @@ const InterviewList: React.FC<InterviewListProps> = ({
             visibleData.map((question) => (
               <Card
                 key={question._id}
-                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden"
+                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden "
               >
-                <CardHeader className="p-6">
-                  <CardTitle className="text-xl font-semibold text-gray-800 dark:text-white line-clamp-2">
+                <CardHeader className="-m-3 md:px-8 md:pt-9">
+                  <CardTitle className="text-base md:text-xl font-semibold text-gray-800 dark:text-white line-clamp-2">
                     {question.question}
                   </CardTitle>
                   <CardDescription className="flex flex-wrap items-center gap-2 mt-2">
@@ -221,8 +221,8 @@ const InterviewList: React.FC<InterviewListProps> = ({
                     </span>
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
+                <CardContent className="-m-3 md:px-8">
+                  <div className="flex items-center justify-between my-3">
                     <Button
                       variant="outline"
                       className="rounded-full border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 flex items-center gap-2"
@@ -258,7 +258,7 @@ const InterviewList: React.FC<InterviewListProps> = ({
                     </div>
                   </div>
                   {showAnswers[question._id] && (
-                    <div className="mt-4 bg-gray-50 dark:bg-gray-900 p-4 rounded-lg shadow-inner">
+                    <div className="mt-4 bg-gray-50 dark:bg-gray-900 p-2 md:p-4 rounded-lg shadow-inner">
                     <div className="text-gray-700 dark:text-gray-200 mb-4 leading-relaxed">
                         {renderAnswer(question.answer)}
                       </div>
