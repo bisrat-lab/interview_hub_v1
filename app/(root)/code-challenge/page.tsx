@@ -4,9 +4,11 @@ import { CodeChallengeData } from "@/constants";
 
 const CodeChallengePage = () => {
   return (
-    <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
-     
+    <div  className="bg-gray-10 dark:bg-slate-900">
+     <div className=" py-4 max-w-7xl mx-auto ">
+
       <CodeChallenge challenges={CodeChallengeData} />
+     </div>
     </div>
   );
 };

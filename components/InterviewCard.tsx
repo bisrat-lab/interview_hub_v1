@@ -105,6 +105,15 @@ const tech = [
     description:
       "Master Git interviews! Solve 60+ questions with clear answers and practical examples to demonstrate your version control expertise.",
   },
+  {
+    icon: "/icons/tech/sql.svg",
+    category: "SQL",
+    title: "SQL",
+    questions: 60,
+    likes: "1.5k",
+    description:
+      "Ace SQL interviews! Solve 60+ questions with detailed answers and real-world examples to master database querying and management.",
+  },
 ];
 
 const InterviewCard = () => {
@@ -120,6 +129,7 @@ const InterviewCard = () => {
     Python: 1300,
     Angular: 1400,
     Git: 700,
+    SQL: 1300
   });
 
   const isPopular = (views: number, likes: number) =>

@@ -1,48 +1,141 @@
-
-import React from 'react'
-import { Button } from '../ui/button'
-import { Input } from '../ui/input'
+// /components/Footer.tsx
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 
 const Footer = () => {
   return (
-    <footer className="bg-gray-800 text-white py-12">
-    <div className="container mx-auto  grid grid-cols-1 md:grid-cols-4 gap-8  max-w-7xl px-4 md:px-6 lg:px-8 py-8">
-      <div>
-        <h3 className="text-lg font-bold mb-4">InterviewPrep</h3>
-        <p className="text-sm text-gray-400">
-          Your go-to platform for mastering technical and behavioral interview questions.
-        </p>
-      </div>
-      <div>
-        <h4 className="text-lg font-bold mb-4">Quick Links</h4>
-        <ul className="space-y-2">
-          <li><a href="#" className="text-sm text-gray-400 hover:text-white">Home</a></li>
-          <li><a href="#" className="text-sm text-gray-400 hover:text-white">About</a></li>
-          <li><a href="#" className="text-sm text-gray-400 hover:text-white">Blog</a></li>
-          <li><a href="#" className="text-sm text-gray-400 hover:text-white">Contact</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 className="text-lg font-bold mb-4">Categories</h4>
-        <ul className="space-y-2">
-          <li><a href="#" className="text-sm text-gray-400 hover:text-white">JavaScript</a></li>
-          <li><a href="#" className="text-sm text-gray-400 hover:text-white">React</a></li>
-          <li><a href="#" className="text-sm text-gray-400 hover:text-white">Node.js</a></li>
-          <li><a href="#" className="text-sm text-gray-400 hover:text-white">CSS</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 className="text-lg font-bold mb-4">Newsletter</h4>
-        <div className="flex">
-          <Input placeholder="Enter your email" className="rounded-r-none" />
-          <Button className="rounded-l-none bg-blue-600 hover:bg-blue-700">
-            Subscribe
-          </Button>
+    <footer className="bg-gray-900 dark:bg-black text-white py-10 relative overflow-hidden">
+      {/* Subtle Background Effect */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gray-800 via-transparent to-transparent opacity-50"></div>
+
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Brand Section */}
+          <div className="space-y-4">
+            <div>
+            <h3 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+              InterviewPrep
+            </h3>
+            <p className="text-gray-300 text-sm leading-relaxed max-w-xs">
+              Elevate your tech career with expertly curated interview questions and coding challenges.
+            </p>
+
+            </div>
+            <div>
+            
+              <div className="flex space-x-4">
+                {[
+                  { src: '/icons/social/twitter.png', href: 'https://twitter.com/interviewprep', alt: 'Twitter' },
+                  { src: '/icons/social/linkedin.png', href: 'https://linkedin.com/company/interviewprep', alt: 'LinkedIn' },
+                  { src: '/icons/social/instagram.png', href: 'https://instagram.com/interviewprep', alt: 'Instagram' },
+                  { src: '/icons/social/telegram.png', href: 'https://t.me/interviewprep', alt: 'Telegram' },
+                ].map(({ src, href, alt }) => (
+                  <a
+                    key={alt}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group relative"
+                  >
+                    <Image
+                      src={src}
+                      alt={alt}
+                      width={24}
+                      height={24}
+                      className="opacity-75 group-hover:opacity-100 transition-opacity duration-200"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+          
+
+          {/* Navigation Links */}
+          <div className="space-y-4">
+            <h4 className="text-lg font-semibold text-gray-100">Explore</h4>
+            <ul className="grid grid-cols-2 gap-3">
+              {[
+                { href: '/hub', label: 'My Hub' },
+                { href: '/interview', label: 'Interviews' },
+                { href: '/code-challenge', label: 'Code-challenge' },
+          
+                { href: '/blog', label: 'Blog' },
+                { href: '/contact', label: 'Contact' },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-gray-300 hover:text-purple-600 text-sm transition-colors duration-200"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Legal & Social Media */}
+          <div className="space-y-6">
+            <div>
+              <h4 className="text-lg font-semibold text-gray-100 mb-4">Legal</h4>
+              <ul className="space-y-3">
+                {[
+                  { href: '/privacy-policy', label: 'Privacy Policy' },
+                  { href: '/terms-conditions', label: 'Terms & Conditions' },
+                  { href: '/disclaimer', label: 'Disclaimer' },
+                ].map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-gray-300 hover:text-purple-600 text-sm transition-colors duration-200"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {/* <div>
+              <h4 className="text-lg font-semibold text-gray-100 mb-4">Follow Us</h4>
+              <div className="flex space-x-4">
+                {[
+                  { src: '/icons/social/twitter.png', href: 'https://twitter.com/interviewprep', alt: 'Twitter' },
+                  { src: '/icons/social/linkedin.png', href: 'https://linkedin.com/company/interviewprep', alt: 'LinkedIn' },
+                  { src: '/icons/social/instagram.png', href: 'https://instagram.com/interviewprep', alt: 'Instagram' },
+                  { src: '/icons/social/telegram.png', href: 'https://t.me/interviewprep', alt: 'Telegram' },
+                ].map(({ src, href, alt }) => (
+                  <a
+                    key={alt}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group relative"
+                  >
+                    <Image
+                      src={src}
+                      alt={alt}
+                      width={24}
+                      height={24}
+                      className="opacity-75 group-hover:opacity-100 transition-opacity duration-200"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div> */}
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-10 pt-6 border-t border-gray-800 text-center">
+          <p className="text-gray-400 text-xs">
+            © {new Date().getFullYear()} InterviewPrep. All rights reserved.
+          </p>
         </div>
       </div>
-    </div>
-  </footer>
-  )
-}
+    </footer>
+  );
+};
 
-export default Footer
+export default Footer;

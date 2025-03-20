@@ -10,6 +10,7 @@ import InterviewList from "@/components/InterviewList";
 import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
 import ProfessionQuestion from "@/lib/models/professionQuestion.model";
+import RoleInterviewList from "@/components/RoleInterviewList";
 
 interface IInterviewQuestion {
   _id: string;
@@ -60,23 +61,27 @@ const InterviewByRolePage = async ({
   );
 
   return (
-    <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
+    <div className=" bg-gray-50 dark:bg-inherit">
+
+    
+    <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8 ">
       {/* Back Button */}
-      <div className="mb-6">
+      <div className="mb-6 ">
         <Button asChild className="inline-block px-4 py-2  rounded">
           <Link href="/interview/by-profession">Back to Categories </Link>
         </Button>
       </div>
 
-      <h1 className="text-3xl font-bold text-center mb-8">
+      <h1 className="text-3xl font-bold text-center mb-8 capitalize">
         {role} Interview Questions
       </h1>
 
-      <InterviewList
+      <RoleInterviewList
         InterviewData={filteredQuestions}
         category={role}
         userFavorites={userFavorites}
       />
+    </div>
     </div>
   );
 };

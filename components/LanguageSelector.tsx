@@ -17,7 +17,7 @@ interface LanguageSelectorProps {
 
 const LanguageSelector = ({ language, onSelect }: LanguageSelectorProps) => {
   return (
-    <div>
+    <div className=" border dark:border-gray-500 rounded-md">
       <Select value={language} onValueChange={onSelect}>
         <SelectTrigger className="w-[180px]">
           <SelectValue placeholder="Select Language" />

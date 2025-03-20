@@ -7,8 +7,11 @@ const isPublicRoute = createRouteMatcher([
   "/sign-up(.*)",
   "/api(.*)",
   "/about",
-  "/blog(./)",
-  "/contact",
+  "/blog(.*)",
+  "/privacy-policy",
+  "/terms-conditions",
+  "/disclaimer",
+  "/contact"
 ]);
 
 const isAdminRoute = createRouteMatcher(["/admin(.*)"]);

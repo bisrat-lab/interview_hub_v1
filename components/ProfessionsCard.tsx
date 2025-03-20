@@ -21,16 +21,16 @@ import { professions } from "@/constants";
 const ProfessionsCard = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [views, setViews] = useState<{ [key: string]: number }>({
-    HTML: 1000,
-    CSS: 800,
-    JavaScript: 1500,
-    React: 1200,
-    Java: 900,
-    Next: 1100,
-    Node: 950,
-    Python: 1300,
-    Angular: 1400,
-    Git: 700,
+    frontend: 15000,
+    backend: 11800,
+    fullstack: 21500,
+    software: 8200,
+    scientist: 900,
+    cloud: 1100,
+    mobile: 950,
+    uiux: 1300,
+    cybersecurity: 1400,
+    devops: 700,
   });
 
   const isPopular = (views: number, likes: number) =>
