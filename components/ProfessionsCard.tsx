@@ -22,15 +22,15 @@ const ProfessionsCard = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [views, setViews] = useState<{ [key: string]: number }>({
     frontend: 15000,
-    backend: 11800,
-    fullstack: 21500,
-    software: 8200,
-    scientist: 900,
-    cloud: 1100,
-    mobile: 950,
-    uiux: 1300,
-    cybersecurity: 1400,
-    devops: 700,
+    backend: 20,
+    fullstack: 330,
+    software: 0,
+    scientist: 0,
+    cloud: 0,
+    mobile: 0,
+    uiux: 10,
+    cybersecurity: 140,
+    devops: 70,
   });
 
   const isPopular = (views: number, likes: number) =>

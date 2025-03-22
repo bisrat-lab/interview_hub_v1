@@ -265,7 +265,7 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
                   </div>
                   {showAnswers[question._id] && (
                     <div className="mt-4 bg-gray-50 dark:bg-gray-900 p-2 md:p-4 rounded-lg shadow-inner">
-                      <div className="text-gray-700 dark:text-gray-200 mb-4 leading-relaxed">
+                      <div className="text-gray-700 dark:text-gray-200 mb-4 leading-relaxed text-sm ">
                         {renderAnswer(question.answer)}
                       </div>
                       {question.codeExample && (

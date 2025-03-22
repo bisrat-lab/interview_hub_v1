@@ -15,7 +15,7 @@ const CodeHighlighter: React.FC<CodeHighlighterProps> = ({ code, language }) => 
   }, [code, language]);
 
   return (
-    <pre className="bg-gray-100 dark:bg-gray-800 p-4 rounded-md overflow-x-auto">
+    <pre className="bg-gray-100 dark:bg-gray-800 p-4 rounded-md overflow-x-auto text-sm">
       <code className={`language-${language}`}>{code}</code>
     </pre>
   );
