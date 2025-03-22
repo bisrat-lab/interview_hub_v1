@@ -120,7 +120,7 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
       <div className="container max-w-7xl mx-auto  md:px-6 lg:px-8">
         {/* Filter Menu */}
         <div className="mb-10 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Select
               value={filters.level}
               onValueChange={(value) => handleFilterChange("level", value)}
@@ -129,12 +129,12 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
                 <SelectValue placeholder="Filter by Level" />
               </SelectTrigger>
               <SelectContent className="rounded-xl">
-                <SelectItem value="easy">Easy</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="hard">Hard</SelectItem>
+                <SelectItem value="junior">Junior</SelectItem>
+                <SelectItem value="mid">Mid</SelectItem>
+                <SelectItem value="senior">Senior</SelectItem>
               </SelectContent>
             </Select>
-
+{/* 
             <Select
               value={filters.type}
               onValueChange={(value) => handleFilterChange("type", value)}
@@ -156,7 +156,7 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
                 <SelectItem value="coding">Coding</SelectItem>
                 <SelectItem value="behavioral">Behavioral</SelectItem>
               </SelectContent>
-            </Select>
+            </Select> */}
 
             <Input
               placeholder="Search questions..."
@@ -208,23 +208,19 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
                     </span>
                     {/* Level Badge */}
                     <span
-                      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                        question.level === "Easy"
-                          ? "bg-green-100 text-green-800"
-                          : question.level === "Medium"
-                          ? "bg-yellow-100 text-yellow-800"
-                          : "bg-red-100 text-red-800"
-                      } dark:bg-opacity-20`}
+                      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium capitalize ${
+                        question.level === "junior"
+                          ? "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-50"
+                          : question.level === "mid"
+                          ? "bg-purple-100 text-purple-800 dark:bg-purple-600 dark:text-purple-50"
+                          : "bg-blue-100 text-blue-800 dark:bg-blue-600 dark:text-blue-50"
+                      } dark:bg-opacity-30`}
                     >
                       {question.level}
                     </span>
                     {/* Type Badge */}
                     <span
-                      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                        question.type === "Technical"
-                          ? "bg-indigo-100 text-indigo-800"
-                          : "bg-pink-100 text-pink-800"
-                      } dark:bg-opacity-20`}
+                      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-600 dark:text-red-50 dark:bg-opacity-30 capitalize`}
                     >
                       {question.type}
                     </span>

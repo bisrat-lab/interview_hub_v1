@@ -120,7 +120,7 @@ const InterviewList: React.FC<InterviewListProps> = ({
       <div className="container max-w-7xl mx-auto  md:px-6 lg:px-8">
         {/* Filter Menu */}
         <div className="mb-10 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Select
               value={filters.level}
               onValueChange={(value) => handleFilterChange("level", value)}
@@ -135,7 +135,7 @@ const InterviewList: React.FC<InterviewListProps> = ({
               </SelectContent>
             </Select>
 
-            <Select
+            {/* <Select
               value={filters.type}
               onValueChange={(value) => handleFilterChange("type", value)}
             >
@@ -147,7 +147,7 @@ const InterviewList: React.FC<InterviewListProps> = ({
                 <SelectItem value="conceptual">Conceptual</SelectItem>
                 <SelectItem value="Behavioral">Behavioral</SelectItem>
               </SelectContent>
-            </Select>
+            </Select> */}
 
             <Input
               placeholder="Search questions..."

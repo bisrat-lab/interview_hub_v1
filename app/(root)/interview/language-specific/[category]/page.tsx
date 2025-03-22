@@ -56,8 +56,11 @@ const InterviewCategoryPage = async ({
   const filteredQuestions = interviewQuestions.filter(
     (question: any) => question.category.toLowerCase() === category.toLowerCase()
   );
-console.log(filteredQuestions)
+
   return (
+    <div className=" bg-gray-50 dark:bg-inherit">
+
+
     <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
       {/* Back Button */}
       <div className="mb-6">
@@ -75,6 +78,7 @@ console.log(filteredQuestions)
         category={category}
         userFavorites={userFavorites}
       />
+    </div>
     </div>
   );
 };
