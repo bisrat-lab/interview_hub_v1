@@ -12,7 +12,15 @@ import {
 import { Button } from "@/components/ui/button"; // Shadcn UI Button
 import Image from "next/image";
 import Link from "next/link";
-import { Code, Eye, FileQuestion, Flame, Heart, Star } from "lucide-react";
+import {
+  BackpackIcon,
+  Code,
+  Eye,
+  FileQuestion,
+  Flame,
+  Heart,
+  Star,
+} from "lucide-react";
 import { formatViews } from "@/utils/formatViews";
 const tech = [
   {
@@ -129,7 +137,7 @@ const InterviewCard = () => {
     Python: 1300,
     Angular: 1400,
     Git: 700,
-    SQL: 1300
+    SQL: 1300,
   });
 
   const isPopular = (views: number, likes: number) =>
@@ -145,20 +153,27 @@ const InterviewCard = () => {
   return (
     <div>
       {/* Search Bar */}
-      <div className="mb-8">
+      <div className="mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <Button asChild className="w-full sm:w-auto">
+          <Link href={"/interview"} className="flex items-center gap-2">
+            {/* Replace with your back icon component */}
+            <BackpackIcon className="w-5 h-5" />
+            <span>Category</span>
+          </Link>
+        </Button>
+
         <Input
           type="text"
           placeholder="Search categories..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full max-w-md mx-auto"
+          className="w-full sm:w-64 lg:w-80 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
 
       {/* Grid Layout for Categories */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {filteredData.map((tech: any, i) => (
-        
           <Card
             key={i}
             className="hover:shadow-lg transition-shadow text-center p-6 flex flex-col items-center relative dark:bg-slate-900"
@@ -181,7 +196,10 @@ const InterviewCard = () => {
             )}
             <div className="absolute top-2 left-2 gap-1 flex items-center font-thin ">
               <Eye className="h-4 w-4" />
-              <span className="text-xs"> {formatViews(views[tech.category] || 0)}</span>
+              <span className="text-xs">
+                {" "}
+                {formatViews(views[tech.category] || 0)}
+              </span>
             </div>
             <div className="flex justify-center border w-fit p-3 rounded-md mb-3">
               <Image
@@ -214,7 +232,9 @@ const InterviewCard = () => {
               </div>
             </CardContent>
             <Button className="w-full" asChild>
-              <Link href={`/interview/language-specific/${tech.category}`}>Start Practicing</Link>
+              <Link href={`/interview/language-specific/${tech.category}`}>
+                Start Practicing
+              </Link>
             </Button>
           </Card>
         ))}

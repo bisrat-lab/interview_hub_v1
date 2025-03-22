@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button"; // Shadcn UI Button
 import Image from "next/image";
 import Link from "next/link";
-import { Code, Eye, FileQuestion, Flame, Heart, Star } from "lucide-react";
+import { BackpackIcon, Code, Eye, FileQuestion, Flame, Heart, Star } from "lucide-react";
 import { formatViews } from "@/utils/formatViews";
 import { professions } from "@/constants";
 
@@ -46,15 +46,23 @@ const ProfessionsCard = () => {
   return (
     <div>
       {/* Search Bar */}
-      <div className="mb-8">
-        <Input
-          type="text"
-          placeholder="Search categories..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full max-w-md mx-auto"
-        />
-      </div>
+      <div className="mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+  <Button asChild className="w-full sm:w-auto">
+    <Link href={"/interview"} className="flex items-center gap-2">
+      {/* Replace with your back icon component */}
+      <BackpackIcon className="w-5 h-5" />
+      <span>Category</span>
+    </Link>
+  </Button>
+
+  <Input
+    type="text"
+    placeholder="Search categories..."
+    value={searchQuery}
+    onChange={(e) => setSearchQuery(e.target.value)}
+    className="w-full sm:w-64 lg:w-80 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+</div>
 
       {/* Grid Layout for Categories */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
