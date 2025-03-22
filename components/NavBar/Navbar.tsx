@@ -272,14 +272,14 @@ const Navbar = ({ role }: NavbarProps) => {
                   Admin
                 </Link>
                 <Link
-                  href="/by-profession"
+                  href="/interview/by-profession"
                   className="block px-3 py-2 text-sm"
                   onClick={toggleMenu}
                 >
                   Role-Based Questions
                 </Link>
                 <Link
-                  href="/interview"
+                  href="/interview/language-specific"
                   className="block px-3 py-2 text-sm"
                   onClick={toggleMenu}
                 >

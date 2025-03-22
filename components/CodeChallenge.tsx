@@ -83,7 +83,7 @@ const CodeChallenge = ({ challenges }: any) => {
   };
 
   return (
-    <div className="min-h-screen   p-10">
+    <div className="min-h-screen p-2  md:p-10">
       {/* Main Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Panel - Challenge List */}
@@ -100,7 +100,7 @@ const CodeChallenge = ({ challenges }: any) => {
             </div>
           </div>
           <ScrollArea className="h-[calc(100vh-200px)] rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-950">
-            <div className="p-3 space-y-4">
+            <div className="md:p-3 p-2 space-y-4">
               {challenges.map((challenge: any, index: number) => (
                 <Card
                   key={index}
@@ -114,10 +114,10 @@ const CodeChallenge = ({ challenges }: any) => {
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+                        <h3 className="md:text-lg text-sm font-semibold text-gray-900 dark:text-white">
                           {challenge.title}
                         </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                        <p className="md:text-sm text-xs text-gray-600 dark:text-gray-300">
                           Difficulty:{" "}
                           <span
                             className={`font-medium ${
@@ -137,7 +137,7 @@ const CodeChallenge = ({ challenges }: any) => {
                       )}
                     </div>
                     {activeChallenge === index && (
-                      <div className="mt-4 space-y-3">
+                      <div className="mt-4 space-y-3 text-sm md:text-base">
                         <p className="text-gray-700 dark:text-gray-200">
                           {challenge.description}
                         </p>
@@ -172,7 +172,7 @@ const CodeChallenge = ({ challenges }: any) => {
         <div className="lg:col-span-2 space-y-6">
           {/* Editor Section */}
           <Card className="bg-white dark:bg-gray-800 shadow-md">
-            <CardContent className="p-6 space-y-4">
+            <CardContent className="-p-1 m-2 md:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold text-gray-900 dark:text-white">
                   Your Solution
@@ -207,7 +207,7 @@ const CodeChallenge = ({ challenges }: any) => {
 
           {/* Solutions Section */}
           <Card className="bg-white dark:bg-gray-800 shadow-md">
-            <CardContent className="p-6 space-y-4">
+            <CardContent className="-p-1 m-2 md:p-6  space-y-4">
               <h3 className="font-semibold text-gray-900 dark:text-white">
                 Community Solutions{" "}
                 <span className=" text-xs font-extralight animate-pulse border ">
@@ -228,13 +228,13 @@ const CodeChallenge = ({ challenges }: any) => {
                 </Button>
               </div>
               <ScrollArea className="h-[500px] rounded-md border border-gray-200 dark:border-gray-700">
-                <div className="p-4">
+                <div className="md:p-4 p-2">
                   {solutions.map((solution) => (
                     <div
                       key={solution.id}
                       className="border-b border-gray-200 dark:border-gray-700 py-4 last:border-0"
                     >
-                      <div className="flex items-center gap-3 mb-3">
+                      <div className="flex items-center md:gap-3 gap-2 mb-3">
                         <Avatar className="w-10 h-10">
                           <AvatarImage src={solution.user.avatar} />
                           <AvatarFallback className="bg-gray-200 dark:bg-gray-600 text-gray-900 dark:text-white">
