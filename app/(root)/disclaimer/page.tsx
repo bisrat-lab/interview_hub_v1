@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import React from 'react';
 
-export const privacyMetadata: Metadata = {
+export const metadata: Metadata = {
   title: "Disclaimer - DevVlt Interview Prep",
   description: "Learn how DevVlt protects your data during interview prep.",
   keywords: "DevVlt Disclaimer, interview prep privacy, developer data policy",

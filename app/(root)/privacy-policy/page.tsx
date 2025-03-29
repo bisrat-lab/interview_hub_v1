@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import React from 'react';
 
-export const privacyMetadata: Metadata = {
+export const metadata: Metadata = {
   title: "Privacy Policy - DevVlt Interview Prep",
   description: "Learn how DevVlt protects your data during interview prep.",
   keywords: "DevVlt privacy, interview prep privacy, developer data policy",

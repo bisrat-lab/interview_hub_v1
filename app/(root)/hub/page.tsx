@@ -9,7 +9,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { getRewardLevel } from "@/components/user/RewardLevel";
 import { Metadata } from "next";
 
-export const myHubMetadata: Metadata = {
+export const metadata: Metadata = {
   title: "My Hub - DevVlt Interview Dashboard",
   description: "Track your interview prep progress with DevVlt’s My Hub.",
   keywords: "interview dashboard, DevVlt hub, prep tracking",

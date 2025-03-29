@@ -2,7 +2,7 @@ import InterviewTypeCard from '@/components/InterviewTypeCard';
 import { Metadata } from 'next';
 import React from 'react';
 
-export const interviewMetadata: Metadata = {
+export const metadata: Metadata = {
   title: "Interview Prep Questions - DevVlt",
   description: "Explore role-specific & language-based interview questions on DevVlt.",
   keywords: "interview questions, tech interview prep, coding interview",

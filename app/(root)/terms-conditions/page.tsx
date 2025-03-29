@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import React from 'react';
 
-export const termsMetadata: Metadata = {
+export const metadata: Metadata = {
   title: "Terms & Conditions - DevVlt Interview Prep",
   description: "Read DevVlt’s terms for using our interview prep and coding platform.",
   keywords: "DevVlt terms, interview prep terms, coding platform rules",

@@ -2,7 +2,7 @@ import CodeChallenge from "@/components/CodeChallenge";
 import { CodeChallengeData } from "@/constants";
 import { Metadata } from "next";
 
-export const codeChallengeMetadata: Metadata = {
+export const metadata: Metadata = {
   title: "Coding Challenges - DevVlt Interview Prep",
   description: "Solve daily coding challenges on DevVlt to ace tech interviews!",
   keywords: "coding challenges, interview coding prep, developer practice",
