@@ -1,6 +1,20 @@
 'use client';
+import { Metadata } from 'next';
 import Link from 'next/link';
 import React from 'react';
+
+export const privacyMetadata: Metadata = {
+  title: "Privacy Policy - DevVlt Interview Prep",
+  description: "Learn how DevVlt protects your data during interview prep.",
+  keywords: "DevVlt privacy, interview prep privacy, developer data policy",
+  openGraph: {
+    title: "DevVlt Privacy Policy",
+    description: "Your privacy matters. See how DevVlt safeguards your info.",
+    url: "https://devvlt/privacy-policy",
+    type: "website",
+  },
+  robots: "index, follow",
+};
 
 const PrivacyPolicyPage = () => {
   return (
@@ -15,7 +29,7 @@ const PrivacyPolicyPage = () => {
               1. Introduction
             </h2>
             <p className="mt-2">
-              Welcome to InterviewPrep! We’re committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information when you use our website, which offers role-specific interview questions, coding challenges, and behavioral interview resources.
+              Welcome to DevVlt! We’re committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information when you use our website, which offers role-specific interview questions, coding challenges, and behavioral interview resources.
             </p>
           </section>
 
@@ -62,12 +76,12 @@ const PrivacyPolicyPage = () => {
             </h2>
             <p className="mt-2">
               Questions? Reach us at{' '}
-              <Link href="mailto:support@interviewprep.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                support@interviewprep.com
+              <Link href="mailto:support@devvlt.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                support@devvlt.com
               </Link>{' '}
               or{' '}
-              <Link href="https://t.me/interviewprep" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                @InterviewPrep on Telegram
+              <Link href="https://t.me/devvlt" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                @devvlt on Telegram
               </Link>.
             </p>
           </section>

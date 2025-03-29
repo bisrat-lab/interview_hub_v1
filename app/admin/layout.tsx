@@ -1,33 +1,17 @@
-// import Header from "@/components/adminComponent/Header";
-// import Sidebar from "@/components/adminComponent/Sidebar";
-// import { Toaster } from "@/components/ui/toaster";
 
-// const AdminLayout = async({
-//   children,
-// }: Readonly<{
-//   children: React.ReactNode;
-// }>) => {
-
-//   return (
-//     <main className=" flex min-h-screen w-full flex-row">
-//       <Sidebar/>
-//       <div className="flex w-[calc(100%-264px)] flex-1 flex-col bg-slate-100 dark:bg-neutral-950 p-4 xs:p-10 ">
-//         <div className=" border-b ">
-//         <Header/>
-
-//         </div>
-//         {children}
-//       </div>
-//       <Toaster />
-//     </main>
-//   );
-// };
-
-// export default AdminLayout;
 
 import Header from "@/components/adminComponent/Header";
 import Sidebar from "@/components/adminComponent/Sidebar";
 import { Toaster } from "@/components/ui/toaster";
+import { Metadata } from "next";
+export const metadata: Metadata = {
+  title: {
+    default: "DevVlt Admin Dashboard",
+    template: "%s | DevVlt Admin",
+  },
+  description: "Admin panel for managing DevVlt content and user contributions.",
+  robots: "noindex, nofollow", // Prevent search engine indexing
+};
 
 const AdminLayout = async ({
   children,

@@ -1,7 +1,59 @@
-'use client';
-import { Mail, Send } from 'lucide-react';
-import React from 'react';
+import { Mail, Send } from "lucide-react";
+import React from "react";
+import type { Metadata } from "next";
 
+export const metadata :Metadata = {
+  title: "Contact DevVlt - Reach Out to the #1 Developer Interview Vault",
+  description: "Have questions about interview prep or coding challenges? Contact DevVlt via email or Telegram. Get support from the top resource for developer success!",
+  keywords: "contact DevVlt, developer interview prep, coding interview support, reach out, developer resources",
+  openGraph: {
+    title: "Contact DevVlt - #1 Developer Interview Vault",
+    description: "Reach out to DevVlt for help with developer interviews, coding challenges, and more. Email or Telegram us today!",
+    url: "https://devvlt.com/contact", // Replace with your actual domain
+    type: "website",
+    images: [
+      {
+        url: "https://devvlt.com/images/og-default.jpg", // Replace with a relevant image URL
+        width: 1200,
+        height: 630,
+        alt: "Contact DevVlt - Developer Interview Support",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact DevVlt - #1 Developer Interview Vault",
+    description: "Need help with interview prep? Contact DevVlt via email or Telegram for expert support!",
+    images: "https://devvlt.com/twitter-image-contact.jpg", // Replace with a relevant image URL
+  },
+};
+
+const contactSchema = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "name": "Contact DevVlt",
+  "url": "https://devvlt.com/contact", // Replace with your actual domain
+  "description": "Contact DevVlt for support with developer interview prep, coding challenges, and more.",
+  "contactPoint": [
+    {
+      "@type": "ContactPoint",
+      "email": "support@devvlt.com",
+      "contactType": "Customer Support",
+      "url": "mailto:support@devvlt.com",
+    },
+    {
+      "@type": "ContactPoint",
+      "url": "https://t.me/interviewprep",
+      "contactType": "Customer Support",
+      "name": "Telegram Support",
+    },
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "DevVlt",
+    "url": "https://devvlt.com", // Replace with your actual domain
+  },
+};
 
 const ContactPage = () => {
   return (
@@ -27,16 +79,16 @@ const ContactPage = () => {
               </div>
               <div>
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white">
-                Drop Us an Email
+                  Drop Us an Email
                 </h3>
                 <p className="mt-1 text-gray-600 dark:text-gray-300">
-                Feel free to shoot us a message anytime!
+                  Feel free to shoot us a message anytime!
                 </p>
                 <a
                   href="mailto:support@interviewprep.com"
                   className="mt-2 inline-block text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition-colors duration-200"
                 >
-                  support@interviewprep.com
+                  support@devvlt.com
                 </a>
               </div>
             </div>
@@ -51,7 +103,7 @@ const ContactPage = () => {
                   Message on Telegram
                 </h3>
                 <p className="mt-1 text-gray-600 dark:text-gray-300">
-                   Say hi on Telegram – we’re here for you!
+                  Say hi on Telegram – we’re here for you!
                 </p>
                 <a
                   href="https://t.me/interviewprep"
@@ -59,7 +111,7 @@ const ContactPage = () => {
                   rel="noopener noreferrer"
                   className="mt-2 inline-block text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition-colors duration-200"
                 >
-                  @InterviewPrep
+                  @devvlt
                 </a>
               </div>
             </div>
@@ -70,10 +122,16 @@ const ContactPage = () => {
         <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-8">
           <p>We typically respond within 24-48 hours</p>
           <p>
-            Your go-to resource for interview success - from coding challenges to real-world examples
+            Your go-to resource for interview success - from coding challenges
+            to real-world examples
           </p>
         </div>
       </div>
+      {/* JSON-LD Script */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
+      />
     </div>
   );
 };

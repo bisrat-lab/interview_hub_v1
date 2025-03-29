@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
 import ProfessionQuestion from "@/lib/models/professionQuestion.model";
 import RoleInterviewList from "@/components/RoleInterviewList";
+import { Metadata } from "next";
 
 interface IInterviewQuestion {
   _id: string;
@@ -40,6 +41,46 @@ const fetchUserFavorites = async (userId: string | any) => {
 
   return favorites;
 };
+
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ role: string }>;
+}): Promise<Metadata> {
+  const { role } = await params;
+  const capitalizedRole = role.charAt(0).toUpperCase() + role.slice(1);
+
+  return {
+    title: `${capitalizedRole} Interview Questions - DevVlt`,
+    description: `Prepare for ${capitalizedRole} interviews with expert-curated questions on DevVlt.`,
+    keywords: `${capitalizedRole} interview, tech role prep, ${capitalizedRole} coding questions, developer interview`,
+    openGraph: {
+      title: `${capitalizedRole} Interview Prep - DevVlt`,
+      description: `Ace your ${capitalizedRole} interview with DevVlt’s tailored question vault.`,
+      url: `https://devvlt.com/interview/by-profession/${role}`,
+      type: "website",
+      images: [
+        {
+          url: "https://devvlt.com/images/og-interview.jpg",
+          width: 1200,
+          height: 630,
+          alt: `${capitalizedRole} Interview Prep`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${capitalizedRole} Interview Questions - DevVlt`,
+      description: `Boost your ${capitalizedRole} interview skills with DevVlt.`,
+      images: "https://devvlt.com/images/og-interview.jpg",
+    },
+    alternates: {
+      canonical: `https://yourdomain.com/interview/by-profession/${role}`,
+    },
+    robots: "index, follow",
+  };
+}
 
 const InterviewByRolePage = async ({
   params,

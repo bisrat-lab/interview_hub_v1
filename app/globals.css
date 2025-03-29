@@ -74,8 +74,23 @@ body {
   }
 }
 
-
-
+.moon {
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle at 30% 30%, #ddd 10%, #bbb 60%, #999 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+}
+.animate-float-moon {
+  animation: floatMoon 15s infinite ease-in-out;
+}
+@keyframes floatMoon {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(100px, -50px); }
+  50% { transform: translate(150px, 20px); }
+  75% { transform: translate(50px, 70px); }
+  100% { transform: translate(0, 0); }
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;

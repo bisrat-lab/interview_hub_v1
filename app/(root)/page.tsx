@@ -1,5 +1,5 @@
-"use client";
 import React from "react";
+import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,6 +18,26 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "DevVlt: Ultimate Interview Prep for Developers",
+  description: "Master coding challenges & role-specific interview questions. Start free with DevVlt today!",
+  keywords: "interview prep, coding challenges, developer jobs, tech interviews",
+  openGraph: {
+    title: "DevVlt: Your Ultimate Interview Prep Hub",
+    description: "Ace tech interviews with tailored questions and coding practice. Join now!",
+    url: "https://devvlt.com/",
+    type: "website",
+    images: [{ url: "https://devvlt.com/images/og-default.jpg", width: 1200, height: 630, alt: "DevVlt Landing Page" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DevVlt: Ultimate Interview Prep",
+    description: "Prep for tech interviews with DevVlt’s coding & question vault!",
+    images: "https://devvlt.com/images/og-default.jpg",
+  },
+  robots: "index, follow",
+};
 
 const HomePage = () => {
   return (
@@ -109,6 +129,7 @@ const HomePage = () => {
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">
             Master Your Tech Stack
           </h2>
+          
           <Carousel className="w-full">
             <CarouselContent>
               {tech.map((tech, index) => (
@@ -393,7 +414,7 @@ const HomePage = () => {
               { logo: "/images/company/facebook.svg", alt: "Meta" },
               { logo: "/images/company/tesla.svg", alt: "Tesla" },
               { logo: "/images/company/linkedin.svg", alt: "LinkedIn" },
-              { logo: "/images/company/twitter.svg", alt: "Twitter" },
+              { logo: "/icons/social/twitter.png", alt: "Twitter" },
             ].map((company, index) => (
               <div key={index} className="flex justify-center items-center p-4">
                 <Image

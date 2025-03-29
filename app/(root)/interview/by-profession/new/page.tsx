@@ -5,6 +5,34 @@ import { ChevronLeft } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react'
+import type { Metadata } from "next";
+
+export const metadata:Metadata = {
+  title: "Share Interview Questions - DevVlt By Profession",
+  description: "Contribute your interview experience to DevVlt. Share questions by profession and help developers ace their next coding interview!",
+  keywords: "share interview questions, developer interview experience, coding interview prep, contribute interview, DevVlt",
+  openGraph: {
+    title: "Share Your Interview Experience - DevVlt",
+    description: "Help the developer community by sharing interview questions from your profession. Join DevVlt today!",
+    url: "https://devvlt.com/interview/by-profession/new", // Replace with your actual domain
+    type: "website",
+    images: [
+      {
+        url: "https://devvlt.com/og-image-share-interview.jpg", // Replace with a relevant image URL
+        width: 1200,
+        height: 630,
+        alt: "Share Interview Questions - DevVlt",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Share Interview Questions - DevVlt",
+    description: "Contribute your interview experience to DevVlt and help developers prepare for success!",
+    images: "https://devvlt.com/twitter-image-share-interview.jpg", // Replace with a relevant image URL
+  },
+  robots: "noindex, nofollow"
+};
 
 const UserQuestionPage = async() => {
   const {userId}  = await getCurrentUserRole();

@@ -7,6 +7,20 @@ import React from "react";
 import { fetchCurrentUserQuestions } from "@/lib/user/action/userPost";
 import { currentUser } from "@clerk/nextjs/server";
 import { getRewardLevel } from "@/components/user/RewardLevel";
+import { Metadata } from "next";
+
+export const myHubMetadata: Metadata = {
+  title: "My Hub - DevVlt Interview Dashboard",
+  description: "Track your interview prep progress with DevVlt’s My Hub.",
+  keywords: "interview dashboard, DevVlt hub, prep tracking",
+  openGraph: {
+    title: "My Hub - DevVlt",
+    description: "Manage your interview prep in one place with DevVlt.",
+    url: "https://devvlt.com/hub",
+    type: "website",
+  },
+  robots: "noindex, follow", // Private page, not for indexing
+};
 
 const UserPostsPage = async () => {
   const user = await currentUser();

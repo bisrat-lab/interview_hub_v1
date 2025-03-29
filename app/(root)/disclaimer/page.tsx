@@ -1,5 +1,18 @@
-'use client';
+import { Metadata } from 'next';
 import React from 'react';
+
+export const privacyMetadata: Metadata = {
+  title: "Disclaimer - DevVlt Interview Prep",
+  description: "Learn how DevVlt protects your data during interview prep.",
+  keywords: "DevVlt Disclaimer, interview prep privacy, developer data policy",
+  openGraph: {
+    title: "DevVlt Disclaimer",
+    description: "Your privacy matters. See how DevVlt safeguards your info.",
+    url: "https://devvlt/disclaimer",
+    type: "website",
+  },
+  robots: "index, follow",
+};
 
 const DisclaimerPage = () => {
   return (
@@ -14,7 +27,7 @@ const DisclaimerPage = () => {
               1. General Information
             </h2>
             <p className="mt-2">
-              InterviewPrep provides role-specific interview questions, Language-Specific Interview Questions, and coding challenges. Some content is professional advice, but not all—use it to prepare at your own discretion.
+              Devvlt provides role-specific interview questions, Language-Specific Interview Questions, and coding challenges. Some content is professional advice, but not all—use it to prepare at your own discretion.
             </p>
           </section>
 
@@ -41,7 +54,7 @@ const DisclaimerPage = () => {
               4. Liability
             </h2>
             <p className="mt-2">
-              InterviewPrep isn’t liable for any damages or losses from using our site, whether from AI-generated or real interview content. Proceed with your own judgment.
+             DevVlt isn’t liable for any damages or losses from using our site, whether from AI-generated or real interview content. Proceed with your own judgment.
             </p>
           </section>
 
@@ -51,12 +64,12 @@ const DisclaimerPage = () => {
             </h2>
             <p className="mt-2">
               Questions? Reach us at{' '}
-              <a href="mailto:support@interviewprep.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                support@interviewprep.com
+              <a href="mailto:support@devvlt.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                support@devvlt.com
               </a>{' '}
               or{' '}
-              <a href="https://t.me/interviewprep" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                @InterviewPrep on Telegram
+              <a href="https://t.me/devvlt" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                @devvlt on Telegram
               </a>.
             </p>
           </section>

@@ -1,7 +1,7 @@
 // /components/Footer.tsx
-import React from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import React from "react";
+import Link from "next/link";
+import Image from "next/image";
 
 const Footer = () => {
   return (
@@ -14,22 +14,46 @@ const Footer = () => {
           {/* Brand Section */}
           <div className="space-y-4">
             <div>
-            <h3 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-              InterviewPrep
-            </h3>
-            <p className="text-gray-300 text-sm leading-relaxed max-w-xs">
-              Elevate your tech career with expertly curated interview questions and coding challenges.
-            </p>
-
+              <div className="flex flex-col">
+                <h1 className="text-2xl font-semibold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600 group-hover:from-purple-600 group-hover:to-blue-600 transition-all duration-300 ease-in-out">
+                  De
+                  <span className="font-extrabold text-3xl tracking-tight">
+                    V
+                  </span>
+                  lt
+                </h1>
+                <span className="text-[11px] font-medium text-gray-300 tracking-widest uppercase -mt-1 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors duration-300">
+                  Developer Interview Vault
+                </span>
+              </div>
+              <p className="text-gray-300 text-sm leading-relaxed max-w-xs">
+                Elevate your tech career with expertly curated interview
+                questions and coding challenges.
+              </p>
             </div>
             <div>
-            
               <div className="flex space-x-4">
                 {[
-                  { src: '/icons/social/twitter.png', href: 'https://twitter.com/interviewprep', alt: 'Twitter' },
-                  { src: '/icons/social/linkedin.png', href: 'https://linkedin.com/company/interviewprep', alt: 'LinkedIn' },
-                  { src: '/icons/social/instagram.png', href: 'https://instagram.com/interviewprep', alt: 'Instagram' },
-                  { src: '/icons/social/telegram.png', href: 'https://t.me/interviewprep', alt: 'Telegram' },
+                  {
+                    src: "/icons/social/twitter.png",
+                    href: "https://twitter.com/interviewprep",
+                    alt: "Twitter",
+                  },
+                  {
+                    src: "/icons/social/linkedin.png",
+                    href: "https://linkedin.com/company/interviewprep",
+                    alt: "LinkedIn",
+                  },
+                  {
+                    src: "/icons/social/instagram.png",
+                    href: "https://instagram.com/interviewprep",
+                    alt: "Instagram",
+                  },
+                  {
+                    src: "/icons/social/telegram.png",
+                    href: "https://t.me/interviewprep",
+                    alt: "Telegram",
+                  },
                 ].map(({ src, href, alt }) => (
                   <a
                     key={alt}
@@ -50,19 +74,18 @@ const Footer = () => {
               </div>
             </div>
           </div>
-          
 
           {/* Navigation Links */}
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-100">Explore</h4>
             <ul className="grid grid-cols-2 gap-3">
               {[
-                { href: '/hub', label: 'My Hub' },
-                { href: '/interview', label: 'Interviews' },
-                { href: '/code-challenge', label: 'Code-challenge' },
-          
-                { href: '/blog', label: 'Blog' },
-                { href: '/contact', label: 'Contact' },
+                { href: "/hub", label: "My Hub" },
+                { href: "/interview", label: "Interviews" },
+                { href: "/code-challenge", label: "Code-challenge" },
+
+                { href: "/blog", label: "Blog" },
+                { href: "/contact", label: "Contact" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link
@@ -79,12 +102,14 @@ const Footer = () => {
           {/* Legal & Social Media */}
           <div className="space-y-6">
             <div>
-              <h4 className="text-lg font-semibold text-gray-100 mb-4">Legal</h4>
+              <h4 className="text-lg font-semibold text-gray-100 mb-4">
+                Legal
+              </h4>
               <ul className="space-y-3">
                 {[
-                  { href: '/privacy-policy', label: 'Privacy Policy' },
-                  { href: '/terms-conditions', label: 'Terms & Conditions' },
-                  { href: '/disclaimer', label: 'Disclaimer' },
+                  { href: "/privacy-policy", label: "Privacy Policy" },
+                  { href: "/terms-conditions", label: "Terms & Conditions" },
+                  { href: "/disclaimer", label: "Disclaimer" },
                 ].map((item) => (
                   <li key={item.href}>
                     <Link
@@ -130,7 +155,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="mt-10 pt-6 border-t border-gray-800 text-center">
           <p className="text-gray-400 text-xs">
-            © {new Date().getFullYear()} InterviewPrep. All rights reserved.
+            © {new Date().getFullYear()} DevVlt. All rights reserved.
           </p>
         </div>
       </div>

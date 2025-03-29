@@ -1,5 +1,19 @@
 import InterviewTypeCard from '@/components/InterviewTypeCard';
+import { Metadata } from 'next';
 import React from 'react';
+
+export const interviewMetadata: Metadata = {
+  title: "Interview Prep Questions - DevVlt",
+  description: "Explore role-specific & language-based interview questions on DevVlt.",
+  keywords: "interview questions, tech interview prep, coding interview",
+  openGraph: {
+    title: "DevVlt Interview Prep",
+    description: "Master interviews with DevVlt’s tailored question vault.",
+    url: "https://devvlt.com/interview",
+    type: "website",
+  },
+  robots: "noindex, nofollow",
+};
 
 const InterviewPage = async () => {
   return (

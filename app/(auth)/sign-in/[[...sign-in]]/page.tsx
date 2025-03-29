@@ -1,7 +1,21 @@
-"use client";
 import { SignIn } from "@clerk/nextjs";
+import { Metadata } from "next";
 import Image from "next/image";
 import React from "react";
+
+export const signInMetadata: Metadata = {
+  title: "Sign In to DevVlt - Access Interview Prep",
+  description: "Log in to DevVlt to start mastering coding & interview skills now!",
+  keywords: "DevVlt login, interview prep sign in, developer account",
+  openGraph: {
+    title: "Sign In to DevVlt",
+    description: "Access your interview prep hub by signing in to DevVlt.",
+    url: "https://devvlt.com/sign-in",
+    type: "website",
+  },
+  robots: "noindex, follow", // Auth pages shouldn’t be indexed
+};
+
 
 const SignInPage = () => {
   return (
@@ -14,7 +28,7 @@ const SignInPage = () => {
           
           {/* Logo and Text */}
           <div className="relative z-10 text-center">
-            <a href="#" className="mb-8 inline-block">
+            <a href="/" className="mb-8 inline-block">
               <span className="sr-only">Home</span>
               {/* Replace with your logo */}
               {/* <Image src="/path/to/logo.svg" alt="Logo" width={80} height={80} /> */}

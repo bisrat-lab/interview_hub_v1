@@ -1,6 +1,20 @@
-'use client';
+import { Metadata } from 'next';
 import Link from 'next/link';
 import React from 'react';
+
+export const termsMetadata: Metadata = {
+  title: "Terms & Conditions - DevVlt Interview Prep",
+  description: "Read DevVlt’s terms for using our interview prep and coding platform.",
+  keywords: "DevVlt terms, interview prep terms, coding platform rules",
+  openGraph: {
+    title: "DevVlt Terms & Conditions",
+    description: "Understand the terms of using DevVlt’s interview prep tools.",
+    url: "https://devvlt/terms-and-conditions",
+    type: "website",
+  },
+  robots: "index, follow",
+};
+
 
 const TermsConditionsPage = () => {
   return (
@@ -15,7 +29,7 @@ const TermsConditionsPage = () => {
               1. Acceptance of Terms
             </h2>
             <p className="mt-2">
-              By using InterviewPrep, you agree to these Terms and Conditions. Our site provides interview questions, coding challenges, and behavioral interview resources. If you don’t agree, please don’t use our services.
+              By using DevVlt, you agree to these Terms and Conditions. Our site provides interview questions, coding challenges, and behavioral interview resources. If you don’t agree, please don’t use our services.
             </p>
           </section>
 
@@ -58,11 +72,11 @@ const TermsConditionsPage = () => {
             <div className="mt-2">
               Questions? Reach us at{' '}
               <Link href="mailto:support@interviewprep.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                support@interviewprep.com
+                support@devvlt.com
               </Link>{' '}
               or{' '}
               <Link href="https://t.me/interviewprep" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                @InterviewPrep on Telegram
+                @devvlt on Telegram
               </Link>.
             </div>
           </section>
