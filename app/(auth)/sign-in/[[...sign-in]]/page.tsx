@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import Image from "next/image";
 import React from "react";
 
-export const signInMetadata: Metadata = {
+export const metadata: Metadata = {
   title: "Sign In to DevVlt - Access Interview Prep",
   description: "Log in to DevVlt to start mastering coding & interview skills now!",
   keywords: "DevVlt login, interview prep sign in, developer account",
