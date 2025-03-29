@@ -24,7 +24,13 @@ export const metadata: Metadata = {
   keywords: "developer interview prep, coding challenges, tech interview questions, DevVlt",
   robots: "index, follow",
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/icon.png', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-icon.png' },
+    ],
   },
   openGraph: {
     siteName: "DevVlt",
