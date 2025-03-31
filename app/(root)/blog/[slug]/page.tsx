@@ -22,11 +22,11 @@ const getBlogPost = async (slug: string) => {
   }
 }
 
-export default async function BlogDetailPage({ params }: { params: { slug: string } }) {
+export default async function BlogDetailPage() {
   // In a real app, fetch from MongoDB here
   // const db = await connectToDatabase()
   // const blogPost = await db.collection('posts').findOne({ slug: params.slug })
-  const blogPost = await getBlogPost(params.slug)
+  // const blogPost = await getBlogPost(params.slug)
 
   return (
     <div className="min-h-screen bg-background-light dark:bg-background-dark transition-colors duration-200">
@@ -43,15 +43,11 @@ export default async function BlogDetailPage({ params }: { params: { slug: strin
 
       {/* Main Content */}
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-4xl font-bold text-primary-700 dark:text-primary-300 mb-4">{blogPost.title}</h1>
+        <h1 className="text-4xl font-bold text-primary-700 dark:text-primary-300 mb-4">blogPost title</h1>
         <div className="flex gap-4 text-muted-light dark:text-muted-dark mb-8">
-          <span>{blogPost.date}</span>
-          <span>{blogPost.readTime}</span>
+          
         </div>
-        <div 
-          className="prose prose-headings:text-text-light dark:prose-headings:text-text-dark prose-p:text-text-light dark:prose-p:text-text-dark prose-li:text-text-light dark:prose-li:text-text-dark max-w-none"
-          dangerouslySetInnerHTML={{ __html: blogPost.content }}
-        />
+       
       </article>
     </div>
   )
