@@ -1,17 +1,15 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { connectToDatabase } from "@/lib/mongoDb/mongoose";
-import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
+
 import User from "@/lib/models/user.model";
 import Link from "next/link";
-
-import InterviewList from "@/components/InterviewList";
-
 
 import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
 import ProfessionQuestion from "@/lib/models/professionQuestion.model";
 import RoleInterviewList from "@/components/RoleInterviewList";
 import { Metadata } from "next";
+import SkeletonCard from "@/components/SkeletonCard";
 
 interface IInterviewQuestion {
   _id: string;
@@ -41,7 +39,6 @@ const fetchUserFavorites = async (userId: string | any) => {
 
   return favorites;
 };
-
 
 export async function generateMetadata({
   params,
@@ -78,7 +75,7 @@ export async function generateMetadata({
     alternates: {
       canonical: `https://yourdomain.com/interview/by-profession/${role}`,
     },
-    robots: "index, follow",
+    robots: "noindex, nofollow",
   };
 }
 
@@ -94,8 +91,6 @@ const InterviewByRolePage = async ({
   const interviewQuestions = await fetchQuestions();
   const userFavorites = userId ? await fetchUserFavorites(userId) : [];
 
-  // console.log("User Favorites:", userFavorites);
-
   // Filter questions based on the category
   const filteredQuestions = interviewQuestions.filter(
     (question: any) => question.category === role
@@ -103,27 +98,60 @@ const InterviewByRolePage = async ({
 
   return (
     <div className=" bg-gray-50 dark:bg-inherit">
+      <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8 ">
+        {/* Back Button */}
+        <div className="mb-6 ">
+          <Button asChild className="inline-block px-4 py-2  rounded">
+            <Link href="/interview/by-profession">Back to Categories </Link>
+          </Button>
+        </div>
 
-    
-    <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8 ">
-      {/* Back Button */}
-      <div className="mb-6 ">
-        <Button asChild className="inline-block px-4 py-2  rounded">
-          <Link href="/interview/by-profession">Back to Categories </Link>
-        </Button>
-      </div>
-
-      <h1 className="text-3xl font-bold text-center mb-8 capitalize">
-        {role} Interview Questions
-      </h1>
-
-      <RoleInterviewList
+        <h1 className="text-3xl font-bold text-center mb-8 capitalize">
+          {role} Interview Questions
+        </h1>
+        <Suspense
+          fallback={
+            <div className="space-y-6">
+              {[...Array(5)].map((_, i) => (
+                <SkeletonCard key={i} />
+              ))}
+            </div>
+          }
+        >
+          <InterviewContent userId={userId} role={role} />
+        </Suspense>
+        {/* <RoleInterviewList
         InterviewData={filteredQuestions}
         category={role}
         userFavorites={userFavorites}
-      />
+      /> */}
+      </div>
     </div>
-    </div>
+  );
+};
+
+// export default InterviewByRolePage;
+
+const InterviewContent = async ({
+  userId,
+  role,
+}: {
+  userId: string | null;
+  role: string;
+}) => {
+  const interviewQuestions = await fetchQuestions();
+  const userFavorites = userId ? await fetchUserFavorites(userId) : [];
+
+  const filteredQuestions = interviewQuestions.filter(
+    (question: any) => question.category === role
+  );
+
+  return (
+    <RoleInterviewList
+      InterviewData={filteredQuestions}
+      category={role}
+      userFavorites={userFavorites}
+    />
   );
 };
 
