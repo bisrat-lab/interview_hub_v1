@@ -22,6 +22,8 @@ const ProfessionsCard = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [views, setViews] = useState<{ [key: string]: number }>({
     frontend: 15000,
+    sp : 12000,
+    mulesoft : 1450,
     backend: 20,
     fullstack: 330,
     software: 0,
