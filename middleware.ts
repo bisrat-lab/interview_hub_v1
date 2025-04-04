@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 const isPublicRoute = createRouteMatcher([
   "/",
+  "/sitemap.xml",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api(.*)",

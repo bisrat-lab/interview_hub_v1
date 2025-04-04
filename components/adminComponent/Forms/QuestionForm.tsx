@@ -30,7 +30,9 @@ import { createProfessionInterview } from "@/lib/admin/actions/profession";
 import { useState } from "react";
 
 const QuestionForm = ({ userId }: { userId: any }) => {
-  const [interviewType, setInterviewType] = useState<"profession" | "language" | "">("");
+  const [interviewType, setInterviewType] = useState<
+    "profession" | "language" | ""
+  >("");
   const router = useRouter();
 
   // Initialize the form
@@ -189,7 +191,7 @@ const QuestionForm = ({ userId }: { userId: any }) => {
           )}
         />
 
-<FormField
+        <FormField
           control={form.control}
           name="interview"
           render={({ field }) => (
@@ -216,8 +218,8 @@ const QuestionForm = ({ userId }: { userId: any }) => {
             </FormItem>
           )}
         />
- {/* Category Field (Conditional Rendering) */}
- {interviewType === "language" && (
+        {/* Category Field (Conditional Rendering) */}
+        {interviewType === "language" && (
           <FormField
             control={form.control}
             name="category"
@@ -257,11 +259,21 @@ const QuestionForm = ({ userId }: { userId: any }) => {
                       <SelectValue placeholder="Select a profession" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Frontend Developer">Frontend Developer</SelectItem>
-                      <SelectItem value="Backend Developer">Backend Developer</SelectItem>
-                      <SelectItem value="Full-Stack Developer">Full-Stack Developer</SelectItem>
-                      <SelectItem value="DevOps Engineer">DevOps Engineer</SelectItem>
-                      <SelectItem value="Data Scientist">Data Scientist</SelectItem>
+                      <SelectItem value="Frontend Developer">
+                        Frontend Developer
+                      </SelectItem>
+                      <SelectItem value="Backend Developer">
+                        Backend Developer
+                      </SelectItem>
+                      <SelectItem value="Full-Stack Developer">
+                        Full-Stack Developer
+                      </SelectItem>
+                      <SelectItem value="DevOps Engineer">
+                        DevOps Engineer
+                      </SelectItem>
+                      <SelectItem value="Data Scientist">
+                        Data Scientist
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -271,7 +283,6 @@ const QuestionForm = ({ userId }: { userId: any }) => {
           />
         )}
 
-       
         {/* <FormField
           control={form.control}
           name="category"
