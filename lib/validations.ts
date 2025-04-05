@@ -26,6 +26,6 @@ export const userQuestionSchema = z.object({
 export const blogSchema = z.object({
   title: z.string().trim().min(10, "Question must be at least 10 characters long."),
   category: z.string().trim().min(1, "Category is required."),
-  image: z.string().trim().optional(),
+  image: z.any().optional(),
   
 });

@@ -7,6 +7,37 @@ import Blog, { IBlog } from '@/lib/models/blog.model';
 
 import { connectToDatabase } from '@/lib/mongoDb/mongoose';
 
+// Fetch all blog posts
+export async function fetchAllBlogPosts(): Promise<IBlog[]> {
+  try {
+    await connectToDatabase();
+    const blogPosts = await Blog.find()
+      .select('title category image content slug date readTime createdBy')
+      .lean()
+      .exec();
+
+    // Cast through unknown to IBlog[]
+    return blogPosts as unknown as IBlog[];
+  } catch (error) {
+    console.error('Error fetching blog posts:', error);
+    return [];
+  }
+}
+
+// Fetch a single blog post by slug
+export async function fetchBlogPostBySlug(slug: string): Promise<IBlog | null> {
+  try {
+    await connectToDatabase();
+    const blogPost = await Blog.findOne({ slug })
+      .lean()
+      .exec();
+    return blogPost as unknown as IBlog;
+  } catch (error) {
+    console.error('Error fetching blog post:', error);
+    return null;
+  }
+}
+
 export async function createBlog(data: Partial<IBlog>) {
   try {
     const { userId } = await getCurrentUserRole()

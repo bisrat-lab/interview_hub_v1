@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 // import { createBlog } from "@/lib/admin/actions/blog";
+import {getStorage, getDownloadURL, ref, uploadBytesResumable} from 'firebase/storage'
 import {
   Form,
   FormControl,
@@ -20,9 +21,12 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { createBlog } from "@/lib/admin/actions/blog";
+import { app } from "@/firebase";
 
 const CreateBlogPage = () => {
   const [value, setValue] = useState("");
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null); // Track upload progress
+  const [isUploading, setIsUploading] = useState(false); // Disable button during upload
 
   // Initialize the form
   const form = useForm<z.infer<typeof blogSchema>>({
@@ -33,18 +37,57 @@ const CreateBlogPage = () => {
       image: "",
     },
   });
-
   const onSubmit = async (values: z.infer<typeof blogSchema>) => {
-    console.log(values ,value )
     try {
-      await createBlog({
+      setIsUploading(true);
+      let imageUrl = "";
+
+      // Handle image upload if a file is provided
+      if (values.image instanceof File) {
+        const storage = getStorage(app);
+        const fileName = `${new Date().getTime()}-${values.image.name}`; // Unique file name
+        const storageRef = ref(storage, `blog-images/${fileName}`);
+        const uploadTask = uploadBytesResumable(storageRef, values.image);
+
+        // Wait for the upload to complete
+        imageUrl = await new Promise((resolve, reject) => {
+          uploadTask.on(
+            'state_changed',
+            (snapshot) => {
+              const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+              setUploadProgress(progress);
+            },
+            (error) => {
+              console.error("Upload failed:", error);
+              reject(error);
+            },
+            async () => {
+              const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+              resolve(downloadURL);
+            }
+          );
+        });
+      }
+
+      // Create the blog with the image URL
+      const result = await createBlog({
         ...values,
-        content: value, // Add the ReactQuill content to the submission
+        content: value,
+        image: imageUrl || undefined, // Use the uploaded URL or undefined if no image
       });
-      form.reset(); // Reset form after successful submission
-      setValue(""); // Clear the editor
+
+      if (result.success) {
+        form.reset();
+        setValue("");
+        setUploadProgress(null);
+        console.log('Blog created successfully');
+      } else {
+        console.error('Failed to create blog:', result.error);
+      }
     } catch (error) {
       console.error("Failed to create blog:", error);
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -99,8 +142,8 @@ const CreateBlogPage = () => {
                 )}
               />
 
-              {/* Image Field */}
-              <FormField
+             {/* Image Field */}
+             <FormField
                 control={form.control}
                 name="image"
                 render={({ field }) => (
@@ -112,11 +155,24 @@ const CreateBlogPage = () => {
                       <Input
                         type="file"
                         {...field}
-                        value={undefined} // Reset value for file input (controlled by onChange)
+                        value={undefined}
                         onChange={(e) => field.onChange(e.target.files?.[0])}
                         className="border-primary-200 dark:border-primary-800 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark rounded-md file:text-primary-600 dark:file:text-primary-400 file:bg-primary-50 dark:file:bg-primary-900 file:border-0"
                       />
                     </FormControl>
+                    {uploadProgress !== null && (
+                      <div className="mt-2">
+                        <div className="w-full bg-primary-200 dark:bg-primary-800 rounded-full h-2">
+                          <div
+                            className="bg-primary-600 h-2 rounded-full transition-all duration-200"
+                            style={{ width: `${uploadProgress}%` }}
+                          />
+                        </div>
+                        <p className="text-sm text-muted-light dark:text-muted-dark mt-1">
+                          Upload Progress: {Math.round(uploadProgress)}%
+                        </p>
+                      </div>
+                    )}
                     <FormMessage className="text-red-500" />
                   </FormItem>
                 )}

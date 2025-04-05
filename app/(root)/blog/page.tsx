@@ -1,64 +1,92 @@
+// app/(root)/blog/page.tsx
+import React from 'react';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from 'next/link';
+import Image from 'next/image';
+import { connectToDatabase } from '@/lib/mongoDb/mongoose';
+import Blog from '@/lib/models/blog.model';
+import { Badge } from '@/components/ui/badge';
 
-import React from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import Link from 'next/link'
 
-// Sample data (in reality, this would come from MongoDB)
-const blogPosts = [
-  {
-    id: 1,
-    title: "Getting Started with Next.js",
-    excerpt: "Learn the fundamentals of Next.js and build your first application",
-    date: "March 28, 2025",
-    readTime: "5 min read",
-    slug: "getting-started-nextjs"
-  },
-  {
-    id: 2,
-    title: "Mastering Tailwind CSS",
-    excerpt: "A deep dive into creating responsive designs with Tailwind",
-    date: "March 25, 2025",
-    readTime: "7 min read",
-    slug: "mastering-tailwind-css"
-  },
-]
+
+const fetchAllBlogPosts = async () => {
+  await connectToDatabase();
+  const users = await Blog.find({}).lean();
+  return JSON.parse(JSON.stringify(users)); 
+};
 
 export default async function BlogPage() {
-  // You could fetch from MongoDB here using a server-side query
-  // const blogPosts = await fetchBlogPostsFromMongoDB();
+  const blogPosts = await fetchAllBlogPosts();
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark transition-colors duration-200">
+    <div className="min-h-screen bg-background-light dark:bg-background-dark transition-colors duration-300">
       {/* Header */}
-      <header className="border-b sticky top-0 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur supports-[backdrop-filter]:bg-background-light/60 dark:supports-[backdrop-filter]:bg-background-dark/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <h1 className="text-2xl font-bold text-primary-600 dark:text-primary-400">Blog</h1>
+      <header className="sticky top-0 bg-background-light dark:bg-background-dark border-b border-primary-200/20 dark:border-primary-800/20 shadow-sm z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
+          <h1 className="text-3xl font-bold text-primary-700 dark:text-primary-300 tracking-wide">
+            Blog
+          </h1>
+          <span className="text-sm font-medium text-muted-light dark:text-muted-dark bg-primary-100 dark:bg-primary-900/50 px-3 py-1 rounded-full">
+            {blogPosts.length} Posts
+          </span>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {blogPosts.map((post) => (
-            <Link href={`/blog/${post.slug}`} key={post.id}>
-              <Card className="h-full bg-background-light dark:bg-background-dark border-primary-200 dark:border-primary-800 hover:shadow-lg hover:shadow-primary-200/50 dark:hover:shadow-primary-900/50 transition-shadow duration-200 cursor-pointer">
-                <CardHeader>
-                  <CardTitle className="line-clamp-2 text-text-light dark:text-text-dark text-primary-700 dark:text-primary-300">
-                    {post.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-light dark:text-muted-dark line-clamp-3 mb-4">{post.excerpt}</p>
-                  <div className="flex justify-between text-sm text-muted-light dark:text-muted-dark">
-                    <span>{post.date}</span>
-                    <span>{post.readTime}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {blogPosts.length === 0 ? (
+          <div className="text-center py-20 bg-background-light/50 dark:bg-background-dark/50 rounded-lg border border-primary-200/30 dark:border-primary-800/30">
+            <h2 className="text-2xl font-semibold text-primary-700 dark:text-primary-300">
+              No Posts Yet
+            </h2>
+            <p className="mt-2 text-muted-light dark:text-muted-dark">
+              Stay tuned for fresh content!
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+            {blogPosts.map((post: any) => (
+              <Link href={`/blog/${post.slug}`} key={post._id.toString()}>
+                <Card className="group flex flex-col h-full bg-background-light dark:bg-background-dark border-0 rounded-2xl overflow-hidden shadow-md shadow-primary-200/20 dark:shadow-primary-900/20 transition-all duration-300 hover:shadow-lg hover:shadow-primary-300/30 dark:hover:shadow-primary-800/30 hover:-translate-y-2">
+                  {/* Image */}
+                  {post.image && (
+                    <div className="relative w-full h-64">
+                      <Image
+                        src={post.image}
+                        alt={post.title}
+                        fill
+                        className="object-fit rounded-t-2xl transition-transform duration-500 group-hover:scale-110"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        priority={true} // Preload first few images for better UX
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-70 group-hover:opacity-50 transition-opacity duration-300" />
+                    </div>
+                  )}
+                  <CardHeader className="px-6 pt-6 pb-4">
+                    <h2 className="text-xl font-bold text-primary-700 dark:text-primary-300 line-clamp-2 leading-tight tracking-tight">
+                      {post.title}
+                    </h2>
+                    <p className="text-sm text-muted-light/80 dark:text-muted-dark/80 mt-1">
+                      {post.category}
+                    </p>
+                  </CardHeader>
+                  <CardContent className="px-6 flex-1">
+                    <p className="text-base text-muted-light dark:text-muted-dark line-clamp-3 leading-relaxed">
+                      {post.content.replace(/<[^>]+>/g, '').substring(0, 150) + '...'}
+                    </p>
+                  </CardContent>
+                  <CardFooter className="px-6 pb-6 flex justify-between items-center text-sm text-muted-light/70 dark:text-muted-dark/70">
+                    <span className="font-medium text-gray-600">{post.date}</span>
+                    <span className="bg-primary-600/10 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 px-2 py-1 rounded-md">
+                      {post.readTime}
+                    </span>
+                  </CardFooter>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </main>
     </div>
-  )
+  );
 }
