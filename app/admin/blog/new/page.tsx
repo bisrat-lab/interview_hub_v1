@@ -91,6 +91,32 @@ const CreateBlogPage = () => {
     }
   };
 
+  // Custom toolbar configuration for React Quill
+  const modules = {
+    toolbar: [
+      [{ header: [1, 2, 3, false] }], // Headers
+      ["bold", "italic", "underline", "strike"], // Text formatting
+      [{ list: "ordered" }, { list: "bullet" }], // Lists
+      ["link", "image"], // Link and image
+      [{ color: [] }, { background: [] }], // Text and background color
+      ["clean"], // Remove formatting
+    ],
+  };
+
+  // Formats supported by the toolbar
+  const formats = [
+    "header",
+    "bold",
+    "italic",
+    "underline",
+    "strike",
+    "list", // Use "list" instead of "bullet" and "ordered"
+    "link",
+    "image",
+    "color",
+    "background",
+  ];
+
   return (
     <div className="min-h-screen bg-background-light dark:bg-background-dark py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
@@ -188,6 +214,8 @@ const CreateBlogPage = () => {
                   value={value}
                   onChange={setValue}
                   placeholder="Write your blog content here..."
+                  modules={modules} // Add custom toolbar modules
+                  formats={formats} // Add supported formats
                   className="bg-background-light dark:bg-background-dark border border-primary-200 dark:border-primary-800 rounded-md text-text-light dark:text-text-dark [&_.ql-toolbar]:bg-background-light dark:[&_.ql-toolbar]:bg-background-dark [&_.ql-container]:border-0 [&_.ql-editor]:min-h-[200px] [&_.ql-editor]:text-text-light dark:[&_.ql-editor]:text-text-dark"
                 />
               </div>

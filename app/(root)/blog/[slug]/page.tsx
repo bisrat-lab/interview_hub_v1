@@ -10,6 +10,63 @@ import {
 
 import { notFound } from "next/navigation";
 import { RelatedTopics } from "@/components/RelatedTopics";
+import { Metadata } from "next";
+
+// Dynamic Metadata Generation
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const blogPost = await fetchBlogPostBySlug(slug);
+
+  if (!blogPost) {
+    return {
+      title: "404 - Blog Post Not Found | DevVlt",
+      description: "This blog post doesn’t exist on DevVlt.",
+      robots: "noindex",
+    };
+  }
+
+  const title = `${blogPost.title} | DevVlt Blog`;
+  // Create a short excerpt from content if no explicit excerpt exists
+  const description =
+    blogPost.content.replace(/<[^>]+>/g, "").substring(0, 150) +
+    "..." || // Strips HTML and limits to 150 chars
+    "Explore tech tools, AI insights, and career tips in this DevVlt blog post.";
+  const imageUrl = blogPost.image || "https://devvlt.com/images/og-blog-default.jpg";
+
+  return {
+    title,
+    description,
+    keywords: `${blogPost.title.toLowerCase()}, tech tools, AI tools, productivity hacks, tech career advice, expert tips, developer blog, interview tips`,
+    robots: "index, follow", // Public page, allow indexing
+    openGraph: {
+      title: `${blogPost.title} - DevVlt Blog`,
+      description,
+      url: `https://devvlt.com/blog/${slug}`,
+      type: "article",
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${blogPost.title} - DevVlt Blog Post`,
+        },
+      ],
+      authors: "DevVlt Team",
+      publishedTime : new Date(blogPost.date).toISOString(),
+      section :blogPost.category,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${blogPost.title} - DevVlt Blog`,
+      description,
+      images: imageUrl,
+    },
+  };
+}
 
 export default async function BlogDetailPage({
   params,

@@ -6,7 +6,34 @@ import Image from 'next/image';
 import { connectToDatabase } from '@/lib/mongoDb/mongoose';
 import Blog from '@/lib/models/blog.model';
 import { Badge } from '@/components/ui/badge';
+import { Metadata } from 'next';
 
+export const metadata: Metadata= {
+  title: "DevVlt Blog - Tech Tools, AI & Career Tips",
+  description: "Discover tech tools, AI insights, productivity hacks, and expert career advice on the DevVlt Blog. Boost your developer skills now!",
+  keywords: "tech tools, AI tools, AI use, productivity tips, tech career advice, expert developer tips, developer blog, interview tips",
+  robots: "index, follow", 
+  openGraph: {
+    title: "DevVlt Blog - Tech Tools, AI & Career Tips",
+    description: "Explore articles on tech tools, AI use, productivity, and career advice for developers at DevVlt.",
+    url: "https://devvlt.com/blog",
+    type: "website",
+    images: [
+      {
+        url: "https://devvlt.com/images/og-blog-list.jpg", 
+        width: 1200,
+        height: 630,
+        alt: "DevVlt Blog - Tech & AI Insights",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DevVlt Blog - Tech Tools & AI Tips",
+    description: "Get the latest on tech tools, AI, productivity, and developer career advice from DevVlt!",
+    images: "https://devvlt.com/images/og-blog-list.jpg", 
+  },
+};
 
 
 const fetchAllBlogPosts = async () => {
@@ -21,7 +48,7 @@ export default async function BlogPage() {
   return (
     <div className="min-h-screen bg-background-light dark:bg-background-dark transition-colors duration-300">
       {/* Header */}
-      <header className="sticky top-0 bg-background-light dark:bg-background-dark border-b border-primary-200/20 dark:border-primary-800/20 shadow-sm z-10">
+      <header className="sticky top-0 bg-background-light/80 dark:bg-background-dark/80 border-b border-primary-200/20 dark:border-primary-800/20 backdrop-blur-md z-20 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
           <h1 className="text-3xl font-bold text-primary-700 dark:text-primary-300 tracking-wide">
             Blog
