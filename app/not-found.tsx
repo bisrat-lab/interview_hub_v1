@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "404 - Page Not Found | DevVlt",
   description: "Oops! This page doesn’t exist on DevVlt. Return to our interview prep hub to continue your journey.",
-  robots: "noindex", // Prevents search engines from indexing the 404 page
+  robots: "noindex, nofollow",
   openGraph: {
     title: "404 - Page Not Found | DevVlt",
     description: "Lost? This page isn’t in our galaxy. Head back to DevVlt’s interview prep tools!",

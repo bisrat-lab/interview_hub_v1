@@ -26,6 +26,7 @@ export const metadata :Metadata = {
     description: "Need help with interview prep? Contact DevVlt via email or Telegram for expert support!",
     images: "https://devvlt.com/twitter-image-contact.jpg", // Replace with a relevant image URL
   },
+  robots: "index, follow",
 };
 
 const contactSchema = {
