@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     url: "https://devvlt.com/sign-in",
     type: "website",
   },
-  robots: "noindex, follow", // Auth pages shouldn’t be indexed
+  robots: "noindex, follow", 
 };
 
 

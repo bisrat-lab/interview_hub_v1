@@ -12,6 +12,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
+      url: `${baseUrl}/blog`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "daily" as const,
+      priority: 1.0,
+    },
+    {
       url: `${baseUrl}/contact`,
       lastModified: new Date().toISOString(),
       changeFrequency: "monthly" as const,
