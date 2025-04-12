@@ -33,11 +33,11 @@ const SignInPage = () => {
               {/* Replace with your logo */}
               {/* <Image src="/path/to/logo.svg" alt="Logo" width={80} height={80} /> */}
               <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-purple-600 text-2xl font-bold shadow-lg">
-                IH
+                DV
               </div>
             </a>
             <h2 className="text-2xl md:text-4xl font-extrabold mb-4 tracking-tight">
-              Interview Hub
+              Developer Vault
             </h2>
             <p className="text-base md:text-xl text-gray-100 leading-relaxed max-w-md">
               Elevate your interview skills with curated questions, expert answers, and hands-on coding practice.

@@ -36,12 +36,12 @@ const Footer = () => {
                 {[
                   {
                     src: "/icons/social/twitter.png",
-                    href: "https://twitter.com/interviewprep",
+                    href: "https://twitter.com/",
                     alt: "Twitter",
                   },
                   {
                     src: "/icons/social/linkedin.png",
-                    href: "https://linkedin.com/company/interviewprep",
+                    href: "https://linkedin.com/company/devvlt",
                     alt: "LinkedIn",
                   },
                   {
@@ -51,7 +51,7 @@ const Footer = () => {
                   },
                   {
                     src: "/icons/social/telegram.png",
-                    href: "https://t.me/interviewprep",
+                    href: "https://t.me/devvlt",
                     alt: "Telegram",
                   },
                 ].map(({ src, href, alt }) => (
