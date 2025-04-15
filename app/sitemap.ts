@@ -1,7 +1,8 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://devvlt.com"; 
+  const baseUrl = "https://www.devvlt.com";
+ 
 
   // Only public pages
   const publicPages = [

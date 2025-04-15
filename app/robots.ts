@@ -24,6 +24,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: "https://devvlt.com/sitemap.xml", 
+    sitemap: "https://www.devvlt.com/sitemap.xml", 
   };
 }
