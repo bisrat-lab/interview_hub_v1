@@ -4,26 +4,36 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
-        userAgent: "*", 
+        userAgent: "*",
+        allow: "/",
+        
+        disallow: [
+          "/admin/*",
+          "/sign-in/*",
+          "/sign-up/*",
+          "/hub", 
+        ],
+      },
+      {
+        userAgent: "Googlebot",
         allow: [
-          "/",                  
+          "/",
+          "/blog/*",
           "/contact",
-          "/blog/*",          
-          "/terms-and-conditions", 
-          "/privacy-policy",   
+          "/terms-and-conditions",
+          "/privacy-policy",
         ],
         disallow: [
-          "/interview/*",           
-          "/code-challenge",        
-          "/hub",                   
-          "/interview/by-profession/*", 
-          "/interview/language-specific/*", 
-          "/admin/*",              
-          "/sign-in/*",            
-          "/sign-up/*",             
+          "/interview/*", 
+          "/code-challenge",
+          "/hub",
+          "/admin/*",
+          "/sign-in/*",
+          "/sign-up/*",
         ],
       },
     ],
-    sitemap: "https://www.devvlt.com/sitemap.xml", 
+    sitemap: "https://www.devvlt.com/sitemap.xml",
+    host: "https://www.devvlt.com",
   };
 }

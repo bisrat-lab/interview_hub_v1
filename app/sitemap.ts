@@ -1,10 +1,21 @@
+import Blog from "@/lib/models/blog.model";
 import { MetadataRoute } from "next";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.devvlt.com";
- 
+  
+  // Fetch all published blog posts (consider adding a filter for published posts)
+  const blogPosts = await Blog.find({}).lean();
 
-  // Only public pages
+  // Map blog posts to sitemap entries
+  const blogEntries = blogPosts.map(post => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.updatedAt).toISOString(),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  // Static public pages
   const publicPages = [
     {
       url: `${baseUrl}/`,
@@ -38,5 +49,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return publicPages;
+  // Combine both arrays
+  return [...publicPages, ...blogEntries];
 }
