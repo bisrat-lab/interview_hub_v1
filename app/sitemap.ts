@@ -4,8 +4,8 @@ import { MetadataRoute } from "next";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.devvlt.com";
   
-  // Fetch all published blog posts (consider adding a filter for published posts)
-  const blogPosts = await Blog.find({}).lean();
+  
+  const blogPosts = await Blog.find()
 
   // Map blog posts to sitemap entries
   const blogEntries = blogPosts.map(post => ({
