@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     title: "DevVlt - #1 Developer Interview Vault",
     description: "Prepare for tech interviews with real-world questions and coding challenges on DevVlt.",
     type: "website",
-    url: "https://devvlt.com",
+    url: "https://www.devvlt.com",
     images: [
       {
         url: "https://devvlt.com/images/og-default.jpg",
