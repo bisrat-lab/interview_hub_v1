@@ -5,14 +5,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [
-        "/admin/",
-        "/sign-in/",
-        "/sign-up/",
-        "/hub",
-        "/interview/",
-        "/code-challenge",
-      ],
     },
     sitemap: "https://www.devvlt.com/sitemap.xml",
   };
