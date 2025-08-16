@@ -64,7 +64,7 @@ const HomePage = () => {
           </p>
           <Button
             asChild
-            className="bg-white text-indigo-600 hover:bg-indigo-50 px-8 py-4 text-lg font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 animate-fade-in-up delay-400"
+            className="bg-white text-indigo-600 hover:bg-indigo-50 px-8 py-6 text-lg font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 animate-fade-in-up delay-400 "
           >
             <Link href="/interview">
               Get Started Free <ChevronRight className="ml-2" />
@@ -74,54 +74,68 @@ const HomePage = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800 dark:text-white">
-          Unlock Your Interview Superpowers
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {[
-            {
-              icon: <Star className="w-10 h-10 text-indigo-500" />,
-              title: "Tailored Question Vault",
-              description:
-                "Dive into a curated library of role-specific and language-based questions designed to match your dream job.",
-            },
-            {
-              icon: <Heart className="w-10 h-10 text-indigo-500" />,
-              title: "Skill-Tuned Challenges",
-              description:
-                "Level up with adaptive difficulty—beginner to expert—so you’re always in your growth zone.",
-            },
-            {
-              icon: <Check className="w-10 h-10 text-indigo-500" />,
-              title: "Real-Life Mastery",
-              description:
-                "Grasp concepts fast with vivid, real-world examples that stick with you beyond the interview.",
-            },
-            {
-              icon: <Code className="w-10 h-10 text-indigo-500" />,
-              title: "Coding Challenges",
-              description:
-                "Crush daily coding challenges right in-app—build confidence and skills, one line at a time.",
-            },
-          ].map((feature, index) => (
-            <Card
-              key={index}
-              className="group hover:shadow-2xl transition-all duration-300 border-0 bg-white dark:bg-gray-800 p-6 rounded-xl"
-            >
-              <div className="flex justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                {feature.icon}
-              </div>
-              <CardTitle className="text-xl font-semibold mb-3 text-gray-800 dark:text-white text-center">
-                {feature.title}
-              </CardTitle>
-              <CardDescription className="text-gray-600 dark:text-gray-300 text-center">
-                {feature.description}
-              </CardDescription>
-            </Card>
-          ))}
+      {/* Features Section */}
+<section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+  <h2 className="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800 dark:text-white">
+    Unlock Your Interview Superpowers
+  </h2>
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+    {[
+      {
+        href: "/interview/language-specific",
+        icon: <Star className="w-10 h-10 text-indigo-500" />,
+        title: "Tailored Question Vault",
+        description:
+          "Dive into a curated library of role-specific and language-based questions designed to match your dream job.",
+      },
+      {
+        href: "/code-challenge",
+        icon: <Heart className="w-10 h-10 text-indigo-500" />,
+        title: "Skill-Tuned Challenges",
+        description:
+          "Level up with adaptive difficulty—beginner to expert—so you’re always in your growth zone.",
+      },
+      {
+        href: "/interview/by-profession",
+        icon: <Check className="w-10 h-10 text-indigo-500" />,
+        title: "Real-Life Mastery",
+        description:
+          "Grasp concepts fast with vivid, real-world examples that stick with you beyond the interview.",
+      },
+      {
+        href: "/code-challenge",
+        icon: <Code className="w-10 h-10 text-indigo-500" />,
+        title: "Coding Challenges",
+        description:
+          "Crush daily coding challenges right in-app—build confidence and skills, one line at a time.",
+      },
+    ].map((feature, index) => (
+      <a
+        key={index}
+        href={feature.href}
+        className="group block rounded-2xl p-6 bg-white dark:bg-gray-800 shadow-sm 
+                  hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
+      >
+        <div className="flex justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+          {feature.icon}
         </div>
-      </section>
+        <h3 className="text-xl font-semibold mb-3 text-gray-800 dark:text-white text-center">
+          {feature.title}
+        </h3>
+        <p className="text-gray-600 dark:text-gray-300 text-center leading-relaxed">
+          {feature.description}
+        </p>
+        <div className="mt-4 text-center">
+          <span className="inline-block text-sm font-medium text-indigo-600 dark:text-indigo-400 group-hover:underline">
+            Learn More →
+          </span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+  
 
       {/* Language-Specific Section */}
       <section className="py-20 bg-gray-100 dark:bg-gray-800">

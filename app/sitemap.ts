@@ -2,7 +2,7 @@ import Blog from "@/lib/models/blog.model";
 import { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://www.devvlt.com";
+  const baseUrl = "https://devvlt.com";
   
   
   let blogEntries:any[] = [];

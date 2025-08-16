@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ClerkProvider } from "@clerk/nextjs";
+import ChatWidget from "@/components/ChatWidget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     title: "DevVlt - #1 Developer Interview Vault",
     description: "Prepare for tech interviews with real-world questions and coding challenges on DevVlt.",
     type: "website",
-    url: "https://www.devvlt.com",
+    url: "https://devvlt.com",
     images: [
       {
         url: "https://devvlt.com/images/og-default.jpg",
@@ -81,9 +82,11 @@ export default function RootLayout({
           >
             <div>
               <main>{children}</main>
+              {/* <ChatWidget/> */}
             </div>
           </ThemeProvider>
         </body>
+        
       </html>
     </ClerkProvider>
   );
