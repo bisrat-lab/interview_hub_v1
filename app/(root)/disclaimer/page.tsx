@@ -1,5 +1,5 @@
-'use client'
-import { Metadata } from 'next';
+"use client"
+import type { Metadata } from "next";
 import React from 'react';
 
 export const metadata: Metadata = {
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
     description: "Your privacy matters. See how DevVlt safeguards your info.",
     url: "https://devvlt/disclaimer",
     type: "website",
-  },
-  robots: "index, follow",
+  }
+  
 };
 
 const DisclaimerPage = () => {
