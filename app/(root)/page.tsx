@@ -7,7 +7,17 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
-import { ChevronRight, Heart, Star, Check, Code } from "lucide-react";
+import {
+  ChevronRight,
+  Heart,
+  Star,
+  Check,
+  Code,
+  Briefcase,
+  Terminal,
+  Code2,
+  User,
+} from "lucide-react";
 import { professions, tech } from "@/constants";
 import Image from "next/image";
 import {
@@ -18,22 +28,34 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import Link from "next/link";
+import InterviewTypeCard from "@/components/InterviewTypeCard";
 
 export const metadata: Metadata = {
   title: "DevVlt: Ultimate Interview Prep for Developers",
-  description: "Master coding challenges & role-specific interview questions. Start free with DevVlt today!",
-  keywords: "interview prep, coding challenges, developer jobs, tech interviews",
+  description:
+    "Master coding challenges & role-specific interview questions. Start free with DevVlt today!",
+  keywords:
+    "interview prep, coding challenges, developer jobs, tech interviews",
   openGraph: {
     title: "DevVlt: Your Ultimate Interview Prep Hub",
-    description: "Ace tech interviews with tailored questions and coding practice. Join now!",
+    description:
+      "Ace tech interviews with tailored questions and coding practice. Join now!",
     url: "https://devvlt.com/",
     type: "website",
-    images: [{ url: "https://devvlt.com/images/og-default.jpg", width: 1200, height: 630, alt: "DevVlt Landing Page" }],
+    images: [
+      {
+        url: "https://devvlt.com/images/og-default.jpg",
+        width: 1200,
+        height: 630,
+        alt: "DevVlt Landing Page",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "DevVlt: Ultimate Interview Prep",
-    description: "Prep for tech interviews with DevVlt’s coding & question vault!",
+    description:
+      "Prep for tech interviews with DevVlt’s coding & question vault!",
     images: "https://devvlt.com/images/og-default.jpg",
   },
   robots: "index, follow",
@@ -74,40 +96,39 @@ const HomePage = () => {
       </section>
 
       {/* Features Section */}
-      {/* Features Section */}
-<section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+      {/* <section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
   <h2 className="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800 dark:text-white">
     Unlock Your Interview Superpowers
   </h2>
   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
     {[
       {
-        href: "/interview/language-specific",
-        icon: <Star className="w-10 h-10 text-indigo-500" />,
-        title: "Tailored Question Vault",
-        description:
-          "Dive into a curated library of role-specific and language-based questions designed to match your dream job.",
-      },
-      {
-        href: "/code-challenge",
-        icon: <Heart className="w-10 h-10 text-indigo-500" />,
-        title: "Skill-Tuned Challenges",
-        description:
-          "Level up with adaptive difficulty—beginner to expert—so you’re always in your growth zone.",
-      },
-      {
         href: "/interview/by-profession",
-        icon: <Check className="w-10 h-10 text-indigo-500" />,
-        title: "Real-Life Mastery",
+        icon: <User className="w-10 h-10 text-indigo-500" />,
+        title: "Role-Based Questions",
         description:
-          "Grasp concepts fast with vivid, real-world examples that stick with you beyond the interview.",
+          "Practice tailored questions for software engineers, data analysts, product managers, and more.",
+      },
+      {
+        href: "/interview/language-specific",
+        icon: <Code2 className="w-10 h-10 text-indigo-500" />,
+        title: "Language-Specific",
+        description:
+          "Sharpen your skills with interview questions in JavaScript, Python, Java, C++, and other languages.",
       },
       {
         href: "/code-challenge",
-        icon: <Code className="w-10 h-10 text-indigo-500" />,
-        title: "Coding Challenges",
+        icon: <Terminal className="w-10 h-10 text-indigo-500" />,
+        title: "Code Challenges",
         description:
-          "Crush daily coding challenges right in-app—build confidence and skills, one line at a time.",
+          "Solve coding tasks of all levels—improve logic, speed, and problem-solving skills.",
+      },
+      {
+        href: "/interview",
+        icon: <Briefcase className="w-10 h-10 text-indigo-500" />,
+        title: "Real Interviews",
+        description:
+          "Access real interview questions from top tech companies to prepare with confidence.",
       },
     ].map((feature, index) => (
       <a
@@ -133,49 +154,62 @@ const HomePage = () => {
       </a>
     ))}
   </div>
-</section>
 
-  
+
+</section> */}
+
+      <section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800 dark:text-white">
+          Unlock Your Interview Superpowers
+        </h2>
+        <InterviewTypeCard />
+      </section>
 
       {/* Language-Specific Section */}
+
       <section className="py-20 bg-gray-100 dark:bg-gray-800">
         <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">
             Master Your Tech Stack
           </h2>
-          
+
           <Carousel className="w-full">
             <CarouselContent>
               {tech.map((tech, index) => (
                 <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/4">
-                  <Card className="group hover:shadow-xl transition-all duration-300 bg-white dark:bg-gray-700 rounded-xl p-6">
-                    <div className="flex justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                      <Image
-                        src={tech.icon}
-                        alt={tech.title}
-                        width={60}
-                        height={60}
-                      />
-                    </div>
-                    <CardTitle className="text-xl font-semibold text-center mb-3 text-gray-800 dark:text-white">
-                      {tech.title}
-                    </CardTitle>
-                    <CardDescription className="text-gray-600 dark:text-gray-300 text-center mb-4">
-                      {tech.description}
-                    </CardDescription>
-                    <div className="flex justify-center gap-6">
-                      <div className="flex items-center">
-                        <Heart className="w-5 h-5 text-red-500" />
-                        <span className="ml-2 text-sm">{tech.likes}</span>
+                  <Link
+                    href={`/interview/language-specific/${tech.category}`}
+                    className="block group"
+                  >
+                    <Card className="hover:shadow-xl transition-all duration-300 bg-white dark:bg-gray-700 rounded-xl p-6 h-full">
+                      <div className="flex justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <Image
+                          src={tech.icon}
+                          alt={tech.title}
+                          width={60}
+                          height={60}
+                        />
                       </div>
-                      <div className="flex items-center">
-                        <Code className="w-5 h-5 text-indigo-500" />
-                        <span className="ml-2 text-sm">
-                          {tech.questions} Qs
-                        </span>
+                      <CardTitle className="text-xl font-semibold text-center mb-3 text-gray-800 dark:text-white">
+                        {tech.title}
+                      </CardTitle>
+                      <CardDescription className="text-gray-600 dark:text-gray-300 text-center mb-4">
+                        {tech.description}
+                      </CardDescription>
+                      <div className="flex justify-center gap-6">
+                        <div className="flex items-center">
+                          <Heart className="w-5 h-5 text-red-500" />
+                          <span className="ml-2 text-sm">{tech.likes}</span>
+                        </div>
+                        <div className="flex items-center">
+                          <Code className="w-5 h-5 text-indigo-500" />
+                          <span className="ml-2 text-sm">
+                            {tech.questions} Qs
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </Card>
+                    </Card>
+                  </Link>
                 </CarouselItem>
               ))}
             </CarouselContent>
@@ -185,52 +219,59 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Role-Based Section */}
-      <section className="py-20">
-        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">
-            Ace Role-Based Interviews
-          </h2>
-          <Carousel className="w-full">
-            <CarouselContent>
-              {professions.map((tech, index) => (
-                <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/4">
-                  <Card className="group hover:shadow-xl transition-all duration-300 bg-white dark:bg-gray-700 rounded-xl p-6">
-                    <div className="flex justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                      <Image
-                        src={tech.icon}
-                        alt={tech.title}
-                        width={60}
-                        height={60}
-                      />
-                    </div>
-                    <CardTitle className="text-xl font-semibold text-center mb-3 text-gray-800 dark:text-white">
-                      {tech.title}
-                    </CardTitle>
-                    <CardDescription className="text-gray-600 dark:text-gray-300 text-center mb-4">
-                      {tech.description}
-                    </CardDescription>
-                    <div className="flex justify-center gap-6">
-                      <div className="flex items-center">
-                        <Heart className="w-5 h-5 text-red-500" />
-                        <span className="ml-2 text-sm">{tech.likes}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Code className="w-5 h-5 text-indigo-500" />
-                        <span className="ml-2 text-sm">
-                          {tech.questions} Qs
-                        </span>
-                      </div>
-                    </div>
-                  </Card>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
-          </Carousel>
-        </div>
-      </section>
+{/* Role-Based Section */}
+<section className="py-20">
+  <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+    <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">
+      Ace Role-Based Interviews
+    </h2>
+    <Carousel className="w-full">
+      <CarouselContent>
+        {professions.map((tech, index) => (
+          <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/4">
+            <Link
+              href={`/interview/by-profession/${tech.category}`} // add href in your professions array, e.g. { title: "Frontend Developer", href: "/interview/frontend", ... }
+              className="block group"
+            >
+              <Card className="hover:shadow-xl transition-all duration-300 bg-white dark:bg-gray-700 rounded-xl p-6 h-full">
+                <div className="flex justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                  <Image
+                    src={tech.icon}
+                    alt={tech.title}
+                    width={60}
+                    height={60}
+                  />
+                </div>
+                <CardTitle className="text-xl font-semibold text-center mb-3 text-gray-800 dark:text-white">
+                  {tech.title}
+                </CardTitle>
+                <CardDescription className="text-gray-600 dark:text-gray-300 text-center mb-4">
+                  {tech.description}
+                </CardDescription>
+                <div className="flex justify-center gap-6">
+                  <div className="flex items-center">
+                    <Heart className="w-5 h-5 text-red-500" />
+                    <span className="ml-2 text-sm">{tech.likes}</span>
+                  </div>
+                  <div className="flex items-center">
+                    <Code className="w-5 h-5 text-indigo-500" />
+                    <span className="ml-2 text-sm">
+                      {tech.questions} Qs
+                    </span>
+                  </div>
+                </div>
+              </Card>
+            </Link>
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <CarouselPrevious />
+      <CarouselNext />
+    </Carousel>
+  </div>
+</section>
+
+
 
       {/* Code Challenge Section */}
       <section className="py-20 bg-gray-100 dark:bg-gray-800">
@@ -349,25 +390,28 @@ const HomePage = () => {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
-      {
-        name: "Aditi 	Kamal",
-        role: "Frontend Dev",
-        quote: "This got me so pumped for my interview—I nailed it and got the offer!",
-        rating: 5,
-      },
-      {
-        name: "Amanuel Zegeye",
-        role: "Fullstack Dev",
-        quote: "Everything’s laid out so clearly, it’s like having a cheat sheet for success.",
-        rating: 5,
-      },
-      {
-        name: "Tizita Seifu ",
-        role: "Backend Dev",
-        quote: "Practicing here made me feel unstoppable—totally aced my tech rounds!",
-        rating: 5,
-      },
-    ].map((testimonial, index) => (
+              {
+                name: "Aditi 	Kamal",
+                role: "Frontend Dev",
+                quote:
+                  "This got me so pumped for my interview—I nailed it and got the offer!",
+                rating: 5,
+              },
+              {
+                name: "Amanuel Zegeye",
+                role: "Fullstack Dev",
+                quote:
+                  "Everything’s laid out so clearly, it’s like having a cheat sheet for success.",
+                rating: 5,
+              },
+              {
+                name: "Tizita Seifu ",
+                role: "Backend Dev",
+                quote:
+                  "Practicing here made me feel unstoppable—totally aced my tech rounds!",
+                rating: 5,
+              },
+            ].map((testimonial, index) => (
               <Card
                 key={index}
                 className="shadow-lg hover:shadow-xl transition-all duration-300 bg-white dark:bg-gray-700 rounded-xl p-6"

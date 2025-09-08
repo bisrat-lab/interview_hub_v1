@@ -64,7 +64,7 @@ export const tech = [
   },
   {
     icon: '/icons/tech/nextjs.svg',
-    category: 'Next.js',
+    category: 'Next',
     title: "Next.js",
     questions: 180,
     likes: 250,

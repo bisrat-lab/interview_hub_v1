@@ -52,7 +52,7 @@ const InterviewTypeCard = () => {
       buttonColor: "bg-pink-600 hover:bg-pink-700",
       likes: "1.5k",
       views: "9.8k",
-      link: "/my-post",
+      link: "/interview/by-profession/new",
     },
   ];
 
