@@ -1,0 +1,65 @@
+import { cache } from "react";
+import { connectToDatabase } from "@/lib/mongoDb/mongoose";
+import InterviewQuestion from "@/lib/models/InterviewQuestion.model";
+import ProfessionQuestion from "@/lib/models/professionQuestion.model";
+import User from "@/lib/models/user.model";
+
+/**
+ * Cached function to fetch all interview questions
+ * Uses React cache() to deduplicate requests within the same render
+ */
+export const getCachedInterviewQuestions = cache(async () => {
+  await connectToDatabase();
+  const questions = await InterviewQuestion.find({}).lean();
+  return JSON.parse(JSON.stringify(questions));
+});
+
+/**
+ * Cached function to fetch interview questions filtered by category
+ */
+export const getCachedInterviewQuestionsByCategory = cache(
+  async (category: string) => {
+    await connectToDatabase();
+    const questions = await InterviewQuestion.find({
+      category: { $regex: new RegExp(`^${category}$`, "i") },
+    }).lean();
+    return JSON.parse(JSON.stringify(questions));
+  }
+);
+
+/**
+ * Cached function to fetch all profession questions
+ * Uses React cache() to deduplicate requests within the same render
+ */
+export const getCachedProfessionQuestions = cache(async () => {
+  await connectToDatabase();
+  const questions = await ProfessionQuestion.find({}).lean();
+  return JSON.parse(JSON.stringify(questions));
+});
+
+/**
+ * Cached function to fetch profession questions filtered by category
+ */
+export const getCachedProfessionQuestionsByCategory = cache(
+  async (category: string) => {
+    await connectToDatabase();
+    const questions = await ProfessionQuestion.find({
+      category: category,
+    }).lean();
+    return JSON.parse(JSON.stringify(questions));
+  }
+);
+
+/**
+ * Cached function to fetch user favorites
+ * Uses React cache() to deduplicate requests within the same render
+ */
+export const getCachedUserFavorites = cache(async (userId: string) => {
+  await connectToDatabase();
+  const user = await User.findOne({ clerkId: userId }).select("favorites").lean();
+
+  // Extract the $oid values from the favorites array and convert them to strings
+  const favorites = user?.favorites.map((fav: any) => fav.toString()) || [];
+
+  return favorites;
+});

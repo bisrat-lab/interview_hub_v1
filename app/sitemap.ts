@@ -1,21 +1,22 @@
 import Blog from "@/lib/models/blog.model";
 import { MetadataRoute } from "next";
+import { tech, professions } from "@/constants";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://devvlt.com";
-  
-  
-  let blogEntries:any[] = [];
+
+  // Fetch blog posts
+  let blogEntries: any[] = [];
   try {
     const blogPosts = await Blog.find({}).lean();
-    blogEntries = blogPosts.map(post => ({
+    blogEntries = blogPosts.map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
       lastModified: new Date(post.updatedAt).toISOString(),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     }));
   } catch (error) {
-    console.error('Error fetching blog posts for sitemap:', error);
+    console.error("Error fetching blog posts for sitemap:", error);
   }
 
   // Static public pages
@@ -39,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/terms-and-conditions`,
+      url: `${baseUrl}/terms-conditions`,
       lastModified: new Date().toISOString(),
       changeFrequency: "yearly" as const,
       priority: 0.5,
@@ -50,8 +51,147 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly" as const,
       priority: 0.5,
     },
+    {
+      url: `${baseUrl}/disclaimer`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
+    },
   ];
 
-  // Combine both arrays
-  return [...publicPages, ...blogEntries];
+  // Interview hub pages
+  const interviewHubPages = [
+    {
+      url: `${baseUrl}/interview`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/interview/language-specific`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/interview/by-profession`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/code-challenge`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/hub`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    },
+  ];
+
+  // Language-specific interview pages
+  const languagePages = tech.map((item) => ({
+    url: `${baseUrl}/interview/language-specific/${item.category.toLowerCase()}`,
+    lastModified: new Date().toISOString(),
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  }));
+
+  // Profession-specific interview pages
+  const professionPages = professions.map((item) => ({
+    url: `${baseUrl}/interview/by-profession/${item.category}`,
+    lastModified: new Date().toISOString(),
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  }));
+
+  // Language + Difficulty level pages (e.g., /interview/language-specific/javascript/easy)
+  const languageDifficultyPages: any[] = [];
+  const difficultyLevels = ["easy", "medium", "hard"];
+  tech.forEach((item) => {
+    difficultyLevels.forEach((level) => {
+      languageDifficultyPages.push({
+        url: `${baseUrl}/interview/language-specific/${item.category.toLowerCase()}/${level}`,
+        lastModified: new Date().toISOString(),
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      });
+    });
+  });
+
+  // Profession + Experience level pages (e.g., /interview/by-profession/frontend/junior)
+  const professionLevelPages: any[] = [];
+  const experienceLevels = ["junior", "mid", "senior"];
+  professions.forEach((item) => {
+    experienceLevels.forEach((level) => {
+      professionLevelPages.push({
+        url: `${baseUrl}/interview/by-profession/${item.category}/${level}`,
+        lastModified: new Date().toISOString(),
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      });
+    });
+  });
+
+  // Language + Type pages (e.g., /interview/language-specific/react/technical)
+  const languageTypePages: any[] = [];
+  const questionTypes = ["technical", "behavioral"];
+  tech.forEach((item) => {
+    questionTypes.forEach((type) => {
+      languageTypePages.push({
+        url: `${baseUrl}/interview/language-specific/${item.category.toLowerCase()}/${type}`,
+        lastModified: new Date().toISOString(),
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      });
+    });
+  });
+
+  // Profession + Type pages (e.g., /interview/by-profession/backend/technical)
+  const professionTypePages: any[] = [];
+  professions.forEach((item) => {
+    questionTypes.forEach((type) => {
+      professionTypePages.push({
+        url: `${baseUrl}/interview/by-profession/${item.category}/${type}`,
+        lastModified: new Date().toISOString(),
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      });
+    });
+  });
+
+  // Hub pages for difficulty levels (e.g., /interview/difficulty/easy)
+  const difficultyHubPages = difficultyLevels.map((level) => ({
+    url: `${baseUrl}/interview/difficulty/${level}`,
+    lastModified: new Date().toISOString(),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  // Hub pages for question types (e.g., /interview/type/technical)
+  const typeHubPages = questionTypes.map((type) => ({
+    url: `${baseUrl}/interview/type/${type}`,
+    lastModified: new Date().toISOString(),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  // Combine all arrays
+  return [
+    ...publicPages,
+    ...interviewHubPages,
+    ...languagePages,
+    ...professionPages,
+    ...languageDifficultyPages,
+    ...professionLevelPages,
+    ...languageTypePages,
+    ...professionTypePages,
+    ...difficultyHubPages,
+    ...typeHubPages,
+    ...blogEntries,
+  ];
 }

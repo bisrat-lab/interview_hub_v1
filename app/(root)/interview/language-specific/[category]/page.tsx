@@ -1,43 +1,24 @@
 import React from "react";
-import { connectToDatabase } from "@/lib/mongoDb/mongoose";
-import User from "@/lib/models/user.model";
 import Link from "next/link";
-
 import InterviewList from "@/components/InterviewList";
-import InterviewQuestion from "@/lib/models/InterviewQuestion.model";
-
 import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
+import {
+  getCachedInterviewQuestionsByCategory,
+  getCachedUserFavorites,
+} from "@/lib/data/cachedFetchers";
+import { tech } from "@/constants";
 
-interface IInterviewQuestion {
-  _id: string;
-  question: string;
-  answer: string;
-  description?: string;
-  codeExample?: string;
-  category: string;
-  level: string;
-  type: string;
-  createdBy: string;
-  likes: number;
+// Revalidate this page every hour (3600 seconds)
+export const revalidate = 3600;
+
+// Generate static params for all language categories at build time
+export async function generateStaticParams() {
+  return tech.map((item) => ({
+    category: item.category.toLowerCase(),
+  }));
 }
-
-const fetchQuestions = async () => {
-  await connectToDatabase();
-  const question = await InterviewQuestion.find({}).lean();
-  return JSON.parse(JSON.stringify(question));
-};
-
-const fetchUserFavorites = async (userId: string | any) => {
-  await connectToDatabase();
-  const user = await User.findOne({ clerkId: userId });
-
-  // Extract the $oid values from the favorites array and convert them to strings
-  const favorites = user?.favorites.map((fav: any) => fav.toString()) || [];
-
-  return favorites;
-};
 
 
 // Generate dynamic metadata for SEO
@@ -77,7 +58,7 @@ export async function generateMetadata({
     alternates: {
       canonical: `https://devvlt.com/interview/language-specific/${category}`,
     },
-    robots: "noindex, nofollow"
+    robots: "index, follow"
   };
 }
 
@@ -87,18 +68,11 @@ const InterviewCategoryPage = async ({
   params: Promise<{ category: string }>;
 }) => {
   const { userId } = await auth();
-  // const { userId } = await getCurrentUserRole();
   const { category } = await params;
 
-  const interviewQuestions = await fetchQuestions();
-  const userFavorites = userId ? await fetchUserFavorites(userId) : [];
-
-  // console.log("User Favorites:", userFavorites);
-
-  // Filter questions based on the category
-  const filteredQuestions = interviewQuestions.filter(
-    (question: any) => question.category.toLowerCase() === category.toLowerCase()
-  );
+  // Use cached fetchers to avoid duplicate database queries
+  const filteredQuestions = await getCachedInterviewQuestionsByCategory(category);
+  const userFavorites = userId ? await getCachedUserFavorites(userId) : [];
 
   return (
     <div className=" bg-gray-50 dark:bg-inherit">

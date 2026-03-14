@@ -29,8 +29,10 @@ export const metadata: Metadata = {
     description: "Prep for coding interviews with DevVlt’s Role-specific resources.",
     images: "https://devvlt.com/images/og-by-profession.jpg",
   },
-  
-  robots: "noindex, nofollow",
+  alternates: {
+    canonical: "https://devvlt.com/interview/by-profession",
+  },
+  robots: "index, follow",
 };
 
 const ByProfessionPage = () => {

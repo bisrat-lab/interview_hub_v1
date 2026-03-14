@@ -26,8 +26,10 @@ export const metadata: Metadata = {
     description: "Prep for coding interviews with DevVlt’s language-specific resources.",
     images: "https://devvlt.com/images/og-language-specific.jpg",
   },
-  
-  robots: "noindex, nofollow"
+  alternates: {
+    canonical: "https://devvlt.com/interview/language-specific",
+  },
+  robots: "index, follow"
 };
 
 const LangBaseInterviewPage = async () => {

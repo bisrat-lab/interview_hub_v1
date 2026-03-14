@@ -33,8 +33,10 @@ const ProfessionQuestionSchema = new Schema<IProfessionQuestion>(
   { timestamps: true } 
 );
 
-
+// Add indexes for frequently queried fields
 ProfessionQuestionSchema.index({ category: 1, level: 1, type: 1 });
+ProfessionQuestionSchema.index({ likes: -1 }); // For sorting by popularity
+ProfessionQuestionSchema.index({ createdAt: -1 }); // For sorting by newest
 
 const ProfessionQuestion =
   models?.ProfessionQuestion || model<IProfessionQuestion>("ProfessionQuestion", ProfessionQuestionSchema);

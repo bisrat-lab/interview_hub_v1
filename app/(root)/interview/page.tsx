@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   keywords: "interview questions, tech interview prep, coding interview",
   openGraph: {
     title: "DevVlt Interview Prep",
-    description: "Master interviews with DevVlt’s tailored question vault.",
+    description: "Master interviews with DevVlt's tailored question vault.",
     url: "https://devvlt.com/interview",
     type: "website",
   },
-  robots: "noindex, nofollow",
+  robots: "index, follow",
 };
 
 const InterviewPage = async () => {

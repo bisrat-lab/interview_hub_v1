@@ -35,6 +35,8 @@ const InterviewQuestionSchema = new Schema<IInterviewQuestion>(
 
 // Add indexes for frequently queried fields
 InterviewQuestionSchema.index({ category: 1, level: 1, type: 1 });
+InterviewQuestionSchema.index({ likes: -1 }); // For sorting by popularity
+InterviewQuestionSchema.index({ createdAt: -1 }); // For sorting by newest
 
 const InterviewQuestion =
   models?.InterviewQuestion || model<IInterviewQuestion>("InterviewQuestion", InterviewQuestionSchema);

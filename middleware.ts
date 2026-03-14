@@ -12,10 +12,15 @@ const isPublicRoute = createRouteMatcher([
   "/privacy-policy",
   "/terms-conditions",
   "/disclaimer",
-  "/contact"
+  "/contact",
+  "/interview(.*)"
 ]);
 
 const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
+const isProtectedInterviewRoute = createRouteMatcher([
+  "/interview/by-profession/new",
+  "/interview/language-specific/new"
+]);
 
 //  export default clerkMiddleware()
 export default clerkMiddleware(async (auth, req) => {
@@ -26,6 +31,11 @@ export default clerkMiddleware(async (auth, req) => {
     if (user.sessionClaims.role !== "admin") {
       return notFound(); // Return 404 for non-admin users
     }
+  }
+
+  // Protect interview /new routes (require authentication for posting questions)
+  if (isProtectedInterviewRoute(req)) {
+    await auth.protect();
   }
 
   // Protect all other routes (require authentication)

@@ -1,44 +1,25 @@
 import React, { Suspense } from "react";
-import { connectToDatabase } from "@/lib/mongoDb/mongoose";
-
-import User from "@/lib/models/user.model";
 import Link from "next/link";
-
 import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
-import ProfessionQuestion from "@/lib/models/professionQuestion.model";
 import RoleInterviewList from "@/components/RoleInterviewList";
 import { Metadata } from "next";
 import SkeletonCard from "@/components/SkeletonCard";
+import {
+  getCachedProfessionQuestionsByCategory,
+  getCachedUserFavorites,
+} from "@/lib/data/cachedFetchers";
+import { professions } from "@/constants";
 
-interface IInterviewQuestion {
-  _id: string;
-  question: string;
-  answer: string;
-  description?: string;
-  codeExample?: string;
-  category: string;
-  level: string;
-  type: string;
-  createdBy: string;
-  likes: number;
+// Revalidate this page every hour (3600 seconds)
+export const revalidate = 3600;
+
+// Generate static params for all profession categories at build time
+export async function generateStaticParams() {
+  return professions.map((item) => ({
+    role: item.category,
+  }));
 }
-
-const fetchQuestions = async () => {
-  await connectToDatabase();
-  const question = await ProfessionQuestion.find({}).lean();
-  return JSON.parse(JSON.stringify(question));
-};
-
-const fetchUserFavorites = async (userId: string | any) => {
-  await connectToDatabase();
-  const user = await User.findOne({ clerkId: userId });
-
-  // Extract the $oid values from the favorites array and convert them to strings
-  const favorites = user?.favorites.map((fav: any) => fav.toString()) || [];
-
-  return favorites;
-};
 
 export async function generateMetadata({
   params,
@@ -73,9 +54,9 @@ export async function generateMetadata({
       images: "https://devvlt.com/images/og-interview.jpg",
     },
     alternates: {
-      canonical: `https://yourdomain.com/interview/by-profession/${role}`,
+      canonical: `https://devvlt.com/interview/by-profession/${role}`,
     },
-    robots: "noindex, nofollow",
+    robots: "index, follow",
   };
 }
 
@@ -85,16 +66,7 @@ const InterviewByRolePage = async ({
   params: Promise<{ role: string }>;
 }) => {
   const { userId } = await auth();
-  // const { userId } = await getCurrentUserRole();
   const { role } = await params;
-
-  const interviewQuestions = await fetchQuestions();
-  const userFavorites = userId ? await fetchUserFavorites(userId) : [];
-
-  // Filter questions based on the category
-  const filteredQuestions = interviewQuestions.filter(
-    (question: any) => question.category === role
-  );
 
   return (
     <div className=" bg-gray-50 dark:bg-inherit">
@@ -120,17 +92,10 @@ const InterviewByRolePage = async ({
         >
           <InterviewContent userId={userId} role={role} />
         </Suspense>
-        {/* <RoleInterviewList
-        InterviewData={filteredQuestions}
-        category={role}
-        userFavorites={userFavorites}
-      /> */}
       </div>
     </div>
   );
 };
-
-// export default InterviewByRolePage;
 
 const InterviewContent = async ({
   userId,
@@ -139,12 +104,9 @@ const InterviewContent = async ({
   userId: string | null;
   role: string;
 }) => {
-  const interviewQuestions = await fetchQuestions();
-  const userFavorites = userId ? await fetchUserFavorites(userId) : [];
-
-  const filteredQuestions = interviewQuestions.filter(
-    (question: any) => question.category === role
-  );
+  // Use cached fetchers - React cache() will deduplicate these calls
+  const filteredQuestions = await getCachedProfessionQuestionsByCategory(role);
+  const userFavorites = userId ? await getCachedUserFavorites(userId) : [];
 
   return (
     <RoleInterviewList
