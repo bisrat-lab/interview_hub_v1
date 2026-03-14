@@ -14,17 +14,31 @@ import { getBreadcrumbItems } from "@/lib/seo/internal-links";
 // Revalidate this page every hour (3600 seconds)
 export const revalidate = 3600;
 
-// Generate static params for all language + level combinations
-export async function generateStaticParams() {
-  const levels = ["easy", "medium", "hard"];
+// Define valid filters
+const DIFFICULTY_LEVELS = ["easy", "medium", "hard"];
+const QUESTION_TYPES = ["technical", "behavioral"];
 
-  const params: Array<{ category: string; level: string }> = [];
+// Helper function to determine filter type
+function getFilterType(filter: string): "level" | "type" | null {
+  if (DIFFICULTY_LEVELS.includes(filter.toLowerCase())) {
+    return "level";
+  }
+  if (QUESTION_TYPES.includes(filter.toLowerCase())) {
+    return "type";
+  }
+  return null;
+}
+
+// Generate static params for all language + filter combinations
+export async function generateStaticParams() {
+  const filters = [...DIFFICULTY_LEVELS, ...QUESTION_TYPES];
+  const params: Array<{ category: string; filter: string }> = [];
 
   tech.forEach((item) => {
-    levels.forEach((level) => {
+    filters.forEach((filter) => {
       params.push({
         category: item.category.toLowerCase(),
-        level: level,
+        filter: filter,
       });
     });
   });
@@ -36,40 +50,68 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ category: string; level: string }>;
+  params: Promise<{ category: string; filter: string }>;
 }): Promise<Metadata> {
-  const { category, level } = await params;
+  const { category, filter } = await params;
+  const filterType = getFilterType(filter);
 
-  const questionCount = await getQuestionCount({
-    category,
-    level,
-    model: "interview",
-  });
+  if (!filterType) {
+    return {
+      title: "Not Found",
+      robots: "noindex, nofollow",
+    };
+  }
+
+  const queryParams =
+    filterType === "level"
+      ? { category, level: filter, model: "interview" as const }
+      : { category, type: filter, model: "interview" as const };
+
+  const questionCount = await getQuestionCount(queryParams);
 
   return generateInterviewMetadata({
     category,
-    level,
+    level: filterType === "level" ? filter : undefined,
+    type: filterType === "type" ? filter : undefined,
     questionCount,
     isLanguage: true,
   });
 }
 
-const LanguageLevelPage = async ({
+const LanguageFilterPage = async ({
   params,
 }: {
-  params: Promise<{ category: string; level: string }>;
+  params: Promise<{ category: string; filter: string }>;
 }) => {
   const { userId } = await auth();
-  const { category, level } = await params;
+  const { category, filter } = await params;
+
+  const filterType = getFilterType(filter);
+
+  // If invalid filter, show 404
+  if (!filterType) {
+    return (
+      <div className="container mx-auto px-4 py-16 text-center">
+        <h1 className="text-4xl font-bold mb-4">Page Not Found</h1>
+        <p className="text-gray-600 dark:text-gray-400 mb-8">
+          The page you're looking for doesn't exist.
+        </p>
+        <Button asChild>
+          <Link href="/interview">Back to Interview Hub</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  // Build query parameters based on filter type
+  const queryParams =
+    filterType === "level"
+      ? { category, level: filter, model: "interview" as const, sortBy: "likes" as const }
+      : { category, type: filter, model: "interview" as const, sortBy: "likes" as const };
 
   // Fetch filtered questions and user favorites
   const [questions, userFavorites] = await Promise.all([
-    getQuestionsByFilters({
-      category,
-      level,
-      model: "interview",
-      sortBy: "likes",
-    }),
+    getQuestionsByFilters(queryParams),
     userId ? getCachedUserFavorites(userId) : Promise.resolve([]),
   ]);
 
@@ -79,13 +121,24 @@ const LanguageLevelPage = async ({
   const faqSchema = generateFAQSchema(questions);
   const breadcrumbItems = getBreadcrumbItems({
     category,
-    level,
+    level: filterType === "level" ? filter : undefined,
+    type: filterType === "type" ? filter : undefined,
     isLanguage: true,
   });
   const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems);
 
   const capitalizedCategory = category.charAt(0).toUpperCase() + category.slice(1);
-  const capitalizedLevel = level.charAt(0).toUpperCase() + level.slice(1);
+  const capitalizedFilter = filter.charAt(0).toUpperCase() + filter.slice(1);
+
+  const pageTitle =
+    filterType === "level"
+      ? `${capitalizedFilter} ${capitalizedCategory} Interview Questions`
+      : `${capitalizedFilter} ${capitalizedCategory} Interview Questions`;
+
+  const pageDescription =
+    filterType === "level"
+      ? `Master your ${capitalizedCategory} interview with our collection of ${questionCount}+ ${filter} difficulty interview questions and detailed answers. Whether you're just starting with ${capitalizedCategory} or looking to solidify your fundamentals, these ${filter}-level questions cover essential concepts with expert explanations and practical code examples.`
+      : `Prepare for your ${capitalizedCategory} interview with ${questionCount}+ ${filter} interview questions. Practice ${filter} questions commonly asked at top tech companies and improve your ${capitalizedCategory} interview skills.`;
 
   return (
     <>
@@ -128,7 +181,7 @@ const LanguageLevelPage = async ({
                 </Link>
               </li>
               <li>/</li>
-              <li className="font-medium text-gray-900 dark:text-white">{capitalizedLevel}</li>
+              <li className="font-medium text-gray-900 dark:text-white">{capitalizedFilter}</li>
             </ol>
           </nav>
 
@@ -144,16 +197,13 @@ const LanguageLevelPage = async ({
           {/* Page Header */}
           <div className="mb-8">
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              {capitalizedLevel} {capitalizedCategory} Interview Questions
+              {pageTitle}
             </h1>
 
             {/* SEO Introduction */}
             <div className="prose prose-lg dark:prose-invert max-w-none">
               <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                Master your {capitalizedCategory} interview with our collection of {questionCount}+ {level} difficulty
-                interview questions and detailed answers. Whether you're just starting with {capitalizedCategory} or
-                looking to solidify your fundamentals, these {level}-level questions cover essential concepts with
-                expert explanations and practical code examples.
+                {pageDescription}
               </p>
             </div>
 
@@ -165,7 +215,7 @@ const LanguageLevelPage = async ({
               </div>
               <div className="flex items-center gap-2">
                 <span className="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-medium capitalize">
-                  {level}
+                  {filter}
                 </span>
               </div>
             </div>
@@ -182,14 +232,13 @@ const LanguageLevelPage = async ({
           {questionCount > 0 && (
             <div className="mt-16 bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-                Why Practice {capitalizedLevel} {capitalizedCategory} Questions?
+                Why Practice {capitalizedFilter} {capitalizedCategory} Questions?
               </h2>
               <div className="prose dark:prose-invert max-w-none">
                 <p className="text-gray-700 dark:text-gray-300">
-                  {capitalizedLevel} {capitalizedCategory} interview questions form the foundation of technical interviews
-                  at companies of all sizes. By mastering these questions, you'll build confidence and demonstrate
-                  solid understanding of {capitalizedCategory} fundamentals. Our curated collection includes real
-                  questions asked at top tech companies.
+                  {filterType === "level"
+                    ? `${capitalizedFilter} ${capitalizedCategory} interview questions form the foundation of technical interviews at companies of all sizes. By mastering these questions, you'll build confidence and demonstrate solid understanding of ${capitalizedCategory} fundamentals. Our curated collection includes real questions asked at top tech companies.`
+                    : `${capitalizedFilter} interview questions are essential for ${capitalizedCategory} positions. These questions help interviewers assess your problem-solving approach, communication skills, and cultural fit. Practice these to confidently articulate your experience and thought process during interviews.`}
                 </p>
               </div>
             </div>
@@ -200,4 +249,4 @@ const LanguageLevelPage = async ({
   );
 };
 
-export default LanguageLevelPage;
+export default LanguageFilterPage;

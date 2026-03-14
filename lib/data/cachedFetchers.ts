@@ -59,7 +59,9 @@ export const getCachedUserFavorites = cache(async (userId: string) => {
   const user = await User.findOne({ clerkId: userId }).select("favorites").lean();
 
   // Extract the $oid values from the favorites array and convert them to strings
-  const favorites = user?.favorites.map((fav: any) => fav.toString()) || [];
+  const favorites = user && 'favorites' in user && Array.isArray(user.favorites)
+    ? user.favorites.map((fav: any) => fav.toString())
+    : [];
 
   return favorites;
 });

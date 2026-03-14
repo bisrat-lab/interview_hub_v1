@@ -1,9 +1,9 @@
 import React from "react";
 
 interface QuestionBadgesProps {
-  category: string;
+  category?: string;
   level: string;
-  type: string;
+  type?: string;
 }
 
 const QuestionBadges: React.FC<QuestionBadgesProps> = ({
@@ -52,11 +52,13 @@ const QuestionBadges: React.FC<QuestionBadgesProps> = ({
   return (
     <>
       {/* Category Badge */}
-      <span
-        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium capitalize ${getCategoryStyle(category)}`}
-      >
-        {category}
-      </span>
+      {category && (
+        <span
+          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium capitalize ${getCategoryStyle(category)}`}
+        >
+          {category}
+        </span>
+      )}
 
       {/* Level Badge */}
       <span
@@ -66,11 +68,13 @@ const QuestionBadges: React.FC<QuestionBadgesProps> = ({
       </span>
 
       {/* Type Badge */}
-      <span
-        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium capitalize ${getTypeStyle(type)}`}
-      >
-        {type}
-      </span>
+      {type && (
+        <span
+          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium capitalize ${getTypeStyle(type)}`}
+        >
+          {type}
+        </span>
+      )}
     </>
   );
 };
