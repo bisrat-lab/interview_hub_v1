@@ -1,13 +1,14 @@
 import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, PlusCircle, Award, Star } from "lucide-react";
+import { ChevronLeft, PlusCircle, Award, Star, CreditCard, Sparkles, Zap, Crown, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { fetchCurrentUserQuestions } from "@/lib/user/action/userPost";
 import { currentUser } from "@clerk/nextjs/server";
 import { getRewardLevel } from "@/components/user/RewardLevel";
 import { Metadata } from "next";
+import { getUserCredits } from "@/lib/billing/credits";
 
 export const metadata: Metadata = {
   title: "My Hub - DevVlt Interview Dashboard",
@@ -27,6 +28,23 @@ const UserPostsPage = async () => {
   const { userId } = await getCurrentUserRole();
   const { questions, totalPoints } = await fetchCurrentUserQuestions(userId);
   const { level, icon } = getRewardLevel(totalPoints);
+
+  // Fetch user credits
+  let credits = { total: 0, purchased: 0, subscription: 0, tier: "free" as const };
+  try {
+    credits = await getUserCredits(userId as string);
+  } catch (error) {
+    console.error("Error fetching credits:", error);
+  }
+
+  const tierConfig = {
+    free: { icon: Sparkles, label: "Free", color: "text-gray-500", bgColor: "bg-gray-500/10" },
+    basic: { icon: Zap, label: "Basic", color: "text-emerald-500", bgColor: "bg-emerald-500/10" },
+    pro: { icon: Crown, label: "Pro", color: "text-blue-500", bgColor: "bg-blue-500/10" },
+  };
+
+  const tierInfo = tierConfig[credits.tier];
+  const TierIcon = tierInfo.icon;
 
   return (
     <section className="bg-gray-50 dark:bg-gray-900 min-h-screen antialiased md:py-12 py-8">
@@ -115,6 +133,117 @@ const UserPostsPage = async () => {
                   <PlusCircle className="mr-2 w-5 h-5" /> Post a Question
                 </Link>
               </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Billing & Credits Section */}
+        <div className="mb-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Credits Card */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border-2 border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-800 dark:text-white">AI Credits</h2>
+              <div className={`p-2 rounded-lg ${tierInfo.bgColor}`}>
+                <CreditCard className={`w-6 h-6 ${tierInfo.color}`} />
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {/* Total Credits */}
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600 dark:text-gray-300">Total Credits</span>
+                <span className="text-3xl font-bold bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">
+                  {credits.total}
+                </span>
+              </div>
+
+              {/* Credit Breakdown */}
+              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="text-center">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Subscription</p>
+                  <p className="text-lg font-semibold text-gray-800 dark:text-white">{credits.subscription}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Purchased</p>
+                  <p className="text-lg font-semibold text-gray-800 dark:text-white">{credits.purchased}</p>
+                </div>
+              </div>
+
+              {/* Tier Badge */}
+              <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600 dark:text-gray-300">Current Plan</span>
+                  <div className={`flex items-center gap-2 px-3 py-1 rounded-full ${tierInfo.bgColor}`}>
+                    <TierIcon className={`w-4 h-4 ${tierInfo.color}`} />
+                    <span className={`text-sm font-semibold ${tierInfo.color}`}>{tierInfo.label}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Button */}
+              <Button asChild className="w-full mt-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white rounded-full shadow-md hover:shadow-lg transition-all duration-300">
+                <Link href="/billing" className="flex items-center justify-center gap-2">
+                  Manage Credits
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* Quick Actions Card */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border-2 border-gray-200 dark:border-gray-700">
+            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">AI Features</h2>
+
+            <div className="space-y-3">
+              {/* Job Prep */}
+              <Link
+                href="/ai/job-prep"
+                className="block p-4 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 group"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-semibold text-gray-800 dark:text-white group-hover:text-emerald-500 transition-colors">
+                      AI Job Prep
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Personalized interview preparation
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-emerald-500">5 credits</span>
+                    <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-emerald-500 transition-colors" />
+                  </div>
+                </div>
+              </Link>
+
+              {/* Tailored Resume */}
+              <div className="p-4 rounded-lg border-2 border-gray-200 dark:border-gray-700 opacity-60">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-semibold text-gray-800 dark:text-white">
+                      Resume Optimizer
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Available after Job Prep generation
+                    </p>
+                  </div>
+                  <span className="text-sm font-semibold text-teal-500">3 credits</span>
+                </div>
+              </div>
+
+              {/* Upgrade CTA for Free Tier */}
+              {credits.tier === "free" && (
+                <div className="mt-4 p-4 rounded-lg bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border-2 border-emerald-500/30">
+                  <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    Need more credits? Upgrade to get 50-200 credits per month!
+                  </p>
+                  <Button asChild variant="outline" className="w-full rounded-full border-emerald-500 text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950">
+                    <Link href="/pricing">
+                      View Plans
+                    </Link>
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>

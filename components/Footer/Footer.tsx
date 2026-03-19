@@ -10,7 +10,7 @@ const Footer = () => {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gray-800 via-transparent to-transparent opacity-50"></div>
 
       <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Section */}
           <div className="space-y-4">
             <div>
@@ -78,14 +78,39 @@ const Footer = () => {
           {/* Navigation Links */}
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-100">Explore</h4>
-            <ul className="grid grid-cols-2 gap-3">
+            <ul className="space-y-3">
               {[
-                { href: "/hub", label: "My Hub" },
                 { href: "/interview", label: "Interviews" },
-                { href: "/code-challenge", label: "Code-challenge" },
-
+                { href: "/code-challenge", label: "Code Challenge" },
+                { href: "/pricing", label: "Pricing" },
                 { href: "/blog", label: "Blog" },
+                { href: "/hub", label: "My Hub" },
                 { href: "/contact", label: "Contact" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-gray-300 hover:text-purple-600 text-sm transition-colors duration-200"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Categories */}
+          <div className="space-y-4">
+            <h4 className="text-lg font-semibold text-gray-100">Categories</h4>
+            <ul className="space-y-3">
+              {[
+                { href: "/interview/language-specific", label: "By Language" },
+                { href: "/interview/by-profession", label: "By Profession" },
+                { href: "/interview/language-specific/javascript", label: "JavaScript" },
+                { href: "/interview/language-specific/python", label: "Python" },
+                { href: "/interview/language-specific/react", label: "React" },
+                { href: "/interview/by-profession/frontend", label: "Frontend" },
+                { href: "/interview/by-profession/backend", label: "Backend" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link

@@ -27,5 +27,27 @@ export const blogSchema = z.object({
   title: z.string().trim().min(10, "Question must be at least 10 characters long."),
   category: z.string().trim().min(1, "Category is required."),
   image: z.any().optional(),
-  
+
+});
+
+export const jobPrepSchema = z.object({
+  jobDescription: z
+    .string()
+    .trim()
+    .min(50, "Job description must be at least 50 characters long."),
+  resumeText: z
+    .string()
+    .trim()
+    .optional(),
+  jobRole: z
+    .string()
+    .trim()
+    .optional(),
+  yearsOfExperience: z
+    .number()
+    .int()
+    .min(0, "Years of experience must be 0 or greater.")
+    .max(50, "Years of experience must be 50 or less.")
+    .optional()
+    .or(z.string().transform((val) => (val === "" ? undefined : parseInt(val, 10)))),
 });

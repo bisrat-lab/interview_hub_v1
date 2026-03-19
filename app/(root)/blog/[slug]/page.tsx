@@ -11,6 +11,12 @@ import {
 import { notFound } from "next/navigation";
 import { RelatedTopics } from "@/components/RelatedTopics";
 import { Metadata } from "next";
+import StructuredData from "@/components/seo/StructuredData";
+import {
+  generateArticleSchema,
+  generateBreadcrumbSchema,
+} from "@/lib/seo/structured-data";
+import Breadcrumb from "@/components/seo/Breadcrumb";
 
 // Dynamic Metadata Generation
 export async function generateMetadata({
@@ -81,6 +87,24 @@ export default async function BlogDetailPage({
     notFound(); // Redirect to 404 page if post not found
   }
 
+  // Generate Article Schema
+  const articleSchema = generateArticleSchema({
+    title: blogPost.title,
+    description: blogPost.content.replace(/<[^>]+>/g, "").substring(0, 150),
+    datePublished: new Date(blogPost.date).toISOString(),
+    dateModified: new Date(blogPost.date).toISOString(),
+    authorName: "DevVlt Team",
+    image: blogPost.image || "https://devvlt.com/images/og-blog-default.jpg",
+    url: `https://devvlt.com/blog/${slug}`,
+  });
+
+  // Generate Breadcrumb Schema
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", url: "https://devvlt.com/" },
+    { name: "Blog", url: "https://devvlt.com/blog" },
+    { name: blogPost.title, url: `https://devvlt.com/blog/${slug}` },
+  ]);
+
   return (
     <div className="min-h-screen bg-background-light dark:bg-background-dark transition-colors duration-300">
       {/* Header */}
@@ -99,6 +123,17 @@ export default async function BlogDetailPage({
           </span>
         </div>
       </header>
+
+      {/* Breadcrumbs */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Blog", href: "/blog" },
+            { label: blogPost.title, href: `/blog/${slug}` },
+          ]}
+        />
+      </div>
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 grid lg:grid-cols-3 gap-12">
@@ -140,6 +175,9 @@ export default async function BlogDetailPage({
           </div>
         </aside>
       </div>
+
+      {/* JSON-LD Structured Data */}
+      <StructuredData data={[articleSchema, breadcrumbSchema]} />
     </div>
   );
 }

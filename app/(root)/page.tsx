@@ -11,24 +11,24 @@ import {
   ChevronRight,
   Heart,
   Star,
-  Check,
   Code,
   Briefcase,
   Terminal,
   Code2,
   User,
+  Sparkles,
+  TrendingUp,
+  Zap,
 } from "lucide-react";
 import { professions, tech } from "@/constants";
 import Image from "next/image";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 import Link from "next/link";
 import InterviewTypeCard from "@/components/InterviewTypeCard";
+import StructuredData from "@/components/seo/StructuredData";
+import {
+  generateOrganizationSchema,
+  generateWebSiteSchema,
+} from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = {
   title: "DevVlt: Ultimate Interview Prep for Developers",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "DevVlt: Ultimate Interview Prep",
     description:
-      "Prep for tech interviews with DevVlt’s coding & question vault!",
+      "Prep for tech interviews with DevVlt's coding & question vault!",
     images: "https://devvlt.com/images/og-default.jpg",
   },
   robots: "index, follow",
@@ -63,383 +63,576 @@ export const metadata: Metadata = {
 
 const HomePage = () => {
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 min-h-screen antialiased">
-      {/* Hero Section */}
-      <section className="relative w-full flex flex-col items-center justify-center text-center px-4 pt-32 pb-20 overflow-hidden">
-        {/* Background Effects */}
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 opacity-90 z-0" />
-        <div className="absolute inset-0 bg-[url('/grid-pattern.png')] opacity-10 animate-pulse z-10" />
-        <div className="absolute w-[800px] h-[800px] bg-gradient-to-r from-orange-400 via-purple-500 to-indigo-600 rounded-full top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 blur-[150px] opacity-50 animate-spin-slow z-0" />
+    <div className="bg-background min-h-screen">
+      {/* Hero Section - Redesigned with split layout */}
+      <section className="relative w-full overflow-hidden">
+        {/* Animated background elements */}
+        <div className="absolute inset-0 code-pattern opacity-50" />
+        <div className="absolute inset-0 noise-overlay" />
 
-        {/* Content */}
-        <div className="relative z-20 max-w-4xl mx-auto">
-          <p className="text-white text-lg md:text-xl font-medium mb-4 animate-fade-in uppercase tracking-tight">
-            Discover Your Path to Success
-          </p>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white mb-6 tracking-tight leading-tight animate-fade-in-up">
-            Your Ultimate Interview Prep Hub
-          </h1>
-          <p className="text-gray-100 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed animate-fade-in-up delay-200">
-            Master role-specific questions, Language--specific questions, and
-            coding challenges with detailed answers and real-world examples.
-            Start today! 🚀
-          </p>
-          <Button
-            asChild
-            className="bg-white text-indigo-600 hover:bg-indigo-50 px-8 py-6 text-lg font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 animate-fade-in-up delay-400 "
-          >
-            <Link href="/interview">
-              Get Started Free <ChevronRight className="ml-2" />
-            </Link>
-          </Button>
-        </div>
-      </section>
+        {/* Floating gradient orbs */}
+        <div className="absolute top-20 right-10 w-96 h-96 gradient-primary rounded-full blur-3xl opacity-20 animate-float" />
+        <div className="absolute bottom-20 left-10 w-80 h-80 gradient-secondary rounded-full blur-3xl opacity-20 animate-float delay-300" style={{animationDelay: '1.5s'}} />
 
-      {/* Features Section */}
-      {/* <section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-  <h2 className="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800 dark:text-white">
-    Unlock Your Interview Superpowers
-  </h2>
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-    {[
-      {
-        href: "/interview/by-profession",
-        icon: <User className="w-10 h-10 text-indigo-500" />,
-        title: "Role-Based Questions",
-        description:
-          "Practice tailored questions for software engineers, data analysts, product managers, and more.",
-      },
-      {
-        href: "/interview/language-specific",
-        icon: <Code2 className="w-10 h-10 text-indigo-500" />,
-        title: "Language-Specific",
-        description:
-          "Sharpen your skills with interview questions in JavaScript, Python, Java, C++, and other languages.",
-      },
-      {
-        href: "/code-challenge",
-        icon: <Terminal className="w-10 h-10 text-indigo-500" />,
-        title: "Code Challenges",
-        description:
-          "Solve coding tasks of all levels—improve logic, speed, and problem-solving skills.",
-      },
-      {
-        href: "/interview",
-        icon: <Briefcase className="w-10 h-10 text-indigo-500" />,
-        title: "Real Interviews",
-        description:
-          "Access real interview questions from top tech companies to prepare with confidence.",
-      },
-    ].map((feature, index) => (
-      <a
-        key={index}
-        href={feature.href}
-        className="group block rounded-2xl p-6 bg-white dark:bg-gray-800 shadow-sm 
-                  hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
-      >
-        <div className="flex justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-          {feature.icon}
-        </div>
-        <h3 className="text-xl font-semibold mb-3 text-gray-800 dark:text-white text-center">
-          {feature.title}
-        </h3>
-        <p className="text-gray-600 dark:text-gray-300 text-center leading-relaxed">
-          {feature.description}
-        </p>
-        <div className="mt-4 text-center">
-          <span className="inline-block text-sm font-medium text-indigo-600 dark:text-indigo-400 group-hover:underline">
-            Learn More →
-          </span>
-        </div>
-      </a>
-    ))}
-  </div>
+        <div className="relative z-10 container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 pt-24 pb-32">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            {/* Left: Content */}
+            <div className="space-y-8 animate-fade-in-up">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-2 border border-border animate-scale-in">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span className="text-sm font-medium text-muted-foreground">
+                  Your Path to Success Starts Here
+                </span>
+              </div>
 
+              <h1 className="text-display text-foreground animate-fade-in-up delay-100">
+                Master Tech Interviews{" "}
+                <span className="gradient-text">With Confidence</span>
+              </h1>
 
-</section> */}
-
-      <section className="py-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800 dark:text-white">
-          Unlock Your Interview Superpowers
-        </h2>
-        <InterviewTypeCard />
-      </section>
-
-      {/* Language-Specific Section */}
-
-      <section className="py-20 bg-gray-100 dark:bg-gray-800">
-        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">
-            Master Your Tech Stack
-          </h2>
-
-          <Carousel className="w-full">
-            <CarouselContent>
-              {tech.map((tech, index) => (
-                <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/4">
-                  <Link
-                    href={`/interview/language-specific/${tech.category}`}
-                    className="block group"
-                  >
-                    <Card className="hover:shadow-xl transition-all duration-300 bg-white dark:bg-gray-700 rounded-xl p-6 h-full">
-                      <div className="flex justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                        <Image
-                          src={tech.icon}
-                          alt={tech.title}
-                          width={60}
-                          height={60}
-                        />
-                      </div>
-                      <CardTitle className="text-xl font-semibold text-center mb-3 text-gray-800 dark:text-white">
-                        {tech.title}
-                      </CardTitle>
-                      <CardDescription className="text-gray-600 dark:text-gray-300 text-center mb-4">
-                        {tech.description}
-                      </CardDescription>
-                      <div className="flex justify-center gap-6">
-                        <div className="flex items-center">
-                          <Heart className="w-5 h-5 text-red-500" />
-                          <span className="ml-2 text-sm">{tech.likes}</span>
-                        </div>
-                        <div className="flex items-center">
-                          <Code className="w-5 h-5 text-indigo-500" />
-                          <span className="ml-2 text-sm">
-                            {tech.questions} Qs
-                          </span>
-                        </div>
-                      </div>
-                    </Card>
-                  </Link>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
-          </Carousel>
-        </div>
-      </section>
-
-{/* Role-Based Section */}
-<section className="py-20">
-  <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-    <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">
-      Ace Role-Based Interviews
-    </h2>
-    <Carousel className="w-full">
-      <CarouselContent>
-        {professions.map((tech, index) => (
-          <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/4">
-            <Link
-              href={`/interview/by-profession/${tech.category}`} // add href in your professions array, e.g. { title: "Frontend Developer", href: "/interview/frontend", ... }
-              className="block group"
-            >
-              <Card className="hover:shadow-xl transition-all duration-300 bg-white dark:bg-gray-700 rounded-xl p-6 h-full">
-                <div className="flex justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <Image
-                    src={tech.icon}
-                    alt={tech.title}
-                    width={60}
-                    height={60}
-                  />
-                </div>
-                <CardTitle className="text-xl font-semibold text-center mb-3 text-gray-800 dark:text-white">
-                  {tech.title}
-                </CardTitle>
-                <CardDescription className="text-gray-600 dark:text-gray-300 text-center mb-4">
-                  {tech.description}
-                </CardDescription>
-                <div className="flex justify-center gap-6">
-                  <div className="flex items-center">
-                    <Heart className="w-5 h-5 text-red-500" />
-                    <span className="ml-2 text-sm">{tech.likes}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Code className="w-5 h-5 text-indigo-500" />
-                    <span className="ml-2 text-sm">
-                      {tech.questions} Qs
-                    </span>
-                  </div>
-                </div>
-              </Card>
-            </Link>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
-    </Carousel>
-  </div>
-</section>
-
-
-
-      {/* Code Challenge Section */}
-      <section className="py-20 bg-gray-100 dark:bg-gray-800">
-        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <Image
-                src="/images/company/coding.png"
-                alt="Code Challenge Demo"
-                width={500}
-                height={300}
-                className="rounded-xl shadow-2xl hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="flex flex-col justify-center">
-              <h3 className="text-xl md:text-2xl font-bold mb-4 text-gray-800 dark:text-white">
-                Master{" "}
-                <span className="text-purple-600">Coding Challenges</span>, Ace
-                Your Interviews!
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 mb-6 text-sm md:text-base">
-                Solve real-world coding problems asked by top companies,
-                tailored to all skill levels—easy, medium, and hard. Code
-                directly on our platform and practice the most common interview
-                questions. Sharpen your skills, build confidence, and get ready
-                to land your dream job! 🚀
+              <p className="text-xl text-muted-foreground leading-relaxed max-w-xl animate-fade-in-up delay-200">
+                Access curated interview questions, role-specific guides, and hands-on coding
+                challenges. Everything you need to land your dream developer job.
               </p>
-              <Button
-                asChild
-                className="w-fit bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-full text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
-              >
-                <Link href="/code-challenge">
-                  Try a Challenge <ChevronRight className="ml-2" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Sample Question Section */}
-      <section className="py-20">
-        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <Card className="shadow-xl hover:shadow-2xl transition-all duration-300 bg-white dark:bg-gray-800 rounded-xl p-6 order-2">
-              <CardTitle className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">
-                Q: Explain JavaScript Closures
-              </CardTitle>
-              <CardDescription className="text-gray-600 dark:text-gray-300 mb-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                    JavaScript
-                  </span>
-                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                    Technical
-                  </span>
-                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-pink-100 text-pink-800">
-                    Medium
-                  </span>
-                </div>
-                <strong>Answer:</strong> Closures are functions that retain
-                access to their lexical scope, ideal for encapsulation.
-              </CardDescription>
-              <CardContent>
-                <Image
-                  src="/images/code.png"
-                  alt="code"
-                  width={600}
-                  height={500}
-                  className="object-cover"
-                />
-              </CardContent>
-            </Card>
-            <div className="flex flex-col justify-center">
-              <h3 className="text-xl md:text-2xl font-bold mb-4 text-gray-800 dark:text-white">
-                Your Ultimate <span className="text-purple-600">Interview</span>{" "}
-                Prep Hub!
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 mb-6 text-sm md:text-base">
-                Explore most common interview questions tailored by
-                role—Front-end, Full-stack, DevOps, and more—and
-                language-specific challenges like JavaScript, Java, Python,
-                HTML, and CSS. Each question comes with detailed answers,
-                difficulty levels, and code snippets, and is categorized by
-                type: Technical, Coding, Behavioral, and more.
-              </p>
-              <div className="md:flex space-y-3 md:space-y-0   gap-4">
+              <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up delay-300">
                 <Button
                   asChild
-                  className="w-fit bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-full text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                  size="lg"
+                  className="group gradient-primary text-white rounded-full px-8 py-6 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
                 >
-                  <Link href="/interview">
-                    Explore Questions <ChevronRight className="ml-2" />
+                  <Link href="/interview" className="flex items-center gap-2">
+                    Get Started Free
+                    <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </Button>
+
                 <Button
                   asChild
+                  size="lg"
                   variant="outline"
-                  className="w-fit px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                  className="rounded-full px-8 py-6 text-base font-semibold border-2 hover:bg-muted transition-all duration-300"
                 >
-                  <Link href="/interview/by-profession/new">
-                    Share a Question <ChevronRight className="ml-2" />
+                  <Link href="/code-challenge" className="flex items-center gap-2">
+                    <Terminal className="w-5 h-5" />
+                    Try Code Challenge
                   </Link>
                 </Button>
+              </div>
+
+              {/* Stats */}
+              <div className="grid grid-cols-3 gap-6 pt-8 animate-fade-in-up delay-400">
+                {[
+                  { value: "10K+", label: "Questions" },
+                  { value: "15+", label: "Languages" },
+                  { value: "20+", label: "Roles" },
+                ].map((stat, index) => (
+                  <div key={index} className="text-center lg:text-left">
+                    <div className="text-3xl font-bold gradient-text">{stat.value}</div>
+                    <div className="text-sm text-muted-foreground">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: Visual Element */}
+            <div className="relative animate-fade-in-up delay-200">
+              <div className="glass rounded-3xl p-8 backdrop-blur-xl border-2 border-border/50 shadow-2xl">
+                <div className="space-y-4">
+                  {/* Mock terminal/code window */}
+                  <div className="flex items-center gap-2 pb-4 border-b border-border">
+                    <div className="flex gap-2">
+                      <div className="w-3 h-3 rounded-full bg-red-500" />
+                      <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                      <div className="w-3 h-3 rounded-full bg-green-500" />
+                    </div>
+                    <span className="text-xs text-muted-foreground ml-4">interview-prep.js</span>
+                  </div>
+
+                  <div className="space-y-3 font-mono text-sm">
+                    <div className="animate-slide-in-left delay-400">
+                      <span className="text-primary">const</span>{" "}
+                      <span className="text-foreground">success</span> ={" "}
+                      <span className="text-secondary">"preparation"</span>;
+                    </div>
+                    <div className="animate-slide-in-left delay-500">
+                      <span className="text-primary">function</span>{" "}
+                      <span className="text-accent">aceInterview</span>() {"{"}
+                    </div>
+                    <div className="pl-6 animate-slide-in-left delay-600">
+                      <span className="text-primary">return</span>{" "}
+                      <span className="text-secondary">"dream job"</span>;
+                    </div>
+                    <div className="animate-slide-in-left">{" }"}</div>
+                  </div>
+
+                  {/* Floating badges */}
+                  <div className="flex flex-wrap gap-2 pt-4">
+                    {["JavaScript", "React", "Python", "Node.js"].map((tech, idx) => (
+                      <span
+                        key={tech}
+                        className="px-3 py-1 text-xs font-medium rounded-full bg-primary/10 text-primary border border-primary/20 animate-scale-in"
+                        style={{ animationDelay: `${700 + idx * 100}ms` }}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Floating accent card */}
+              <div className="absolute -bottom-6 -right-6 glass rounded-2xl p-6 shadow-xl border border-border/50 animate-scale-in delay-500">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center">
+                    <TrendingUp className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-foreground">90% Success Rate</div>
+                    <div className="text-xs text-muted-foreground">Users get hired</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="py-20 bg-gray-100 dark:bg-gray-800">
+      {/* Features Section - Redesigned with angled cards */}
+      <section className="py-24 surface-1">
         <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">
-            What Our Users Say
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="text-center mb-16 space-y-4">
+            <h2 className="text-heading text-foreground">
+              Everything You Need to <span className="gradient-text">Excel</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Comprehensive interview preparation tools designed for modern developers
+            </p>
+          </div>
+
+          <InterviewTypeCard />
+        </div>
+      </section>
+
+      {/* Language-Specific Section - Compact Grid Redesign */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 code-pattern opacity-30" />
+        <div className="absolute inset-0 noise-overlay" />
+
+        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-12 space-y-4">
+            <h2 className="text-heading text-foreground">
+              Master Your <span className="gradient-text">Tech Stack</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Deep-dive into language-specific interview questions
+            </p>
+          </div>
+
+          {/* Compact Card Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 mb-8">
+            {tech.slice(0, 8).map((item, index) => (
+              <Link
+                key={index}
+                href={`/interview/language-specific/${item.category}`}
+                className="group relative"
+              >
+                <div className="glass rounded-2xl p-6 border-2 border-border/50 hover:border-primary/50 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl overflow-hidden">
+                  {/* Gradient overlay on hover */}
+                  <div className="absolute inset-0 gradient-primary opacity-0 group-hover:opacity-5 transition-opacity duration-300" />
+
+                  {/* Content */}
+                  <div className="relative z-10 flex flex-col items-center text-center space-y-3">
+                    {/* Icon */}
+                    <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Image
+                        src={item.icon}
+                        alt={item.title}
+                        width={40}
+                        height={40}
+                        className="group-hover:scale-110 transition-transform duration-300"
+                      />
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="text-base font-semibold text-foreground group-hover:gradient-text transition-all duration-300">
+                      {item.title}
+                    </h3>
+
+                    {/* Question Count Badge */}
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                      <Code className="w-3.5 h-3.5" />
+                      <span className="text-xs font-semibold">{item.questions} Qs</span>
+                    </div>
+
+                    {/* Likes (hidden on mobile, shown on hover) */}
+                    <div className="hidden sm:flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
+                      <span className="text-xs font-medium text-muted-foreground">{item.likes} likes</span>
+                    </div>
+                  </div>
+
+                  {/* Hover arrow indicator */}
+                  <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:translate-x-1">
+                    <ChevronRight className="w-4 h-4 text-primary" />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* View All Button */}
+          {tech.length > 8 && (
+            <div className="text-center">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="rounded-full px-8 py-6 text-base font-semibold border-2 hover:bg-muted transition-all duration-300"
+              >
+                <Link href="/interview/language-specific" className="flex items-center gap-2">
+                  View All {tech.length} Languages
+                  <ChevronRight className="w-5 h-5" />
+                </Link>
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Role-Based Section - Compact Grid Redesign */}
+      <section className="py-24 surface-1 relative overflow-hidden">
+        <div className="absolute inset-0 code-pattern opacity-20" />
+        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-12 space-y-4">
+            <h2 className="text-heading text-foreground">
+              Ace <span className="gradient-text">Role-Based</span> Interviews
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Tailored questions for your target position
+            </p>
+          </div>
+
+          {/* Compact Card Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 mb-8">
+            {professions.slice(0, 8).map((item, index) => (
+              <Link
+                key={index}
+                href={`/interview/by-profession/${item.category}`}
+                className="group relative"
+              >
+                <div className="glass rounded-2xl p-6 border-2 border-border/50 hover:border-secondary/50 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl overflow-hidden">
+                  {/* Gradient overlay on hover */}
+                  <div className="absolute inset-0 gradient-secondary opacity-0 group-hover:opacity-5 transition-opacity duration-300" />
+
+                  {/* Content */}
+                  <div className="relative z-10 flex flex-col items-center text-center space-y-3">
+                    {/* Icon */}
+                    <div className="w-16 h-16 rounded-xl bg-secondary/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Image
+                        src={item.icon}
+                        alt={item.title}
+                        width={40}
+                        height={40}
+                        className="group-hover:scale-110 transition-transform duration-300"
+                      />
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="text-base font-semibold text-foreground group-hover:gradient-text transition-all duration-300 min-h-[2.5rem] flex items-center">
+                      {item.title}
+                    </h3>
+
+                    {/* Question Count Badge */}
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 text-secondary border border-secondary/20">
+                      <Briefcase className="w-3.5 h-3.5" />
+                      <span className="text-xs font-semibold">
+                        {item.questions > 0 ? `${item.questions} Qs` : 'Coming Soon'}
+                      </span>
+                    </div>
+
+                    {/* Likes (hidden on mobile, shown on hover) */}
+                    {item.likes > 0 && (
+                      <div className="hidden sm:flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
+                        <span className="text-xs font-medium text-muted-foreground">{item.likes} likes</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Hover arrow indicator */}
+                  <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:translate-x-1">
+                    <ChevronRight className="w-4 h-4 text-secondary" />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* View All Button */}
+          {professions.length > 8 && (
+            <div className="text-center">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="rounded-full px-8 py-6 text-base font-semibold border-2 hover:bg-muted transition-all duration-300"
+              >
+                <Link href="/interview/by-profession" className="flex items-center gap-2">
+                  View All {professions.length} Roles
+                  <ChevronRight className="w-5 h-5" />
+                </Link>
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Code Challenge Section - Redesigned with split layout */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 gradient-subtle" />
+
+        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="order-2 lg:order-1 space-y-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary border border-primary/20">
+                <Zap className="w-4 h-4" />
+                <span className="text-sm font-semibold">Live Coding Practice</span>
+              </div>
+
+              <h3 className="text-heading text-foreground">
+                Master <span className="gradient-text">Coding Challenges</span>,
+                Ace Your Interviews
+              </h3>
+
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                Solve real-world coding problems from top companies. Practice on our
+                interactive platform with instant feedback across easy, medium, and hard
+                difficulty levels. Build confidence and sharpen your skills!
+              </p>
+
+              <ul className="space-y-3">
+                {[
+                  "Real interview questions from FAANG companies",
+                  "Interactive code editor with syntax highlighting",
+                  "Instant test case validation",
+                  "Difficulty progression from easy to hard",
+                ].map((feature, idx) => (
+                  <li key={idx} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <ChevronRight className="w-4 h-4 text-primary" />
+                    </div>
+                    <span className="text-foreground">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Button
+                asChild
+                size="lg"
+                className="gradient-primary text-white rounded-full px-8 py-6 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+              >
+                <Link href="/code-challenge" className="flex items-center gap-2">
+                  Start Coding
+                  <ChevronRight className="w-5 h-5" />
+                </Link>
+              </Button>
+            </div>
+
+            <div className="order-1 lg:order-2">
+              <div className="relative">
+                <div className="glass rounded-3xl overflow-hidden shadow-2xl border-2 border-border/50">
+                  <Image
+                    src="/images/company/coding.png"
+                    alt="Code Challenge Demo"
+                    width={600}
+                    height={400}
+                    className="w-full h-auto"
+                  />
+                </div>
+                {/* Floating badge */}
+                <div className="absolute -bottom-6 -left-6 glass rounded-2xl p-4 shadow-xl border border-border/50">
+                  <div className="flex items-center gap-3">
+                    <Terminal className="w-8 h-8 text-primary" />
+                    <div>
+                      <div className="text-sm font-semibold text-foreground">6 Languages</div>
+                      <div className="text-xs text-muted-foreground">Supported</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Sample Question Section */}
+      <section className="py-24 surface-1">
+        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6">
+              <h3 className="text-heading text-foreground">
+                Your Ultimate <span className="gradient-text">Interview</span> Prep Hub
+              </h3>
+
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                Access thousands of interview questions organized by role and technology.
+                Each question includes detailed answers, difficulty levels, code examples,
+                and is categorized by type: Technical, Behavioral, and more.
+              </p>
+
+              <ul className="space-y-3">
+                {[
+                  "10,000+ curated interview questions",
+                  "Detailed explanations and best practices",
+                  "Code snippets with syntax highlighting",
+                  "Filter by difficulty, type, and category",
+                ].map((feature, idx) => (
+                  <li key={idx} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <ChevronRight className="w-4 h-4 text-secondary" />
+                    </div>
+                    <span className="text-foreground">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button
+                  asChild
+                  size="lg"
+                  className="gradient-secondary text-white rounded-full px-8 py-6 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                >
+                  <Link href="/interview" className="flex items-center gap-2">
+                    Explore Questions
+                    <ChevronRight className="w-5 h-5" />
+                  </Link>
+                </Button>
+
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="rounded-full px-8 py-6 text-base font-semibold border-2 hover:bg-muted transition-all duration-300"
+                >
+                  <Link href="/interview/by-profession/new" className="flex items-center gap-2">
+                    Share a Question
+                    <ChevronRight className="w-5 h-5" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+
+            <Card className="bg-card border-2 border-border hover:border-primary/50 rounded-2xl shadow-xl transition-all duration-300">
+              <CardContent className="p-6 space-y-4">
+                <div className="flex items-start justify-between">
+                  <CardTitle className="text-xl font-semibold text-foreground">
+                    Q: Explain JavaScript Closures
+                  </CardTitle>
+                  <Code2 className="w-6 h-6 text-primary flex-shrink-0" />
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                    JavaScript
+                  </span>
+                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-secondary/10 text-secondary border border-secondary/20">
+                    Technical
+                  </span>
+                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-accent/10 text-accent border border-accent/20">
+                    Medium
+                  </span>
+                </div>
+
+                <CardDescription className="text-muted-foreground">
+                  <strong className="text-foreground">Answer:</strong> Closures are functions
+                  that retain access to their lexical scope, ideal for encapsulation and
+                  creating private variables.
+                </CardDescription>
+
+                <div className="rounded-xl overflow-hidden border border-border">
+                  <Image
+                    src="/images/code.png"
+                    alt="code example"
+                    width={600}
+                    height={400}
+                    className="w-full h-auto"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section - Redesigned */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 code-pattern opacity-30" />
+
+        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-12 space-y-4">
+            <h2 className="text-heading text-foreground">
+              Loved by <span className="gradient-text">Developers</span> Worldwide
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Join thousands who've landed their dream jobs
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               {
-                name: "Aditi 	Kamal",
-                role: "Frontend Dev",
+                name: "Aditi Kamal",
+                role: "Frontend Developer",
                 quote:
-                  "This got me so pumped for my interview—I nailed it and got the offer!",
+                  "This platform got me so pumped for my interview—I nailed it and got the offer! The questions were exactly what I needed.",
                 rating: 5,
               },
               {
                 name: "Amanuel Zegeye",
-                role: "Fullstack Dev",
+                role: "Fullstack Developer",
                 quote:
-                  "Everything’s laid out so clearly, it’s like having a cheat sheet for success.",
+                  "Everything's laid out so clearly, it's like having a cheat sheet for success. Best interview prep resource I've used.",
                 rating: 5,
               },
               {
-                name: "Tizita Seifu ",
-                role: "Backend Dev",
+                name: "Tizita Seifu",
+                role: "Backend Developer",
                 quote:
-                  "Practicing here made me feel unstoppable—totally aced my tech rounds!",
+                  "Practicing here made me feel unstoppable—totally aced my tech rounds! The code challenges were particularly helpful.",
                 rating: 5,
               },
             ].map((testimonial, index) => (
               <Card
                 key={index}
-                className="shadow-lg hover:shadow-xl transition-all duration-300 bg-white dark:bg-gray-700 rounded-xl p-6"
+                className="bg-card border-2 border-border hover:border-primary/50 rounded-2xl transition-all duration-300 hover:-translate-y-1"
               >
-                <div className="flex items-center mb-4">
-                  <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center text-indigo-600 dark:text-indigo-300 font-bold text-xl">
-                    {testimonial.name[0]}
-                  </div>
-                  <div className="ml-4">
-                    <CardTitle className="text-lg text-gray-800 dark:text-white">
-                      {testimonial.name}
-                    </CardTitle>
-                    <CardDescription className="text-gray-600 dark:text-gray-300">
-                      {testimonial.role}
-                    </CardDescription>
-                  </div>
-                </div>
-                <CardContent>
-                  <p className="text-gray-600 dark:text-gray-300 mb-4">
-                    "{testimonial.quote}"
-                  </p>
-                  <div className="flex">
+                <CardContent className="p-6 space-y-4">
+                  <div className="flex gap-1">
                     {[...Array(testimonial.rating)].map((_, i) => (
                       <Star
                         key={i}
-                        className="w-5 h-5 text-yellow-400 fill-yellow-400"
+                        className="w-5 h-5 text-yellow-500 fill-yellow-500"
                       />
                     ))}
+                  </div>
+
+                  <p className="text-foreground leading-relaxed">
+                    "{testimonial.quote}"
+                  </p>
+
+                  <div className="flex items-center gap-3 pt-2">
+                    <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center text-white font-bold text-lg">
+                      {testimonial.name[0]}
+                    </div>
+                    <div>
+                      <CardTitle className="text-base font-semibold text-foreground">
+                        {testimonial.name}
+                      </CardTitle>
+                      <CardDescription className="text-sm text-muted-foreground">
+                        {testimonial.role}
+                      </CardDescription>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -448,19 +641,20 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Companies Section */}
-      <section className="py-20 bg-white dark:bg-gray-800">
+      {/* Companies Section - Redesigned */}
+      <section className="py-24 surface-1">
         <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-6 text-gray-800 dark:text-white">
-            Where Our Community Thrives
-          </h2>
-          <p className="text-center text-gray-600 dark:text-gray-300 mb-12 max-w-3xl mx-auto text-base md:text-lg">
-            Our platform has helped thousands of developers land roles at
-            top-tier companies worldwide. Explore real interview questions from
-            industry leaders and join a community that’s shaping the future of
-            tech.
-          </p>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-6">
+          <div className="text-center mb-12 space-y-4">
+            <h2 className="text-heading text-foreground">
+              Where Our Community <span className="gradient-text">Thrives</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+              Our platform has helped thousands of developers land roles at top-tier
+              companies worldwide. Join a community that's shaping the future of tech.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-8">
             {[
               { logo: "/images/company/amazon.svg", alt: "Amazon" },
               { logo: "/images/company/apple.svg", alt: "Apple" },
@@ -474,13 +668,16 @@ const HomePage = () => {
               { logo: "/images/company/linkedin.svg", alt: "LinkedIn" },
               { logo: "/icons/social/twitter.png", alt: "Twitter" },
             ].map((company, index) => (
-              <div key={index} className="flex justify-center items-center p-4">
+              <div
+                key={index}
+                className="flex justify-center items-center p-4 rounded-xl hover:bg-muted transition-colors duration-300"
+              >
                 <Image
                   src={company.logo}
                   alt={company.alt}
-                  width={40}
-                  height={40}
-                  className="object-contain grayscale hover:grayscale-0 transition-all duration-300 hover:scale-110"
+                  width={48}
+                  height={48}
+                  className="object-contain opacity-60 hover:opacity-100 transition-opacity duration-300 grayscale hover:grayscale-0"
                 />
               </div>
             ))}
@@ -488,26 +685,46 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="relative bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 py-24 text-white">
-        <div className="absolute inset-0 bg-[url('/grid-pattern.png')] opacity-10" />
-        <div className="container mx-auto px-6 text-center relative z-10">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
-            Start Preparing Today!
+      {/* CTA Section - Redesigned */}
+      <section className="relative py-32 overflow-hidden">
+        <div className="absolute inset-0 gradient-primary opacity-90" />
+        <div className="absolute inset-0 code-pattern opacity-10" />
+        <div className="absolute inset-0 noise-overlay" />
+
+        {/* Animated orbs */}
+        <div className="absolute top-10 left-10 w-72 h-72 bg-white/10 rounded-full blur-3xl animate-float" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-float delay-300" style={{animationDelay: '1.5s'}} />
+
+        <div className="container max-w-4xl mx-auto px-4 md:px-6 lg:px-8 text-center relative z-10">
+          <h2 className="text-display text-white mb-6">
+            Start Preparing Today
           </h2>
-          <p className="text-xl mb-10 max-w-2xl mx-auto text-gray-100">
-            Join thousands of developers who aced their interviews with us.
+          <p className="text-xl text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed">
+            Join thousands of developers who've aced their interviews with DevVlt.
+            Your dream job is closer than you think.
           </p>
-          <div className="space-x-4">
-            <Button
-              asChild
-              className="border px-8 py-2 text-lg font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:bg-indigo-50 hover:text-black"
-            >
-              <Link href="/interview">Explore Questions</Link>
-            </Button>
-          </div>
+
+          <Button
+            asChild
+            size="lg"
+            className="bg-white text-primary hover:bg-white/90 rounded-full px-10 py-7 text-lg font-bold shadow-2xl hover:shadow-xl transition-all duration-300 hover:scale-105"
+          >
+            <Link href="/interview" className="flex items-center gap-2">
+              Get Started Free
+              <ChevronRight className="w-6 h-6" />
+            </Link>
+          </Button>
+
+          <p className="text-sm text-white/70 mt-6">
+            No credit card required • Free forever
+          </p>
         </div>
       </section>
+
+      {/* JSON-LD Structured Data */}
+      <StructuredData
+        data={[generateOrganizationSchema(), generateWebSiteSchema()]}
+      />
     </div>
   );
 };

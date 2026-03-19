@@ -7,6 +7,7 @@ import { connectToDatabase } from '@/lib/mongoDb/mongoose';
 import Blog from '@/lib/models/blog.model';
 import { Badge } from '@/components/ui/badge';
 import { Metadata } from 'next';
+import StructuredData from '@/components/seo/StructuredData';
 
 export const metadata: Metadata= {
   title: "DevVlt Blog - Tech Tools, AI & Career Tips",
@@ -44,6 +45,26 @@ const fetchAllBlogPosts = async () => {
 
 export default async function BlogPage() {
   const blogPosts = await fetchAllBlogPosts();
+
+  // Generate ItemList Schema for blog listing
+  const blogListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "DevVlt Blog Posts",
+    "description": "Technical articles, tutorials, and insights for developers",
+    "numberOfItems": blogPosts.length,
+    "itemListElement": blogPosts.slice(0, 20).map((post: any, index: number) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "item": {
+        "@type": "BlogPosting",
+        "headline": post.title,
+        "url": `https://devvlt.com/blog/${post.slug}`,
+        "datePublished": post.date,
+        "description": post.content.replace(/<[^>]+>/g, '').substring(0, 150),
+      },
+    })),
+  };
 
   return (
     <div className="min-h-screen bg-background-light dark:bg-background-dark transition-colors duration-300">
@@ -114,6 +135,9 @@ export default async function BlogPage() {
           </div>
         )}
       </main>
+
+      {/* JSON-LD Structured Data */}
+      <StructuredData data={blogListSchema} />
     </div>
   );
 }

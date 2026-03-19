@@ -1,0 +1,90 @@
+"use server";
+
+import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
+import { getUserCredits, getCreditTransactionHistory } from "./credits";
+import { connectToDatabase } from "../mongoDb/mongoose";
+import User from "../models/user.model";
+import Subscription from "../models/subscription.model";
+
+/**
+ * Server action to get complete billing information
+ */
+export async function getBillingDataAction() {
+  try {
+    const { userId } = await getCurrentUserRole();
+
+    if (!userId || typeof userId !== "string") {
+      return {
+        success: false,
+        message: "You must be logged in to view billing information.",
+        data: null,
+      };
+    }
+
+    await connectToDatabase();
+
+    // Get user data
+    const user = await User.findById(userId).lean();
+    if (!user) {
+      return {
+        success: false,
+        message: "User not found.",
+        data: null,
+      };
+    }
+
+    // Get subscription data if exists
+    let subscription = null;
+    if (user.stripeSubscriptionId) {
+      subscription = await Subscription.findOne({
+        stripeSubscriptionId: user.stripeSubscriptionId,
+      }).lean();
+    }
+
+    // Get credit breakdown
+    const credits = await getUserCredits(userId);
+
+    // Get transaction history
+    const transactions = await getCreditTransactionHistory(userId, 50);
+
+    return {
+      success: true,
+      data: {
+        user: {
+          email: user.email,
+          subscriptionTier: user.subscriptionTier,
+          subscriptionStatus: user.subscriptionStatus,
+          stripeCustomerId: user.stripeCustomerId,
+          subscriptionRenewsAt: user.subscriptionRenewsAt?.toISOString(),
+        },
+        subscription: subscription
+          ? {
+              tier: subscription.tier,
+              status: subscription.status,
+              currentPeriodStart: subscription.currentPeriodStart.toISOString(),
+              currentPeriodEnd: subscription.currentPeriodEnd.toISOString(),
+              cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
+              canceledAt: subscription.canceledAt?.toISOString(),
+            }
+          : null,
+        credits,
+        transactions: transactions.map((t: any) => ({
+          id: t._id.toString(),
+          type: t.type,
+          amount: t.amount,
+          balanceAfter: t.balanceAfter,
+          description: t.description,
+          createdAt: t.createdAt.toISOString(),
+          metadata: t.metadata,
+        })),
+      },
+    };
+  } catch (error) {
+    console.error("Error getting billing data:", error);
+    return {
+      success: false,
+      message: "Failed to fetch billing information.",
+      data: null,
+    };
+  }
+}
