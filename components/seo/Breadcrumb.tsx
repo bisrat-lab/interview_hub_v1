@@ -2,8 +2,8 @@ import Link from "next/link";
 import React from "react";
 
 interface BreadcrumbItem {
-  name: string;
-  url: string;
+  label: string;
+  href: string;
 }
 
 interface BreadcrumbProps {
@@ -19,19 +19,19 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
     <nav className="mb-6" aria-label="Breadcrumb">
       <ol className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
         {items.map((item, index) => (
-          <React.Fragment key={item.url}>
+          <React.Fragment key={item.href}>
             {index > 0 && <li className="text-gray-400">/</li>}
             <li>
               {index === items.length - 1 ? (
                 <span className="font-medium text-gray-900 dark:text-white" aria-current="page">
-                  {item.name}
+                  {item.label}
                 </span>
               ) : (
                 <Link
-                  href={item.url}
+                  href={item.href}
                   className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                 >
-                  {item.name}
+                  {item.label}
                 </Link>
               )}
             </li>
