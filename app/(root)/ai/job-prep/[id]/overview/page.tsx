@@ -18,6 +18,8 @@ import {
 import Link from "next/link";
 import { calculateResumeScore } from "@/lib/utils/resumeScore";
 
+export const dynamic = 'force-dynamic';
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }

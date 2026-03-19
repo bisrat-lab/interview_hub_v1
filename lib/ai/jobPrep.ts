@@ -179,6 +179,7 @@ export async function generateJobPrep(input: JobPrepInput) {
       await session.save();
 
       // Deduct credits after successful generation
+      let creditsRemaining = 0;
       try {
         const deductionResult = await deductCredits(
           userId,
@@ -194,6 +195,8 @@ export async function generateJobPrep(input: JobPrepInput) {
         if (!deductionResult.success) {
           // This shouldn't happen as we checked credits before, but log it
           console.error("Credit deduction failed after generation:", deductionResult);
+        } else {
+          creditsRemaining = deductionResult.newBalance;
         }
       } catch (creditError) {
         // Log error but don't fail the request - user already got their content
@@ -215,7 +218,7 @@ export async function generateJobPrep(input: JobPrepInput) {
         success: true,
         message: "AI job preparation generated successfully!",
         data: sanitizeForSerialization(responseData),
-        creditsRemaining: deductionResult.newBalance, // Include remaining credits in response
+        creditsRemaining, // Include remaining credits in response
       };
     } catch (error) {
       // Update session with error

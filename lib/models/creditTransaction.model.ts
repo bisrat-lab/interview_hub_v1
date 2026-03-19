@@ -52,13 +52,12 @@ const CreditTransactionSchema = new Schema<ICreditTransaction>(
   },
   {
     timestamps: true,
-    // Add compound index for efficient queries
-    indexes: [
-      { userId: 1, createdAt: -1 }, // User transactions sorted by date
-      { "metadata.stripePaymentIntentId": 1 }, // For idempotency checks
-    ],
   }
 );
+
+// Add compound indexes for efficient queries
+CreditTransactionSchema.index({ userId: 1, createdAt: -1 }); // User transactions sorted by date
+CreditTransactionSchema.index({ "metadata.stripePaymentIntentId": 1 }); // For idempotency checks
 
 const CreditTransaction = models?.CreditTransaction || model<ICreditTransaction>("CreditTransaction", CreditTransactionSchema);
 

@@ -2,13 +2,21 @@ import Blog from "@/lib/models/blog.model";
 import { MetadataRoute } from "next";
 import { tech, professions } from "@/constants";
 
+// Force dynamic rendering to ensure fresh data
+export const dynamic = 'force-dynamic';
+export const revalidate = 3600; // Revalidate every hour
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://devvlt.com";
 
   // Fetch blog posts
   let blogEntries: any[] = [];
   try {
-    const blogPosts = await Blog.find({}).lean();
+    // Ensure database connection is established
+    const { connectToDatabase } = await import("@/lib/mongoDb/mongoose");
+    await connectToDatabase();
+
+    const blogPosts = await Blog.find({}).lean().exec();
     blogEntries = blogPosts.map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
       lastModified: new Date(post.updatedAt).toISOString(),

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Metadata } from "next";
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: "My Interview Prep History | DevVlt",
   description: "View and manage all your AI-generated interview preparation sessions. Track your progress and revisit past interview prep materials, questions, and coding challenges.",

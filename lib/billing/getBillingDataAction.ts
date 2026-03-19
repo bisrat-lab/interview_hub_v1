@@ -4,7 +4,7 @@ import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
 import { getUserCredits, getCreditTransactionHistory } from "./credits";
 import { connectToDatabase } from "../mongoDb/mongoose";
 import User from "../models/user.model";
-import Subscription from "../models/subscription.model";
+import SubscriptionModel from "../models/subscription.model";
 
 /**
  * Server action to get complete billing information
@@ -24,8 +24,8 @@ export async function getBillingDataAction() {
     await connectToDatabase();
 
     // Get user data
-    const user = await User.findById(userId).lean();
-    if (!user) {
+    const userDoc = await User.findById(userId).lean();
+    if (!userDoc) {
       return {
         success: false,
         message: "User not found.",
@@ -33,12 +33,16 @@ export async function getBillingDataAction() {
       };
     }
 
+    // Type assertion for user data
+    const user = userDoc as any;
+
     // Get subscription data if exists
-    let subscription = null;
+    let subscription: any = null;
     if (user.stripeSubscriptionId) {
-      subscription = await Subscription.findOne({
+      const subscriptionDoc = await SubscriptionModel.findOne({
         stripeSubscriptionId: user.stripeSubscriptionId,
       }).lean();
+      subscription = subscriptionDoc as any;
     }
 
     // Get credit breakdown
