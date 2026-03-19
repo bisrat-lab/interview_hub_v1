@@ -4,7 +4,7 @@ import { stripe, getTierFromPriceId, getCreditPackDetails } from "@/lib/billing/
 import { addPurchasedCredits, grantSubscriptionCredits, resetSubscriptionCredits } from "@/lib/billing/credits";
 import { connectToDatabase } from "@/lib/mongoDb/mongoose";
 import User from "@/lib/models/user.model";
-import Subscription from "@/lib/models/subscription.model";
+import SubscriptionModel from "@/lib/models/subscription.model";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
@@ -98,7 +98,9 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
 
     if (type === "subscription") {
       // Handle subscription checkout
-      const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
+      const subscriptionResponse = await stripe.subscriptions.retrieve(session.subscription as string);
+      // Type assertion to handle Stripe SDK Response wrapper
+      const subscription = subscriptionResponse as any as Stripe.Subscription;
       const priceId = subscription.items.data[0].price.id;
       const tier = getTierFromPriceId(priceId);
 
@@ -115,11 +117,11 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
         stripeSubscriptionId: subscription.id,
         subscriptionTier: tier,
         subscriptionStatus: "active",
-        subscriptionRenewsAt: new Date(subscription.current_period_end * 1000),
+        subscriptionRenewsAt: new Date((subscription as any).current_period_end * 1000),
       });
 
       // Create/update subscription record
-      await Subscription.findOneAndUpdate(
+      await SubscriptionModel.findOneAndUpdate(
         { userId },
         {
           userId,
@@ -128,9 +130,9 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
           stripePriceId: priceId,
           tier,
           status: subscription.status,
-          currentPeriodStart: new Date(subscription.current_period_start * 1000),
-          currentPeriodEnd: new Date(subscription.current_period_end * 1000),
-          cancelAtPeriodEnd: subscription.cancel_at_period_end,
+          currentPeriodStart: new Date((subscription as any).current_period_start * 1000),
+          currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+          cancelAtPeriodEnd: (subscription as any).cancel_at_period_end,
         },
         { upsert: true, new: true }
       );
@@ -175,11 +177,14 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
     await connectToDatabase();
 
     // Skip if not a subscription invoice or is the first payment (handled by checkout.session.completed)
-    if (!invoice.subscription || invoice.billing_reason === "subscription_create") {
+    const invoiceTyped = invoice as any;
+    if (!invoiceTyped.subscription || invoiceTyped.billing_reason === "subscription_create") {
       return;
     }
 
-    const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
+    const subscriptionResponse = await stripe.subscriptions.retrieve(invoiceTyped.subscription as string);
+    // Type assertion to handle Stripe SDK Response wrapper
+    const subscription = subscriptionResponse as any as Stripe.Subscription;
     const priceId = subscription.items.data[0].price.id;
     const tier = getTierFromPriceId(priceId);
 
@@ -196,22 +201,22 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
     }
 
     // Grant subscription credits for renewal
-    await grantSubscriptionCredits(user._id.toString(), tier, invoice.payment_intent as string);
+    await grantSubscriptionCredits(user._id.toString(), tier, invoiceTyped.payment_intent as string);
 
     // Update subscription renewal date
     await User.findByIdAndUpdate(user._id, {
-      subscriptionRenewsAt: new Date(subscription.current_period_end * 1000),
+      subscriptionRenewsAt: new Date((subscription as any).current_period_end * 1000),
       subscriptionStatus: "active",
     });
 
     // Update subscription record
-    await Subscription.findOneAndUpdate(
+    await SubscriptionModel.findOneAndUpdate(
       { stripeSubscriptionId: subscription.id },
       {
         status: subscription.status,
-        currentPeriodStart: new Date(subscription.current_period_start * 1000),
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000),
-        cancelAtPeriodEnd: subscription.cancel_at_period_end,
+        currentPeriodStart: new Date((subscription as any).current_period_start * 1000),
+        currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+        cancelAtPeriodEnd: (subscription as any).cancel_at_period_end,
       }
     );
 
@@ -226,9 +231,12 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
  * Handle customer.subscription.updated
  * - Update subscription status changes
  */
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
+async function handleSubscriptionUpdated(subscriptionParam: Stripe.Subscription) {
   try {
     await connectToDatabase();
+
+    // Type assertion to ensure we're working with Stripe.Subscription
+    const subscription = subscriptionParam as any as Stripe.Subscription;
 
     const priceId = subscription.items.data[0].price.id;
     const tier = getTierFromPriceId(priceId);
@@ -251,7 +259,7 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
       status = "active";
     } else if (subscription.status === "past_due") {
       status = "past_due";
-    } else if (subscription.cancel_at_period_end) {
+    } else if ((subscription as any).cancel_at_period_end) {
       status = "canceled";
     }
 
@@ -259,19 +267,19 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
     await User.findByIdAndUpdate(user._id, {
       subscriptionTier: tier,
       subscriptionStatus: status,
-      subscriptionRenewsAt: new Date(subscription.current_period_end * 1000),
+      subscriptionRenewsAt: new Date((subscription as any).current_period_end * 1000),
     });
 
     // Update subscription record
-    await Subscription.findOneAndUpdate(
+    await SubscriptionModel.findOneAndUpdate(
       { stripeSubscriptionId: subscription.id },
       {
         tier,
         status: subscription.status,
-        currentPeriodStart: new Date(subscription.current_period_start * 1000),
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000),
-        cancelAtPeriodEnd: subscription.cancel_at_period_end,
-        canceledAt: subscription.canceled_at ? new Date(subscription.canceled_at * 1000) : null,
+        currentPeriodStart: new Date((subscription as any).current_period_start * 1000),
+        currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+        cancelAtPeriodEnd: (subscription as any).cancel_at_period_end,
+        canceledAt: (subscription as any).canceled_at ? new Date((subscription as any).canceled_at * 1000) : null,
       }
     );
 
@@ -307,7 +315,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     });
 
     // Delete subscription record
-    await Subscription.findOneAndDelete({ stripeSubscriptionId: subscription.id });
+    await SubscriptionModel.findOneAndDelete({ stripeSubscriptionId: subscription.id });
 
     console.log(`Subscription deleted for user ${user._id}`);
   } catch (error) {
