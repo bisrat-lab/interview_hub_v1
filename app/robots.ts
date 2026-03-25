@@ -8,10 +8,14 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: [
           "/admin/*",
-          "/api/webhooks/*",
+          "/api/*",
           "/sign-in/*",
           "/sign-up/*",
           "/private/*",
+          "/profile/*",
+          "/billing/success",
+          "/ai/interview/*/",
+          "/ai/job-prep/*/",
         ],
       },
       {
