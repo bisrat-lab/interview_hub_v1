@@ -4,55 +4,132 @@ import React, { useRef, useState, useEffect } from "react";
 import Editor from "@monaco-editor/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Timer,
-  Lightbulb,
-  Vote,
-  ArrowBigUpDash,
-  ArrowBigUp,
-  ArrowBigDown,
-} from "lucide-react";
+import { Timer, Lightbulb } from "lucide-react";
 import LanguageSelector from "@/components/LanguageSelector";
 import CodeOutput from "./CodeOutput";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import HintsPanel from "@/components/challenge/HintsPanel";
+import EditorialSolution from "@/components/challenge/EditorialSolution";
+import ChallengeFiltersComponent, { ChallengeFilters } from "@/components/challenge/ChallengeFilters";
 
-const CodeChallenge = ({ challenges }: any) => {
+interface CodeChallengeProps {
+  challenges: any[];
+  userProgress: any[] | null;
+  userStats: any | null;
+  isAuthenticated: boolean;
+}
+
+const CodeChallenge = ({
+  challenges,
+  userProgress,
+  userStats,
+  isAuthenticated
+}: CodeChallengeProps) => {
   const [activeChallenge, setActiveChallenge] = useState(0);
   const [language, setLanguage] = useState("javascript");
-  const [code, setCode] = useState(challenges[0].starterCode["javascript"]);
+  const [code, setCode] = useState(
+    challenges[0]?.starterCode?.["javascript"] || "// No challenges available"
+  );
   const [timeLeft, setTimeLeft] = useState(30 * 60);
   const editorRef = useRef(null);
 
-  // Sample solutions data
-  const [solutions, setSolutions] = useState([
-    {
-      id: 1,
-      user: { name: "Tigist Chekol", avatar: "" },
-      code: "function reverseString(str) {\n  return str.split('').reverse().join('');\n}",
-      upvotes: 12,
-      downVotes: 4,
-      timestamp: "2025-03-03T14:00:00Z",
-    },
-    {
-      id: 2,
-      user: { name: "Aman Zegeye", avatar: "" },
-      code: "function reverseString(str) {\n  return str.split('').reduce((reversed, char) => char + reversed, '');\n}",
-      upvotes: 42,
-      downVotes: 14,
-      timestamp: "2025-01-02T14:00:00Z",
-    },
-  ]);
+  // Filtering state
+  const [filters, setFilters] = useState<ChallengeFilters>({
+    search: "",
+    difficulty: [],
+    category: [],
+    status: [],
+    companies: [],
+    tags: [],
+  });
+
+  // Helper function to get progress for a challenge
+  const getChallengeProgressStatus = (challengeId: string) => {
+    if (!userProgress) return "not_started";
+    const progress = userProgress.find((p: any) => p.challengeId === challengeId);
+    return progress?.status || "not_started";
+  };
+
+  // Extract unique values for filters
+  const availableCategories = Array.from(
+    new Set(challenges.map((c: any) => c.category).filter(Boolean))
+  ).sort();
+
+  const availableCompanies = Array.from(
+    new Set(challenges.flatMap((c: any) => c.companies || []))
+  ).sort();
+
+  const availableTags = Array.from(
+    new Set(challenges.flatMap((c: any) => c.tags || []))
+  ).sort();
+
+  // Filtering logic
+  const filteredChallenges = challenges.filter((challenge: any) => {
+    // Search filter
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      const matchesSearch =
+        challenge.title.toLowerCase().includes(searchLower) ||
+        challenge.description.toLowerCase().includes(searchLower);
+      if (!matchesSearch) return false;
+    }
+
+    // Difficulty filter
+    if (filters.difficulty.length > 0) {
+      if (!filters.difficulty.includes(challenge.difficulty)) return false;
+    }
+
+    // Category filter
+    if (filters.category.length > 0) {
+      if (!challenge.category || !filters.category.includes(challenge.category)) return false;
+    }
+
+    // Status filter
+    if (filters.status.length > 0) {
+      const status = getChallengeProgressStatus(challenge.id);
+      if (!filters.status.includes(status)) return false;
+    }
+
+    // Companies filter
+    if (filters.companies.length > 0) {
+      if (!challenge.companies || !challenge.companies.some((c: string) => filters.companies.includes(c))) {
+        return false;
+      }
+    }
+
+    // Tags filter
+    if (filters.tags.length > 0) {
+      if (!challenge.tags || !challenge.tags.some((t: string) => filters.tags.includes(t))) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
+  // Update active challenge when filters change
+  useEffect(() => {
+    if (filteredChallenges.length > 0) {
+      if (activeChallenge >= filteredChallenges.length) {
+        setActiveChallenge(0);
+        setCode(filteredChallenges[0].starterCode[language] || "");
+      } else {
+        // Update code for current active challenge in case it changed
+        setCode(filteredChallenges[activeChallenge]?.starterCode?.[language] || "");
+      }
+    } else {
+      setCode("// No challenges match your filters");
+    }
+  }, [filteredChallenges.length, filters]);
 
   const handleChallengeSelect = (index: number) => {
     setActiveChallenge(index);
-    setCode(challenges[index].starterCode[language]);
+    setCode(filteredChallenges[index].starterCode[language]);
   };
 
   const handleLanguageChange = (lang: string) => {
     setLanguage(lang);
-    setCode(challenges[activeChallenge].starterCode[lang]);
+    setCode(filteredChallenges[activeChallenge].starterCode[lang]);
   };
 
   const handleEditorMount = (editor: any) => {
@@ -72,70 +149,117 @@ const CodeChallenge = ({ challenges }: any) => {
     return `${minutes}:${secs < 10 ? "0" : ""}${secs}`;
   };
 
-  const handleVote = (solutionId: number, type:string) => {
-    setSolutions(
-      solutions.map((solution) =>
-        solution.id === solutionId
-          ? { ...solution, upvotes: solution.upvotes + 1 }
-          : solution
-      )
-    );
-  };
-
   return (
-    <div className="min-h-screen p-2  md:p-10">
+    <div className="min-h-screen p-2 md:p-10">
       {/* Main Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Panel - Challenge List */}
-        <div className="lg:col-span-1 space-y-4 ">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Code Challenges
-            </h2>
-            <div className="flex items-center gap-3 bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-sm">
-              <Timer className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                {formatTime(timeLeft)}
-              </span>
+        <div className="lg:col-span-1 space-y-4">
+          {/* Filters */}
+          <ChallengeFiltersComponent
+            filters={filters}
+            onFiltersChange={setFilters}
+            availableCategories={availableCategories}
+            availableCompanies={availableCompanies}
+            availableTags={availableTags}
+            totalChallenges={challenges.length}
+            filteredCount={filteredChallenges.length}
+          />
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                Challenges
+              </h2>
+              <div className="flex items-center gap-3 bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-sm">
+                <Timer className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                  {formatTime(timeLeft)}
+                </span>
+              </div>
             </div>
+            {isAuthenticated && userStats && (
+              <div className="grid grid-cols-3 gap-2 bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm">
+                <div className="text-center">
+                  <div className="text-lg font-bold text-green-600 dark:text-green-400">
+                    {userStats.totalSolved}
+                  </div>
+                  <div className="text-xs text-gray-600 dark:text-gray-400">Solved</div>
+                </div>
+                <div className="text-center border-x border-gray-200 dark:border-gray-700">
+                  <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                    {userStats.totalAttempted}
+                  </div>
+                  <div className="text-xs text-gray-600 dark:text-gray-400">Attempted</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-lg font-bold text-purple-600 dark:text-purple-400">
+                    {Math.round(userStats.successRate)}%
+                  </div>
+                  <div className="text-xs text-gray-600 dark:text-gray-400">Success</div>
+                </div>
+              </div>
+            )}
           </div>
           <ScrollArea className="h-[calc(100vh-200px)] rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-950">
             <div className="md:p-3 p-2 space-y-4">
-              {challenges.map((challenge: any, index: number) => (
-                <Card
-                  key={index}
-                  className={`cursor-pointer transition-all ${
-                    activeChallenge === index
-                      ? "bg-blue-50 dark:bg-blue-900/20 border-blue-500 dark:border-blue-400"
-                      : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
-                  } shadow-sm border`}
-                  onClick={() => handleChallengeSelect(index)}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="md:text-lg text-sm font-semibold text-gray-900 dark:text-white">
-                          {challenge.title}
-                        </h3>
-                        <p className="md:text-sm text-xs text-gray-600 dark:text-gray-300">
-                          Difficulty:{" "}
-                          <span
-                            className={`font-medium ${
-                              challenge.difficulty === "Easy"
-                                ? "text-green-600 dark:text-green-400"
-                                : challenge.difficulty === "Medium"
-                                ? "text-yellow-600 dark:text-yellow-300"
-                                : "text-red-600 dark:text-red-400"
-                            }`}
-                          >
-                            {challenge.difficulty}
-                          </span>
-                        </p>
+              {filteredChallenges.length === 0 ? (
+                <div className="text-center py-12 px-4">
+                  <p className="text-gray-500 dark:text-gray-400 mb-2">No challenges found</p>
+                  <p className="text-sm text-gray-400 dark:text-gray-500">
+                    Try adjusting your filters
+                  </p>
+                </div>
+              ) : (
+                filteredChallenges.map((challenge: any, index: number) => {
+                  const status = getChallengeProgressStatus(challenge.id);
+                  return (
+                    <Card
+                    key={index}
+                    className={`cursor-pointer transition-all ${
+                      activeChallenge === index
+                        ? "bg-blue-50 dark:bg-blue-900/20 border-blue-500 dark:border-blue-400"
+                        : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    } shadow-sm border`}
+                    onClick={() => handleChallengeSelect(index)}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="md:text-lg text-sm font-semibold text-gray-900 dark:text-white">
+                              {challenge.title}
+                            </h3>
+                            {status === "solved" && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
+                                ✓ Solved
+                              </span>
+                            )}
+                            {status === "attempted" && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300">
+                                In Progress
+                              </span>
+                            )}
+                          </div>
+                          <p className="md:text-sm text-xs text-gray-600 dark:text-gray-300 mt-1">
+                            Difficulty:{" "}
+                            <span
+                              className={`font-medium ${
+                                challenge.difficulty === "Easy"
+                                  ? "text-green-600 dark:text-green-400"
+                                  : challenge.difficulty === "Medium"
+                                  ? "text-yellow-600 dark:text-yellow-300"
+                                  : "text-red-600 dark:text-red-400"
+                              }`}
+                            >
+                              {challenge.difficulty}
+                            </span>
+                          </p>
+                        </div>
+                        {activeChallenge === index && (
+                          <div className="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full" />
+                        )}
                       </div>
-                      {activeChallenge === index && (
-                        <div className="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full" />
-                      )}
-                    </div>
                     {activeChallenge === index && (
                       <div className="mt-4 space-y-3 text-sm md:text-base">
                         <p className="text-gray-700 dark:text-gray-200">
@@ -154,15 +278,32 @@ const CodeChallenge = ({ challenges }: any) => {
                             </pre>
                           ))}
                         </div>
-                        <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-300">
-                          <Lightbulb size={14} className="w-4 h-4" />
-                          <p className="text-xs">{challenge.hint}</p>
-                        </div>
+                        {/* Hints Panel */}
+                        {challenge.hints && challenge.hints.length > 0 && (
+                          <HintsPanel
+                            hints={challenge.hints}
+                            challengeId={challenge.id}
+                            hintsUsed={
+                              userProgress?.find((p: any) => p.challengeId === challenge.id)
+                                ?.hintsUsed || []
+                            }
+                            isAuthenticated={isAuthenticated}
+                          />
+                        )}
+                        {/* Fallback for old single hint format */}
+                        {!challenge.hints && challenge.hint && (
+                          <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-300">
+                            <Lightbulb size={14} className="w-4 h-4" />
+                            <p className="text-xs">{challenge.hint}</p>
+                          </div>
+                        )}
                       </div>
                     )}
                   </CardContent>
                 </Card>
-              ))}
+              );
+                })
+              )}
               <div className="h-4" />
             </div>
           </ScrollArea>
@@ -199,95 +340,27 @@ const CodeChallenge = ({ challenges }: any) => {
               <CodeOutput
                 editorRef={editorRef}
                 language={language}
-                testCases={challenges[activeChallenge].testCases}
-                functionName={challenges[activeChallenge].functionName}
+                testCases={filteredChallenges[activeChallenge]?.testCases || []}
+                functionName={filteredChallenges[activeChallenge]?.functionName || ""}
+                challengeId={filteredChallenges[activeChallenge]?.id || ""}
+                isAuthenticated={isAuthenticated}
               />
             </CardContent>
           </Card>
 
-          {/* Solutions Section */}
-          <Card className="bg-white dark:bg-gray-800 shadow-md">
-            <CardContent className="-p-1 m-2 md:p-6  space-y-4">
-              <h3 className="font-semibold text-gray-900 dark:text-white">
-                Community Solutions{" "}
-                <span className=" text-xs font-extralight animate-pulse border ">
-                  ** Under development **{" "}
-                </span>
-              </h3>
-              <div className="space-y-2">
-                <Input
-                  disabled
-                  placeholder="Share your solution..."
-                  className="bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-200"
-                />
-                <Button
-                  disabled
-                  className="bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700"
-                >
-                  Submit
-                </Button>
-              </div>
-              <ScrollArea className="h-[500px] rounded-md border border-gray-200 dark:border-gray-700">
-                <div className="md:p-4 p-2">
-                  {solutions.map((solution) => (
-                    <div
-                      key={solution.id}
-                      className="border-b border-gray-200 dark:border-gray-700 py-4 last:border-0"
-                    >
-                      <div className="flex items-center md:gap-3 gap-2 mb-3">
-                        <Avatar className="w-10 h-10">
-                          <AvatarImage src={solution.user.avatar} />
-                          <AvatarFallback className="bg-gray-200 dark:bg-gray-600 text-gray-900 dark:text-white">
-                            {solution.user.name[0]}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="text-sm font-medium text-gray-900 dark:text-white">
-                            {solution.user.name}
-                          </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {new Date(solution.timestamp).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        {/* Voting Section */}
-                        <div className="flex flex-col items-center gap-1 bg-gray-50 dark:bg-gray-800 rounded-lg p-2 shadow-sm">
-                          <button
-                            onClick={() => handleVote(solution.id, "upvote")} // Assuming handleVote accepts a type
-                            className="group flex items-center justify-center p-1 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 transition-colors duration-200"
-                          >
-                            <ArrowBigUp
-                              size={24}
-                              className="group-hover:scale-110 transition-transform duration-200"
-                            />
-                          </button>
-                          <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                            {solution.upvotes - solution.downVotes}{" "}
-                            {/* Net votes */}
-                          </span>
-                          <button
-                            onClick={() => handleVote(solution.id, "downvote")} // Assuming handleVote accepts a type
-                            className="group flex items-center justify-center p-1 text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-300 transition-colors duration-200"
-                          >
-                            <ArrowBigDown
-                              size={24}
-                              className="group-hover:scale-110 transition-transform duration-200"
-                            />
-                          </button>
-                        </div>
-                        {/* Code Section */}
-                        <pre className="flex-1 bg-gray-100 dark:bg-gray-700 p-3 rounded-md text-sm text-gray-800 dark:text-gray-200 shadow-inner">
-                          {solution.code}
-                        </pre>
-                      </div>
-                    </div>
-                  ))}
-                  <div className="h-4" />
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
+          {/* Editorial Solution Section */}
+          {filteredChallenges[activeChallenge] && (
+            <EditorialSolution
+              challengeId={filteredChallenges[activeChallenge].id}
+              language={language}
+              hasAttempted={
+                userProgress?.some(
+                  (p: any) => p.challengeId === filteredChallenges[activeChallenge].id
+                ) || false
+              }
+              allowUnlock={true}
+            />
+          )}
         </div>
       </div>
     </div>

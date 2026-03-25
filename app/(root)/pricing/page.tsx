@@ -1,47 +1,8 @@
-"use client";
-
-import { useState } from "react";
 import { Check, Zap, Sparkles, Crown, CreditCard } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
+import CheckoutButton from "@/components/pricing/CheckoutButton";
 
+// Server Component - SEO-friendly
 export default function PricingPage() {
-  const { isSignedIn } = useAuth();
-  const router = useRouter();
-  const [loading, setLoading] = useState<string | null>(null);
-
-  const handleCheckout = async (type: "subscription" | "credits", options: any) => {
-    if (!isSignedIn) {
-      router.push("/sign-in");
-      return;
-    }
-
-    setLoading(type === "subscription" ? options.tier : options.creditPackId);
-
-    try {
-      const response = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type,
-          ...options,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        throw new Error(data.error || "Failed to create checkout session");
-      }
-    } catch (error) {
-      console.error("Checkout error:", error);
-      alert("Failed to start checkout. Please try again.");
-      setLoading(null);
-    }
-  };
-
   const subscriptionTiers = [
     {
       name: "Free",
@@ -217,22 +178,26 @@ export default function PricingPage() {
                     </ul>
 
                     {/* CTA */}
-                    <button
-                      onClick={() =>
-                        !plan.disabled &&
-                        handleCheckout("subscription", { tier: plan.tier })
-                      }
-                      disabled={plan.disabled || loading === plan.tier}
-                      className={`w-full py-3 rounded-full font-semibold transition-all duration-300 ${
-                        plan.disabled
-                          ? "bg-muted text-muted-foreground cursor-not-allowed"
-                          : plan.popular
-                          ? "gradient-primary text-white shadow-md hover:shadow-lg hover:scale-105"
-                          : "border-2 border-border hover:bg-muted"
-                      }`}
-                    >
-                      {loading === plan.tier ? "Processing..." : plan.cta}
-                    </button>
+                    {plan.disabled ? (
+                      <button
+                        disabled
+                        className="w-full py-3 rounded-full font-semibold bg-muted text-muted-foreground cursor-not-allowed"
+                      >
+                        {plan.cta}
+                      </button>
+                    ) : (
+                      <CheckoutButton
+                        type="subscription"
+                        options={{ tier: plan.tier }}
+                        label={plan.cta}
+                        popular={plan.popular}
+                        className={`w-full py-3 rounded-full font-semibold transition-all duration-300 ${
+                          plan.popular
+                            ? "gradient-primary text-white shadow-md hover:shadow-lg hover:scale-105"
+                            : "border-2 border-border hover:bg-muted"
+                        }`}
+                      />
+                    )}
                   </div>
                 </div>
               </div>
@@ -284,15 +249,12 @@ export default function PricingPage() {
                     <div className="text-3xl font-bold mb-2">${pack.price}</div>
                     <p className="text-sm text-muted-foreground mb-6">{pack.description}</p>
 
-                    <button
-                      onClick={() =>
-                        handleCheckout("credits", { creditPackId: pack.id })
-                      }
-                      disabled={loading === pack.id}
+                    <CheckoutButton
+                      type="credits"
+                      options={{ creditPackId: pack.id }}
+                      label="Purchase"
                       className="w-full py-3 rounded-full font-semibold border-2 border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300"
-                    >
-                      {loading === pack.id ? "Processing..." : "Purchase"}
-                    </button>
+                    />
                   </div>
                 </div>
               </div>

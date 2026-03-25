@@ -11,7 +11,6 @@ export default function robots(): MetadataRoute.Robots {
           "/api/webhooks/*",
           "/sign-in/*",
           "/sign-up/*",
-          "/_next/*",
           "/private/*",
         ],
       },

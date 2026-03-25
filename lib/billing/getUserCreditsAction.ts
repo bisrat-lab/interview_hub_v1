@@ -8,9 +8,9 @@ import { getUserCredits } from "./credits";
  */
 export async function getUserCreditsAction() {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to view credits.",
@@ -18,7 +18,7 @@ export async function getUserCreditsAction() {
       };
     }
 
-    const credits = await getUserCredits(userId);
+    const credits = await getUserCredits(userMongoId);
 
     return {
       success: true,

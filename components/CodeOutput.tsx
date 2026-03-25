@@ -4,18 +4,29 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { executeCode } from "@/lib/action/executeCode";
-import { Loader2, Check, X } from "lucide-react";
+import { saveSolutionAttempt } from "@/lib/action/challengeProgress";
+import { Loader2, Check, X, Trophy } from "lucide-react";
 
 interface CodeOutputProps {
   editorRef: React.MutableRefObject<any>;
   language: string;
   testCases: { input: string; output: string }[];
   functionName: string;
+  challengeId: string;
+  isAuthenticated: boolean;
 }
 
-const CodeOutput = ({ editorRef, language, testCases, functionName }: CodeOutputProps) => {
+const CodeOutput = ({
+  editorRef,
+  language,
+  testCases,
+  functionName,
+  challengeId,
+  isAuthenticated
+}: CodeOutputProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [testResults, setTestResults] = useState<any[]>([]);
+  const [progressMessage, setProgressMessage] = useState<string | null>(null);
 
   const runCode = async () => {
     const sourceCode = editorRef.current.getValue();
@@ -23,10 +34,34 @@ const CodeOutput = ({ editorRef, language, testCases, functionName }: CodeOutput
 
     setIsLoading(true);
     setTestResults([]);
+    setProgressMessage(null);
 
     try {
+      const startTime = Date.now();
       const results = await executeCode(language, sourceCode, functionName, testCases);
+      const executionTime = Date.now() - startTime;
+
       setTestResults(results);
+
+      // Save progress if authenticated
+      if (isAuthenticated) {
+        const testsPassed = results.filter((r: any) => r.passed).length;
+        const testsTotal = results.length;
+
+        const progressResult = await saveSolutionAttempt(challengeId, {
+          code: sourceCode,
+          language,
+          testsPassed,
+          testsTotal,
+          executionTime,
+        });
+
+        if (progressResult.success) {
+          setProgressMessage(progressResult.message || "Progress saved!");
+          // Clear message after 3 seconds
+          setTimeout(() => setProgressMessage(null), 3000);
+        }
+      }
     } catch (error) {
       setTestResults([
         {
@@ -41,19 +76,44 @@ const CodeOutput = ({ editorRef, language, testCases, functionName }: CodeOutput
     }
   };
 
+  const allTestsPassed = testResults.length > 0 && testResults.every((r) => r.passed);
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h4 className="font-medium ">Test Results</h4>
-        <Button
-          onClick={runCode}
-          className=""
-          disabled={isLoading}
-        >
+        <h4 className="font-medium">Test Results</h4>
+        <Button onClick={runCode} className="" disabled={isLoading}>
           {isLoading && <Loader2 className="animate-spin mr-2" />}
           Run Tests
         </Button>
       </div>
+
+      {/* Progress Message */}
+      {progressMessage && (
+        <div
+          className={`flex items-center gap-2 p-3 rounded-lg ${
+            allTestsPassed
+              ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800"
+              : "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"
+          }`}
+        >
+          {allTestsPassed ? (
+            <Trophy className="w-5 h-5 text-green-600 dark:text-green-400" />
+          ) : (
+            <Check className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          )}
+          <span
+            className={`text-sm font-medium ${
+              allTestsPassed
+                ? "text-green-700 dark:text-green-300"
+                : "text-blue-700 dark:text-blue-300"
+            }`}
+          >
+            {progressMessage}
+          </span>
+        </div>
+      )}
+
       <Card className="bg-gray-5 border-gray-200">
         <CardContent className="p-4 text-sm">
           {testResults.length > 0 ? (
@@ -68,15 +128,25 @@ const CodeOutput = ({ editorRef, language, testCases, functionName }: CodeOutput
                   <X className="w-4 h-4 text-red-600 mt-1" />
                 )}
                 <div>
-                  <p className="font-medium text-gray-900">Test {index + 1}</p>
-                  <p className="text-gray-700">Input: {result.input}</p>
-                  <p className="text-gray-700">Expected: {result.expected}</p>
-                  <p className="text-gray-700">Got: {result.actual}</p>
+                  <p className="font-medium text-gray-900 dark:text-white">
+                    Test {index + 1}
+                  </p>
+                  <p className="text-gray-700 dark:text-gray-300">
+                    Input: {result.input}
+                  </p>
+                  <p className="text-gray-700 dark:text-gray-300">
+                    Expected: {result.expected}
+                  </p>
+                  <p className="text-gray-700 dark:text-gray-300">
+                    Got: {result.actual}
+                  </p>
                 </div>
               </div>
             ))
           ) : (
-            <p className="text-gray-500">Run your code to see the results.</p>
+            <p className="text-gray-500 dark:text-gray-400">
+              Run your code to see the results.
+            </p>
           )}
         </CardContent>
       </Card>

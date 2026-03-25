@@ -1,6 +1,8 @@
 import CodeChallenge from "@/components/CodeChallenge";
 import { CodeChallengeData } from "@/constants";
 import { Metadata } from "next";
+import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
+import { getAllChallengeProgress, getChallengeStats } from "@/lib/action/challengeProgress";
 
 export const metadata: Metadata = {
   title: "Code Challenges - Practice Coding Problems | DevVlt",
@@ -35,13 +37,37 @@ export const metadata: Metadata = {
   },
 };
 
-const CodeChallengePage = () => {
-  return (
-    <div  className="bg-gray-10 dark:bg-slate-900">
-     <div className=" py-4 max-w-7xl mx-auto ">
+const CodeChallengePage = async () => {
+  // Get user authentication status
+  const { userId } = await getCurrentUserRole();
 
-      <CodeChallenge challenges={CodeChallengeData} />
-     </div>
+  // Fetch user progress if authenticated
+  let userProgress = null;
+  let userStats = null;
+
+  if (userId) {
+    const progressResult = await getAllChallengeProgress();
+    const statsResult = await getChallengeStats();
+
+    if (progressResult.success && 'data' in progressResult) {
+      userProgress = progressResult.data;
+    }
+
+    if (statsResult.success && 'data' in statsResult) {
+      userStats = statsResult.data;
+    }
+  }
+
+  return (
+    <div className="bg-gray-10 dark:bg-slate-900">
+      <div className="py-4 max-w-7xl mx-auto">
+        <CodeChallenge
+          challenges={CodeChallengeData}
+          userProgress={userProgress}
+          userStats={userStats}
+          isAuthenticated={!!userId}
+        />
+      </div>
     </div>
   );
 };

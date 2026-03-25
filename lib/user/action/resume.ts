@@ -14,9 +14,9 @@ import mongoose from "mongoose";
  */
 export async function getUserResumes() {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to view resumes.",
@@ -26,7 +26,7 @@ export async function getUserResumes() {
 
     await connectToDatabase();
 
-    const resumes = (await Resume.find({ userId: userId as string })
+    const resumes = (await Resume.find({ userId: userMongoId as string })
       .sort({ isDefault: -1, lastUsedAt: -1, createdAt: -1 }) // Default first, then by usage, then by creation
       .lean()) as any[];
 
@@ -61,9 +61,9 @@ export async function getUserResumes() {
  */
 export async function getDefaultResume() {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to view default resume.",
@@ -74,7 +74,7 @@ export async function getDefaultResume() {
     await connectToDatabase();
 
     const resume = (await Resume.findOne({
-      userId: userId as string,
+      userId: userMongoId as string,
       isDefault: true,
     }).lean()) as any;
 
@@ -116,9 +116,9 @@ export async function getDefaultResume() {
  */
 export async function getResumeById(resumeId: string) {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to view resumes.",
@@ -139,7 +139,7 @@ export async function getResumeById(resumeId: string) {
     }
 
     // Verify user owns this resume
-    if (resume.userId?.toString() !== (userId as string)) {
+    if (resume.userId?.toString() !== (userMongoId as string)) {
       return {
         success: false,
         message: "You don't have permission to view this resume.",
@@ -183,9 +183,9 @@ export async function createResume(
   makeDefault: boolean = false
 ) {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to create resumes.",
@@ -220,7 +220,7 @@ export async function createResume(
 
     // Create resume
     const resume = new Resume({
-      userId: new mongoose.Types.ObjectId(userId as string),
+      userId: new mongoose.Types.ObjectId(userMongoId as string),
       name: name.trim(),
       resumeText: resumeText.trim(),
       isDefault: makeDefault,
@@ -231,7 +231,7 @@ export async function createResume(
 
     // If makeDefault, update user's defaultResumeId
     if (makeDefault) {
-      await User.findByIdAndUpdate(userId, {
+      await User.findByIdAndUpdate(userMongoId, {
         defaultResumeId: resume._id,
       });
     }
@@ -267,9 +267,9 @@ export async function updateResume(
   resumeText: string
 ) {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to update resumes.",
@@ -303,7 +303,7 @@ export async function updateResume(
     }
 
     // Verify user owns this resume
-    if (resume.userId.toString() !== (userId as string)) {
+    if (resume.userId.toString() !== (userMongoId as string)) {
       return {
         success: false,
         message: "You don't have permission to update this resume.",
@@ -353,9 +353,9 @@ export async function updateResume(
  */
 export async function deleteResume(resumeId: string) {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to delete resumes.",
@@ -374,7 +374,7 @@ export async function deleteResume(resumeId: string) {
     }
 
     // Verify user owns this resume
-    if (resume.userId.toString() !== (userId as string)) {
+    if (resume.userId.toString() !== (userMongoId as string)) {
       return {
         success: false,
         message: "You don't have permission to delete this resume.",
@@ -388,7 +388,7 @@ export async function deleteResume(resumeId: string) {
 
     // If this was the default resume, clear user's defaultResumeId
     if (wasDefault) {
-      await User.findByIdAndUpdate(userId, {
+      await User.findByIdAndUpdate(userMongoId, {
         defaultResumeId: null,
       });
     }
@@ -413,9 +413,9 @@ export async function deleteResume(resumeId: string) {
  */
 export async function setDefaultResume(resumeId: string) {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to set default resume.",
@@ -434,7 +434,7 @@ export async function setDefaultResume(resumeId: string) {
     }
 
     // Verify user owns this resume
-    if (resume.userId.toString() !== (userId as string)) {
+    if (resume.userId.toString() !== (userMongoId as string)) {
       return {
         success: false,
         message: "You don't have permission to modify this resume.",
@@ -446,7 +446,7 @@ export async function setDefaultResume(resumeId: string) {
     await resume.save();
 
     // Update user's defaultResumeId
-    await User.findByIdAndUpdate(userId, {
+    await User.findByIdAndUpdate(userMongoId, {
       defaultResumeId: resume._id,
     });
 

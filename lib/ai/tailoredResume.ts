@@ -32,8 +32,8 @@ interface TailoredResumeResult {
  */
 export async function generateTailoredResume(sessionId: string) {
   try {
-    const { userId } = await getCurrentUserRole();
-    if (!userId) {
+    const { userMongoId } = await getCurrentUserRole();
+    if (!userMongoId) {
       return {
         success: false,
         message: "You must be logged in to generate a tailored resume",
@@ -45,7 +45,7 @@ export async function generateTailoredResume(sessionId: string) {
     // Fetch the job prep session
     const session = await JobPrepSession.findOne({
       _id: sessionId,
-      userId: userId,
+      userId: userMongoId,
     }).lean() as any;
 
     if (!session) {
@@ -72,7 +72,7 @@ export async function generateTailoredResume(sessionId: string) {
     }
 
     // Check if user has enough credits (3 credits required for Tailored Resume)
-    const hasEnoughCredits = await checkCredits(userId as string, TAILORED_RESUME_CREDIT_COST);
+    const hasEnoughCredits = await checkCredits(userMongoId as string, TAILORED_RESUME_CREDIT_COST);
     if (!hasEnoughCredits) {
       return {
         success: false,
@@ -163,7 +163,7 @@ IMPORTANT:
     let creditsRemaining = 0;
     try {
       const deductionResult = await deductCredits(
-        userId as string,
+        userMongoId as string,
         TAILORED_RESUME_CREDIT_COST,
         "Tailored Resume Generation",
         {
@@ -215,8 +215,8 @@ export async function updateSectionAction(
   editedText?: string
 ) {
   try {
-    const { userId } = await getCurrentUserRole();
-    if (!userId) {
+    const { userMongoId } = await getCurrentUserRole();
+    if (!userMongoId) {
       return { success: false, message: "You must be logged in" };
     }
 
@@ -224,7 +224,7 @@ export async function updateSectionAction(
 
     const session = await JobPrepSession.findOne({
       _id: sessionId,
-      userId: userId,
+      userId: userMongoId,
     });
 
     if (!session) {
@@ -263,8 +263,8 @@ export async function updateSectionAction(
  */
 export async function getFinalTailoredResume(sessionId: string) {
   try {
-    const { userId } = await getCurrentUserRole();
-    if (!userId) {
+    const { userMongoId } = await getCurrentUserRole();
+    if (!userMongoId) {
       return { success: false, message: "You must be logged in" };
     }
 
@@ -272,7 +272,7 @@ export async function getFinalTailoredResume(sessionId: string) {
 
     const session = await JobPrepSession.findOne({
       _id: sessionId,
-      userId: userId,
+      userId: userMongoId,
     }).lean() as any;
 
     if (!session) {

@@ -10,8 +10,8 @@ import QuestionForm from '@/components/adminComponent/Forms/QuestionForm';
 import { getCurrentUserRole } from '@/lib/clerk/getCurentRole';
 
 const page = async() => {
-  const {userId}  = await getCurrentUserRole();
-  
+  const {userMongoId}  = await getCurrentUserRole();
+
   return (
     <div className="p-6 ">
       {/* Back Button */}
@@ -27,7 +27,7 @@ const page = async() => {
 
         {/* Individual Question Form */}
         <div className=' border p-7 rounded-lg bg-white dark:bg-slate-900'>
-        <QuestionForm userId={userId} />
+        <QuestionForm userId={userMongoId} />
 
         </div>
 

@@ -91,7 +91,7 @@ const Navbar = ({ role }: NavbarProps) => {
                     />
                   </button>
                   {isInterviewDropdownOpen && (
-                    <div className="absolute top-full mt-2 w-72 glass rounded-2xl border-2 border-border/50 shadow-2xl backdrop-blur-xl overflow-hidden z-50 animate-fade-in-up">
+                    <div className="absolute top-full mt-2 w-80 glass rounded-2xl border-2 border-border/50 shadow-2xl backdrop-blur-xl overflow-hidden z-50 animate-fade-in-up">
                       <Link
                         href="/interview/by-profession"
                         onClick={closeDropdown}
@@ -128,6 +128,35 @@ const Navbar = ({ role }: NavbarProps) => {
                         </p>
                         <p className="text-xs text-muted-foreground leading-relaxed">
                           Get personalized interview prep powered by AI for any job description.
+                        </p>
+                      </Link>
+                      <div className="h-px bg-border/50" />
+                      <Link
+                        href="/ai/interview"
+                        onClick={closeDropdown}
+                        className="block px-5 py-4 hover:bg-primary/5 transition-all duration-200 group"
+                      >
+                        <p className="font-semibold text-sm mb-1 text-foreground group-hover:gradient-text transition-all flex items-center gap-2">
+                          AI Interview Simulation
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/20 text-primary border border-primary/30">
+                            NEW
+                          </span>
+                        </p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          Practice with AI-powered mock interviews. Get real-time feedback and improve your skills.
+                        </p>
+                      </Link>
+                      <div className="h-px bg-border/50" />
+                      <Link
+                        href="/ai/interview/history"
+                        onClick={closeDropdown}
+                        className="block px-5 py-4 hover:bg-primary/5 transition-all duration-200 group"
+                      >
+                        <p className="font-semibold text-sm mb-1 text-foreground group-hover:gradient-text transition-all">
+                          Interview History
+                        </p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          View your past AI interview sessions and performance reports.
                         </p>
                       </Link>
                     </div>
@@ -163,7 +192,7 @@ const Navbar = ({ role }: NavbarProps) => {
                     />
                   </button>
                   {isInterviewDropdownOpen && (
-                    <div className="absolute top-full mt-2 w-72 glass rounded-2xl border-2 border-border/50 shadow-2xl backdrop-blur-xl overflow-hidden z-50 animate-fade-in-up">
+                    <div className="absolute top-full mt-2 w-80 glass rounded-2xl border-2 border-border/50 shadow-2xl backdrop-blur-xl overflow-hidden z-50 animate-fade-in-up">
                       <Link
                         href="/interview/by-profession"
                         onClick={closeDropdown}
@@ -202,6 +231,35 @@ const Navbar = ({ role }: NavbarProps) => {
                           Get personalized interview prep powered by AI for any job description.
                         </p>
                       </Link>
+                      <div className="h-px bg-border/50" />
+                      <Link
+                        href="/ai/interview"
+                        onClick={closeDropdown}
+                        className="block px-5 py-4 hover:bg-primary/5 transition-all duration-200 group"
+                      >
+                        <p className="font-semibold text-sm mb-1 text-foreground group-hover:gradient-text transition-all flex items-center gap-2">
+                          AI Interview Simulation
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/20 text-primary border border-primary/30">
+                            NEW
+                          </span>
+                        </p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          Practice with AI-powered mock interviews. Get real-time feedback and improve your skills.
+                        </p>
+                      </Link>
+                      <div className="h-px bg-border/50" />
+                      <Link
+                        href="/ai/interview/history"
+                        onClick={closeDropdown}
+                        className="block px-5 py-4 hover:bg-primary/5 transition-all duration-200 group"
+                      >
+                        <p className="font-semibold text-sm mb-1 text-foreground group-hover:gradient-text transition-all">
+                          Interview History
+                        </p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          View your past AI interview sessions and performance reports.
+                        </p>
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -211,12 +269,12 @@ const Navbar = ({ role }: NavbarProps) => {
                 >
                   Code Challenge
                 </Link>
-                <Link
+                {/* <Link
                   href="/favorites"
                   className="px-4 py-2 rounded-lg text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 transition-all duration-200"
                 >
                   My Favorites
-                </Link>
+                </Link> */}
               </>
             )}
             <Link
@@ -326,10 +384,27 @@ const Navbar = ({ role }: NavbarProps) => {
                   </Link>
                   <Link
                     href="/ai/job-prep"
-                    className="block px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
+                    className="block px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200 mb-1"
                     onClick={toggleMenu}
                   >
                     AI Job Prep
+                  </Link>
+                  <Link
+                    href="/ai/interview"
+                    className="flex items-center gap-2 px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200 mb-1"
+                    onClick={toggleMenu}
+                  >
+                    AI Interview Simulation
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/20 text-primary border border-primary/30">
+                      NEW
+                    </span>
+                  </Link>
+                  <Link
+                    href="/ai/interview/history"
+                    className="block px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
+                    onClick={toggleMenu}
+                  >
+                    Interview History
                   </Link>
                 </div>
                 <Link
@@ -371,10 +446,27 @@ const Navbar = ({ role }: NavbarProps) => {
                   </Link>
                   <Link
                     href="/ai/job-prep"
-                    className="block px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
+                    className="block px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200 mb-1"
                     onClick={toggleMenu}
                   >
                     AI Job Prep
+                  </Link>
+                  <Link
+                    href="/ai/interview"
+                    className="flex items-center gap-2 px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200 mb-1"
+                    onClick={toggleMenu}
+                  >
+                    AI Interview Simulation
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/20 text-primary border border-primary/30">
+                      NEW
+                    </span>
+                  </Link>
+                  <Link
+                    href="/ai/interview/history"
+                    className="block px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
+                    onClick={toggleMenu}
+                  >
+                    Interview History
                   </Link>
                 </div>
                 <Link
@@ -384,13 +476,13 @@ const Navbar = ({ role }: NavbarProps) => {
                 >
                   Code Challenge
                 </Link>
-                <Link
+                {/* <Link
                   href="/favorites"
                   className="block px-4 py-3 text-sm font-medium text-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-all duration-200"
                   onClick={toggleMenu}
                 >
                   My Favorites
-                </Link>
+                </Link> */}
               </>
             )}
             <Link

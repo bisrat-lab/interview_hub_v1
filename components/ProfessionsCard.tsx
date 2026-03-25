@@ -179,7 +179,7 @@ const ProfessionsCard = () => {
 
                   {/* CTA Button */}
                   <div className="pt-2 w-full">
-                    <div className="w-full gradient-secondary text-white font-semibold rounded-full px-6 py-3 text-sm shadow-md group-hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2">
+                    <div className="gradient-primary text-white rounded-full px-2 py-2 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2">
                       {tech.questions > 0 ? "Start Practicing" : "View Details"}
                       <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>

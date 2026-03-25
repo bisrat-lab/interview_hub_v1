@@ -91,7 +91,7 @@ const ByProfessionPage = () => {
               <Button
                 asChild
                 size="lg"
-                className="gradient-secondary text-white rounded-full px-8 py-6 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                className="gradient-primary text-white rounded-full px-8 py-6 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 <Link href="/interview/by-profession/new" className="flex items-center gap-2">
                   <Plus className="w-5 h-5" />

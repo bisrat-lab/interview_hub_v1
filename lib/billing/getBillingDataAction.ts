@@ -11,9 +11,9 @@ import SubscriptionModel from "../models/subscription.model";
  */
 export async function getBillingDataAction() {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to view billing information.",
@@ -24,7 +24,7 @@ export async function getBillingDataAction() {
     await connectToDatabase();
 
     // Get user data
-    const userDoc = await User.findById(userId).lean();
+    const userDoc = await User.findById(userMongoId).lean();
     if (!userDoc) {
       return {
         success: false,
@@ -46,10 +46,10 @@ export async function getBillingDataAction() {
     }
 
     // Get credit breakdown
-    const credits = await getUserCredits(userId);
+    const credits = await getUserCredits(userMongoId);
 
     // Get transaction history
-    const transactions = await getCreditTransactionHistory(userId, 50);
+    const transactions = await getCreditTransactionHistory(userMongoId, 50);
 
     return {
       success: true,

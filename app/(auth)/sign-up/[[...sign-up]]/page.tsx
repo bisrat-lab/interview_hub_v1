@@ -152,6 +152,8 @@ const SignUpPage = () => {
                   routing="path"
                   path="/sign-up"
                   signInUrl="/sign-in"
+                  afterSignUpUrl="/interview"
+                  afterSignInUrl="/interview"
                   appearance={{
                     elements: {
                       rootBox: "w-full",

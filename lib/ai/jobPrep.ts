@@ -48,9 +48,9 @@ interface AIGeneratedContent {
 export async function generateJobPrep(input: JobPrepInput) {
   try {
     // Get user context
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to use AI Job Prep.",
@@ -69,7 +69,7 @@ export async function generateJobPrep(input: JobPrepInput) {
     await connectToDatabase();
 
     // Check if user has enough credits (5 credits required for Job Prep)
-    const hasEnoughCredits = await checkCredits(userId, JOB_PREP_CREDIT_COST);
+    const hasEnoughCredits = await checkCredits(userMongoId, JOB_PREP_CREDIT_COST);
     if (!hasEnoughCredits) {
       return {
         success: false,
@@ -97,7 +97,7 @@ export async function generateJobPrep(input: JobPrepInput) {
     if (input.saveAsNewResume && input.newResumeName && resumeText.trim().length >= 50) {
       try {
         const newResume = new Resume({
-          userId: new mongoose.Types.ObjectId(userId as string),
+          userId: new mongoose.Types.ObjectId(userMongoId as string),
           name: input.newResumeName.trim(),
           resumeText: resumeText.trim(),
           isDefault: false,
@@ -123,7 +123,7 @@ export async function generateJobPrep(input: JobPrepInput) {
 
     // Create initial session with pending status
     const session = new JobPrepSession({
-      userId: new mongoose.Types.ObjectId(userId as string),
+      userId: new mongoose.Types.ObjectId(userMongoId as string),
       jobDescription: input.jobDescription,
       resumeText: resumeText,
       jobRole: input.jobRole,
@@ -182,7 +182,7 @@ export async function generateJobPrep(input: JobPrepInput) {
       let creditsRemaining = 0;
       try {
         const deductionResult = await deductCredits(
-          userId,
+          userMongoId,
           JOB_PREP_CREDIT_COST,
           "Job Prep Generation",
           {
@@ -392,9 +392,9 @@ IMPORTANT GUIDELINES:
  */
 export async function getJobPrepSession(sessionId: string) {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to view sessions.",
@@ -413,7 +413,7 @@ export async function getJobPrepSession(sessionId: string) {
     }
 
     // Verify user owns this session
-    if (session.userId?.toString() !== (userId as string)) {
+    if (session.userId?.toString() !== (userMongoId as string)) {
       return {
         success: false,
         message: "You don't have permission to view this session.",
@@ -466,9 +466,9 @@ export async function getJobPrepSession(sessionId: string) {
  */
 export async function deleteJobPrepSession(sessionId: string) {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to delete sessions.",
@@ -487,7 +487,7 @@ export async function deleteJobPrepSession(sessionId: string) {
     }
 
     // Verify user owns this session
-    if (session.userId.toString() !== (userId as string)) {
+    if (session.userId.toString() !== (userMongoId as string)) {
       return {
         success: false,
         message: "You don't have permission to delete this session.",

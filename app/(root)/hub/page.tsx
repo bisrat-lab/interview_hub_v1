@@ -41,8 +41,8 @@ export const metadata: Metadata = {
 
 const UserPostsPage = async () => {
   const user = await currentUser();
-  const { userId } = await getCurrentUserRole();
-  const { questions, totalPoints } = await fetchCurrentUserQuestions(userId);
+  const { userMongoId } = await getCurrentUserRole();
+  const { questions, totalPoints } = await fetchCurrentUserQuestions(userMongoId);
   const { level, icon } = getRewardLevel(totalPoints);
 
   // Fetch user credits
@@ -53,7 +53,7 @@ const UserPostsPage = async () => {
     tier: "free"
   };
   try {
-    credits = await getUserCredits(userId as string);
+    credits = await getUserCredits(userMongoId as string);
   } catch (error) {
     console.error("Error fetching credits:", error);
   }

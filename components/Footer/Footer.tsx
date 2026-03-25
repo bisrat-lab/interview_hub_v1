@@ -1,96 +1,139 @@
-// /components/Footer.tsx
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Code2, Sparkles, History, Brain, BookOpen, Trophy } from "lucide-react";
 
 const Footer = () => {
   return (
-    <footer className="bg-gray-900 dark:bg-black text-white py-10 relative overflow-hidden">
-      {/* Subtle Background Effect */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gray-800 via-transparent to-transparent opacity-50"></div>
+    <footer className="relative overflow-hidden border-t border-border bg-background">
+      {/* Background Effects */}
+      <div className="absolute inset-0 code-pattern opacity-20" />
+      <div className="absolute inset-0 noise-overlay" />
+      <div className="absolute -top-40 left-1/4 w-96 h-96 gradient-primary rounded-full blur-3xl opacity-10" />
+      <div className="absolute -bottom-40 right-1/4 w-96 h-96 gradient-secondary rounded-full blur-3xl opacity-10" />
 
-      <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Brand Section */}
-          <div className="space-y-4">
-            <div>
-              <div className="flex flex-col">
-                <h1 className="text-2xl font-semibold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600 group-hover:from-purple-600 group-hover:to-blue-600 transition-all duration-300 ease-in-out">
-                  De
-                  <span className="font-extrabold text-3xl tracking-tight">
-                    V
+          <div className="lg:col-span-2 space-y-6">
+            <Link href="/" className="group inline-block">
+              <div className="flex items-center gap-3">
+                {/* Logo Icon */}
+                <div className="relative">
+                  <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-105 transition-all duration-300">
+                    <Code2 className="w-7 h-7 text-white" strokeWidth={2.5} />
+                  </div>
+                  <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/30 to-accent/30 opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-300 -z-10" />
+                </div>
+
+                {/* Logo Text */}
+                <div className="flex flex-col">
+                  <h2 className="text-2xl font-bold tracking-tight">
+                    <span className="gradient-text">De</span>
+                    <span className="text-3xl font-extrabold gradient-text">V</span>
+                    <span className="gradient-text">lt</span>
+                  </h2>
+                  <span className="text-[10px] font-semibold text-muted-foreground tracking-[0.2em] uppercase -mt-1.5">
+                    Developer Interview Vault
                   </span>
-                  lt
-                </h1>
-                <span className="text-[11px] font-medium text-gray-300 tracking-widest uppercase -mt-1 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors duration-300">
-                  Developer Interview Vault
-                </span>
+                </div>
               </div>
-              <p className="text-gray-300 text-sm leading-relaxed max-w-xs">
-                Elevate your tech career with expertly curated interview
-                questions and coding challenges.
-              </p>
-            </div>
-            <div>
-              <div className="flex space-x-4">
-                {[
-                  {
-                    src: "/icons/social/twitter.png",
-                    href: "https://twitter.com/",
-                    alt: "Twitter",
-                  },
-                  {
-                    src: "/icons/social/linkedin.png",
-                    href: "https://linkedin.com/company/devvlt",
-                    alt: "LinkedIn",
-                  },
-                  {
-                    src: "/icons/social/instagram.png",
-                    href: "https://instagram.com/interviewprep",
-                    alt: "Instagram",
-                  },
-                  {
-                    src: "/icons/social/telegram.png",
-                    href: "https://t.me/devvlt",
-                    alt: "Telegram",
-                  },
-                ].map(({ src, href, alt }) => (
-                  <a
-                    key={alt}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative"
-                  >
-                    <Image
-                      src={src}
-                      alt={alt}
-                      width={24}
-                      height={24}
-                      className="opacity-75 group-hover:opacity-100 transition-opacity duration-200"
-                    />
-                  </a>
-                ))}
-              </div>
+            </Link>
+
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
+              Elevate your tech career with expertly curated interview questions, AI-powered prep tools, and real-time coding challenges. Master your next interview with confidence.
+            </p>
+
+            {/* Social Links */}
+            <div className="flex items-center gap-3">
+              {[
+                {
+                  src: "/icons/social/twitter.png",
+                  href: "https://twitter.com/",
+                  alt: "Twitter",
+                },
+                {
+                  src: "/icons/social/linkedin.png",
+                  href: "https://linkedin.com/company/devvlt",
+                  alt: "LinkedIn",
+                },
+                {
+                  src: "/icons/social/instagram.png",
+                  href: "https://instagram.com/interviewprep",
+                  alt: "Instagram",
+                },
+                {
+                  src: "/icons/social/telegram.png",
+                  href: "https://t.me/devvlt",
+                  alt: "Telegram",
+                },
+              ].map(({ src, href, alt }) => (
+                <a
+                  key={alt}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative w-10 h-10 rounded-xl glass border border-border hover:border-primary/50 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
+                >
+                  <Image
+                    src={src}
+                    alt={alt}
+                    width={20}
+                    height={20}
+                    className="opacity-70 group-hover:opacity-100 transition-opacity duration-200"
+                  />
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Navigation Links */}
+          {/* AI Features Section - NEW! */}
           <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-gray-100">Explore</h4>
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="w-5 h-5 text-primary" />
+              <h4 className="text-base font-bold text-foreground">AI Features</h4>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-primary/20 text-primary border border-primary/30">
+                NEW
+              </span>
+            </div>
             <ul className="space-y-3">
               {[
-                { href: "/interview", label: "Interviews" },
+                { href: "/ai/job-prep", label: "AI Job Prep", icon: Brain },
+                { href: "/ai/interview", label: "AI Interview Simulation", icon: Sparkles },
+                { href: "/ai/interview/history", label: "Interview History", icon: History },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-all duration-200"
+                  >
+                    <item.icon className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Resources Section */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <BookOpen className="w-5 h-5 text-primary" />
+              <h4 className="text-base font-bold text-foreground">Resources</h4>
+            </div>
+            <ul className="space-y-3">
+              {[
+                { href: "/interview/by-profession", label: "Role-Based Questions" },
+                { href: "/interview/language-specific", label: "Language-Specific" },
                 { href: "/code-challenge", label: "Code Challenge" },
-                { href: "/pricing", label: "Pricing" },
                 { href: "/blog", label: "Blog" },
                 { href: "/hub", label: "My Hub" },
-                { href: "/contact", label: "Contact" },
+                { href: "/pricing", label: "Pricing" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-gray-300 hover:text-purple-600 text-sm transition-colors duration-200"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200 inline-block"
                   >
                     {item.label}
                   </Link>
@@ -99,89 +142,63 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Categories */}
+          {/* Legal Section */}
           <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-gray-100">Categories</h4>
+            <div className="flex items-center gap-2 mb-4">
+              <Trophy className="w-5 h-5 text-primary" />
+              <h4 className="text-base font-bold text-foreground">Company</h4>
+            </div>
             <ul className="space-y-3">
               {[
-                { href: "/interview/language-specific", label: "By Language" },
-                { href: "/interview/by-profession", label: "By Profession" },
-                { href: "/interview/language-specific/javascript", label: "JavaScript" },
-                { href: "/interview/language-specific/python", label: "Python" },
-                { href: "/interview/language-specific/react", label: "React" },
-                { href: "/interview/by-profession/frontend", label: "Frontend" },
-                { href: "/interview/by-profession/backend", label: "Backend" },
+                { href: "/privacy-policy", label: "Privacy Policy" },
+                { href: "/terms-conditions", label: "Terms & Conditions" },
+                { href: "/disclaimer", label: "Disclaimer" },
+                { href: "/contact", label: "Contact Us" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-gray-300 hover:text-purple-600 text-sm transition-colors duration-200"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200 inline-block"
                   >
                     {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
-
-          {/* Legal & Social Media */}
-          <div className="space-y-6">
-            <div>
-              <h4 className="text-lg font-semibold text-gray-100 mb-4">
-                Legal
-              </h4>
-              <ul className="space-y-3">
-                {[
-                  { href: "/privacy-policy", label: "Privacy Policy" },
-                  { href: "/terms-conditions", label: "Terms & Conditions" },
-                  { href: "/disclaimer", label: "Disclaimer" },
-                ].map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-gray-300 hover:text-purple-600 text-sm transition-colors duration-200"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {/* <div>
-              <h4 className="text-lg font-semibold text-gray-100 mb-4">Follow Us</h4>
-              <div className="flex space-x-4">
-                {[
-                  { src: '/icons/social/twitter.png', href: 'https://twitter.com/interviewprep', alt: 'Twitter' },
-                  { src: '/icons/social/linkedin.png', href: 'https://linkedin.com/company/interviewprep', alt: 'LinkedIn' },
-                  { src: '/icons/social/instagram.png', href: 'https://instagram.com/interviewprep', alt: 'Instagram' },
-                  { src: '/icons/social/telegram.png', href: 'https://t.me/interviewprep', alt: 'Telegram' },
-                ].map(({ src, href, alt }) => (
-                  <a
-                    key={alt}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative"
-                  >
-                    <Image
-                      src={src}
-                      alt={alt}
-                      width={24}
-                      height={24}
-                      className="opacity-75 group-hover:opacity-100 transition-opacity duration-200"
-                    />
-                  </a>
-                ))}
-              </div>
-            </div> */}
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-10 pt-6 border-t border-gray-800 text-center">
-          <p className="text-gray-400 text-xs">
-            © {new Date().getFullYear()} DevVlt. All rights reserved.
-          </p>
+        <div className="mt-12 pt-8 border-t border-border">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">
+              © {new Date().getFullYear()}{" "}
+              <span className="font-semibold gradient-text">DevVlt</span>. All rights reserved.
+            </p>
+
+            <div className="flex items-center gap-6 text-xs text-muted-foreground">
+              <Link href="/privacy-policy" className="hover:text-primary transition-colors duration-200">
+                Privacy
+              </Link>
+              <span className="w-1 h-1 rounded-full bg-border" />
+              <Link href="/terms-conditions" className="hover:text-primary transition-colors duration-200">
+                Terms
+              </Link>
+              <span className="w-1 h-1 rounded-full bg-border" />
+              <Link href="/disclaimer" className="hover:text-primary transition-colors duration-200">
+                Disclaimer
+              </Link>
+            </div>
+          </div>
+
+          {/* Made with love badge */}
+          <div className="mt-6 text-center">
+            <p className="text-xs text-muted-foreground flex items-center justify-center gap-2">
+              Made with
+              <span className="text-red-500 animate-pulse">❤️</span>
+              for developers worldwide
+            </p>
+          </div>
         </div>
       </div>
     </footer>

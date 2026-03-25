@@ -13,9 +13,9 @@ import { sanitizeForSerialization } from "@/lib/ai/openaiService";
  */
 export async function getUserJobPrepSessions(limit: number = 20, skip: number = 0) {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to view sessions.",
@@ -26,7 +26,7 @@ export async function getUserJobPrepSessions(limit: number = 20, skip: number = 
     await connectToDatabase();
 
     // Fetch sessions for this user, sorted by most recent first
-    const sessions = (await JobPrepSession.find({ userId: userId as string })
+    const sessions = (await JobPrepSession.find({ userId: userMongoId as string })
       .sort({ createdAt: -1 })
       .limit(limit)
       .skip(skip)
@@ -37,7 +37,7 @@ export async function getUserJobPrepSessions(limit: number = 20, skip: number = 
       .lean()) as any[];
 
     // Get total count for pagination
-    const total = await JobPrepSession.countDocuments({ userId: userId as string });
+    const total = await JobPrepSession.countDocuments({ userId: userMongoId as string });
 
     const responseData = {
       success: true,
@@ -73,9 +73,9 @@ export async function getUserJobPrepSessions(limit: number = 20, skip: number = 
  */
 export async function getJobPrepStats() {
   try {
-    const { userId } = await getCurrentUserRole();
+    const { userMongoId } = await getCurrentUserRole();
 
-    if (!userId || typeof userId !== "string") {
+    if (!userMongoId || typeof userMongoId !== "string") {
       return {
         success: false,
         message: "You must be logged in to view stats.",
@@ -84,18 +84,18 @@ export async function getJobPrepStats() {
 
     await connectToDatabase();
 
-    const totalSessions = await JobPrepSession.countDocuments({ userId: userId as string });
+    const totalSessions = await JobPrepSession.countDocuments({ userId: userMongoId as string });
     const completedSessions = await JobPrepSession.countDocuments({
-      userId: userId as string,
+      userId: userMongoId as string,
       status: "completed",
     });
     const failedSessions = await JobPrepSession.countDocuments({
-      userId: userId as string,
+      userId: userMongoId as string,
       status: "failed",
     });
 
     // Get most recent session
-    const recentSession = await JobPrepSession.findOne({ userId: userId as string })
+    const recentSession = await JobPrepSession.findOne({ userId: userMongoId as string })
       .sort({ createdAt: -1 })
       .select("createdAt")
       .lean() as { createdAt: Date } | null;

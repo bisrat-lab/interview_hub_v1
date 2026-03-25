@@ -12,8 +12,8 @@ export async function toggleQuestionPracticed(
   questionIndex: number
 ) {
   try {
-    const { userId } = await getCurrentUserRole();
-    if (!userId || typeof userId !== "string") {
+    const { userMongoId } = await getCurrentUserRole();
+    if (!userMongoId || typeof userMongoId !== "string") {
       return { success: false, message: "You must be logged in" };
     }
 
@@ -21,7 +21,7 @@ export async function toggleQuestionPracticed(
 
     const session = await JobPrepSession.findOne({
       _id: sessionId,
-      userId: userId,
+      userId: userMongoId,
     });
 
     if (!session) {
@@ -74,8 +74,8 @@ export async function toggleChallengeCompleted(
   challengeIndex: number
 ) {
   try {
-    const { userId } = await getCurrentUserRole();
-    if (!userId || typeof userId !== "string") {
+    const { userMongoId } = await getCurrentUserRole();
+    if (!userMongoId || typeof userMongoId !== "string") {
       return { success: false, message: "You must be logged in" };
     }
 
@@ -83,7 +83,7 @@ export async function toggleChallengeCompleted(
 
     const session = await JobPrepSession.findOne({
       _id: sessionId,
-      userId: userId,
+      userId: userMongoId,
     });
 
     if (!session) {
@@ -137,8 +137,8 @@ export async function toggleStudyDayCompleted(
   day: number
 ) {
   try {
-    const { userId } = await getCurrentUserRole();
-    if (!userId || typeof userId !== "string") {
+    const { userMongoId } = await getCurrentUserRole();
+    if (!userMongoId || typeof userMongoId !== "string") {
       return { success: false, message: "You must be logged in" };
     }
 
@@ -146,7 +146,7 @@ export async function toggleStudyDayCompleted(
 
     const session = await JobPrepSession.findOne({
       _id: sessionId,
-      userId: userId,
+      userId: userMongoId,
     });
 
     if (!session) {
@@ -196,8 +196,8 @@ export async function toggleStudyDayCompleted(
  */
 export async function updateCurrentStep(sessionId: string, step: number) {
   try {
-    const { userId } = await getCurrentUserRole();
-    if (!userId || typeof userId !== "string") {
+    const { userMongoId } = await getCurrentUserRole();
+    if (!userMongoId || typeof userMongoId !== "string") {
       return { success: false, message: "You must be logged in" };
     }
 
@@ -205,7 +205,7 @@ export async function updateCurrentStep(sessionId: string, step: number) {
 
     const session = await JobPrepSession.findOne({
       _id: sessionId,
-      userId: userId,
+      userId: userMongoId,
     });
 
     if (!session) {

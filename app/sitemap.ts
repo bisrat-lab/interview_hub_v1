@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const blogPosts = await Blog.find({}).lean().exec();
     blogEntries = blogPosts.map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
-      lastModified: new Date(post.updatedAt).toISOString(),
+      lastModified: new Date(post.updatedAt),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     }));
@@ -31,49 +31,49 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publicPages = [
     {
       url: `${baseUrl}/`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "daily" as const,
       priority: 1.0,
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "daily" as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/pricing`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/ai/job-prep`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/terms-conditions`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "yearly" as const,
       priority: 0.5,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "yearly" as const,
       priority: 0.5,
     },
     {
       url: `${baseUrl}/disclaimer`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "yearly" as const,
       priority: 0.5,
     },
@@ -83,31 +83,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const interviewHubPages = [
     {
       url: `${baseUrl}/interview`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/interview/language-specific`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.85,
     },
     {
       url: `${baseUrl}/interview/by-profession`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.85,
     },
     {
       url: `${baseUrl}/code-challenge`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/hub`,
-      lastModified: new Date().toISOString(),
+      lastModified: new Date(),
       changeFrequency: "daily" as const,
       priority: 0.7,
     },
@@ -116,7 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Language-specific interview pages
   const languagePages = tech.map((item) => ({
     url: `${baseUrl}/interview/language-specific/${item.category.toLowerCase()}`,
-    lastModified: new Date().toISOString(),
+    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));
@@ -124,7 +124,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Profession-specific interview pages
   const professionPages = professions.map((item) => ({
     url: `${baseUrl}/interview/by-profession/${item.category}`,
-    lastModified: new Date().toISOString(),
+    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));
@@ -136,7 +136,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     difficultyLevels.forEach((level) => {
       languageDifficultyPages.push({
         url: `${baseUrl}/interview/language-specific/${item.category.toLowerCase()}/${level}`,
-        lastModified: new Date().toISOString(),
+        lastModified: new Date(),
         changeFrequency: "weekly" as const,
         priority: 0.85,
       });
@@ -150,7 +150,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     experienceLevels.forEach((level) => {
       professionLevelPages.push({
         url: `${baseUrl}/interview/by-profession/${item.category}/${level}`,
-        lastModified: new Date().toISOString(),
+        lastModified: new Date(),
         changeFrequency: "weekly" as const,
         priority: 0.85,
       });
@@ -164,7 +164,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     questionTypes.forEach((type) => {
       languageTypePages.push({
         url: `${baseUrl}/interview/language-specific/${item.category.toLowerCase()}/${type}`,
-        lastModified: new Date().toISOString(),
+        lastModified: new Date(),
         changeFrequency: "weekly" as const,
         priority: 0.85,
       });
@@ -177,7 +177,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     questionTypes.forEach((type) => {
       professionTypePages.push({
         url: `${baseUrl}/interview/by-profession/${item.category}/${type}`,
-        lastModified: new Date().toISOString(),
+        lastModified: new Date(),
         changeFrequency: "weekly" as const,
         priority: 0.85,
       });
@@ -187,7 +187,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Hub pages for difficulty levels (e.g., /interview/difficulty/easy)
   const difficultyHubPages = difficultyLevels.map((level) => ({
     url: `${baseUrl}/interview/difficulty/${level}`,
-    lastModified: new Date().toISOString(),
+    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
@@ -195,7 +195,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Hub pages for question types (e.g., /interview/type/technical)
   const typeHubPages = questionTypes.map((type) => ({
     url: `${baseUrl}/interview/type/${type}`,
-    lastModified: new Date().toISOString(),
+    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));

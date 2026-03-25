@@ -40,7 +40,7 @@ export async function fetchBlogPostBySlug(slug: string): Promise<IBlog | null> {
 
 export async function createBlog(data: Partial<IBlog>) {
   try {
-    const { userId } = await getCurrentUserRole()
+    const { userMongoId } = await getCurrentUserRole()
     await connectToDatabase(); // Ensure connection (adjust if you're using Mongoose globally)
 
     const slug = data.title!
@@ -60,7 +60,7 @@ export async function createBlog(data: Partial<IBlog>) {
         day: 'numeric',
       }),
       readTime: `${Math.ceil(data.content!.split(' ').length / 200)} min read`,
-      createdBy: userId,
+      createdBy: userMongoId,
     });
 
     await newBlog.save();
