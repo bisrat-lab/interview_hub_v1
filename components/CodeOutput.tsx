@@ -82,11 +82,25 @@ const CodeOutput = ({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h4 className="font-medium">Test Results</h4>
-        <Button onClick={runCode} className="" disabled={isLoading}>
+        <Button
+          onClick={runCode}
+          className=""
+          disabled={isLoading || !isAuthenticated}
+          title={!isAuthenticated ? "Sign in to run tests" : ""}
+        >
           {isLoading && <Loader2 className="animate-spin mr-2" />}
           Run Tests
         </Button>
       </div>
+
+      {/* Auth CTA for unauthenticated users */}
+      {!isAuthenticated && (
+        <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+          <p className="text-sm text-yellow-800 dark:text-yellow-300">
+            <strong>Sign in required:</strong> You need to be logged in to run tests and save your progress.
+          </p>
+        </div>
+      )}
 
       {/* Progress Message */}
       {progressMessage && (

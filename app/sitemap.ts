@@ -3,7 +3,7 @@ import { MetadataRoute } from "next";
 import { tech, professions } from "@/constants";
 
 // Force dynamic rendering to ensure fresh data
-export const dynamic = 'force-dynamic';
+
 export const revalidate = 3600; // Revalidate every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Error fetching blog posts for sitemap:", error);
   }
 
-  // Static public pages
+  // Static public pages (only truly public, no auth required)
   const publicPages = [
     {
       url: `${baseUrl}/`,
@@ -63,62 +63,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/billing`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/ai/job-prep`,
+      url: `${baseUrl}/code-challenge`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/ai/interview`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/ai/interview/history`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/ai/job-prep/history`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.7,
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/contact`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
-      priority: 0.8,
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/terms-conditions`,
       lastModified: new Date(),
       changeFrequency: "yearly" as const,
-      priority: 0.5,
+      priority: 0.4,
     },
     {
       url: `${baseUrl}/privacy-policy`,
       lastModified: new Date(),
       changeFrequency: "yearly" as const,
-      priority: 0.5,
+      priority: 0.4,
     },
     {
       url: `${baseUrl}/disclaimer`,
       lastModified: new Date(),
       changeFrequency: "yearly" as const,
-      priority: 0.5,
+      priority: 0.4,
     },
   ];
 
-  // Interview hub pages
+  // Interview hub pages (main browsing/discovery pages only)
   const interviewHubPages = [
     {
       url: `${baseUrl}/interview`,
@@ -137,18 +113,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/code-challenge`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/hub`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.7,
     },
   ];
 

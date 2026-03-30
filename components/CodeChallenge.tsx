@@ -4,13 +4,14 @@ import React, { useRef, useState, useEffect } from "react";
 import Editor from "@monaco-editor/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Timer, Lightbulb } from "lucide-react";
+import { Timer, Lightbulb, Lock, ArrowRight, Sparkles } from "lucide-react";
 import LanguageSelector from "@/components/LanguageSelector";
 import CodeOutput from "./CodeOutput";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import HintsPanel from "@/components/challenge/HintsPanel";
 import EditorialSolution from "@/components/challenge/EditorialSolution";
 import ChallengeFiltersComponent, { ChallengeFilters } from "@/components/challenge/ChallengeFilters";
+import Link from "next/link";
 
 interface CodeChallengeProps {
   challenges: any[];
@@ -18,6 +19,8 @@ interface CodeChallengeProps {
   userStats: any | null;
   isAuthenticated: boolean;
 }
+
+const FREE_CHALLENGES_COUNT = 6;
 
 const CodeChallenge = ({
   challenges,
@@ -123,6 +126,11 @@ const CodeChallenge = ({
   }, [filteredChallenges.length, filters]);
 
   const handleChallengeSelect = (index: number) => {
+    // Check if challenge is locked
+    if (!isAuthenticated && index >= FREE_CHALLENGES_COUNT) {
+      return; // Don't allow selection of locked challenges
+    }
+
     setActiveChallenge(index);
     setCode(filteredChallenges[index].starterCode[language]);
   };
@@ -149,8 +157,40 @@ const CodeChallenge = ({
     return `${minutes}:${secs < 10 ? "0" : ""}${secs}`;
   };
 
+  // Check if current challenge is locked
+  const isCurrentChallengeLocked = !isAuthenticated && activeChallenge >= FREE_CHALLENGES_COUNT;
+
   return (
     <div className="min-h-screen p-2 md:p-10">
+      {/* Login CTA Banner - Show after scrolling past free challenges */}
+      {!isAuthenticated && (
+        <div className="mb-6 relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 p-[2px] shadow-2xl animate-gradient">
+          <div className="glass rounded-[14px] p-6 bg-background/95 backdrop-blur-xl">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold gradient-text">
+                    Unlock All {challenges.length} Coding Challenges
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    You've accessed {FREE_CHALLENGES_COUNT} free challenges. Sign in to unlock {challenges.length - FREE_CHALLENGES_COUNT}+ premium problems with detailed solutions.
+                  </p>
+                </div>
+              </div>
+              <Link href="/sign-in">
+                <Button className="gradient-primary text-white rounded-full px-8 py-6 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2 whitespace-nowrap">
+                  Sign In to Unlock
+                  <ArrowRight className="w-5 h-5" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Panel - Challenge List */}
@@ -213,95 +253,117 @@ const CodeChallenge = ({
               ) : (
                 filteredChallenges.map((challenge: any, index: number) => {
                   const status = getChallengeProgressStatus(challenge.id);
+                  const isLocked = !isAuthenticated && index >= FREE_CHALLENGES_COUNT;
+
                   return (
-                    <Card
-                    key={index}
-                    className={`cursor-pointer transition-all ${
-                      activeChallenge === index
-                        ? "bg-blue-50 dark:bg-blue-900/20 border-blue-500 dark:border-blue-400"
-                        : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
-                    } shadow-sm border`}
-                    onClick={() => handleChallengeSelect(index)}
-                  >
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <h3 className="md:text-lg text-sm font-semibold text-gray-900 dark:text-white">
-                              {challenge.title}
-                            </h3>
-                            {status === "solved" && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
-                                ✓ Solved
-                              </span>
-                            )}
-                            {status === "attempted" && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300">
-                                In Progress
-                              </span>
+                    <div key={index} className="relative group">
+                      <Card
+                        className={`transition-all ${
+                          isLocked
+                            ? "opacity-60 cursor-not-allowed"
+                            : "cursor-pointer"
+                        } ${
+                          activeChallenge === index && !isLocked
+                            ? "bg-blue-50 dark:bg-blue-900/20 border-blue-500 dark:border-blue-400"
+                            : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
+                        } shadow-sm border`}
+                        onClick={() => handleChallengeSelect(index)}
+                      >
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                <h3 className="md:text-lg text-sm font-semibold text-gray-900 dark:text-white">
+                                  {challenge.title}
+                                </h3>
+                                {isLocked && (
+                                  <Lock className="w-4 h-4 text-gray-400" />
+                                )}
+                                {!isLocked && status === "solved" && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
+                                    ✓ Solved
+                                  </span>
+                                )}
+                                {!isLocked && status === "attempted" && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300">
+                                    In Progress
+                                  </span>
+                                )}
+                              </div>
+                              <p className="md:text-sm text-xs text-gray-600 dark:text-gray-300 mt-1">
+                                Difficulty:{" "}
+                                <span
+                                  className={`font-medium ${
+                                    challenge.difficulty === "Easy"
+                                      ? "text-green-600 dark:text-green-400"
+                                      : challenge.difficulty === "Medium"
+                                      ? "text-yellow-600 dark:text-yellow-300"
+                                      : "text-red-600 dark:text-red-400"
+                                  }`}
+                                >
+                                  {challenge.difficulty}
+                                </span>
+                              </p>
+                            </div>
+                            {activeChallenge === index && !isLocked && (
+                              <div className="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full" />
                             )}
                           </div>
-                          <p className="md:text-sm text-xs text-gray-600 dark:text-gray-300 mt-1">
-                            Difficulty:{" "}
-                            <span
-                              className={`font-medium ${
-                                challenge.difficulty === "Easy"
-                                  ? "text-green-600 dark:text-green-400"
-                                  : challenge.difficulty === "Medium"
-                                  ? "text-yellow-600 dark:text-yellow-300"
-                                  : "text-red-600 dark:text-red-400"
-                              }`}
-                            >
-                              {challenge.difficulty}
-                            </span>
-                          </p>
-                        </div>
-                        {activeChallenge === index && (
-                          <div className="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full" />
-                        )}
-                      </div>
-                    {activeChallenge === index && (
-                      <div className="mt-4 space-y-3 text-sm md:text-base">
-                        <p className="text-gray-700 dark:text-gray-200">
-                          {challenge.description}
-                        </p>
-                        <div>
-                          <h4 className="font-medium text-gray-900 dark:text-white">
-                            Example:
-                          </h4>
-                          {challenge.examples.map((example: any, i: number) => (
-                            <pre
-                              key={i}
-                              className="bg-gray-100 dark:bg-gray-700 p-3 rounded-md text-sm text-gray-800 dark:text-gray-200 mt-1 text-wrap"
-                            >
-                              {example.example}
-                            </pre>
-                          ))}
-                        </div>
-                        {/* Hints Panel */}
-                        {challenge.hints && challenge.hints.length > 0 && (
-                          <HintsPanel
-                            hints={challenge.hints}
-                            challengeId={challenge.id}
-                            hintsUsed={
-                              userProgress?.find((p: any) => p.challengeId === challenge.id)
-                                ?.hintsUsed || []
-                            }
-                            isAuthenticated={isAuthenticated}
-                          />
-                        )}
-                        {/* Fallback for old single hint format */}
-                        {!challenge.hints && challenge.hint && (
-                          <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-300">
-                            <Lightbulb size={14} className="w-4 h-4" />
-                            <p className="text-xs">{challenge.hint}</p>
+                          {activeChallenge === index && !isLocked && (
+                            <div className="mt-4 space-y-3 text-sm md:text-base">
+                              <p className="text-gray-700 dark:text-gray-200">
+                                {challenge.description}
+                              </p>
+                              <div>
+                                <h4 className="font-medium text-gray-900 dark:text-white">
+                                  Example:
+                                </h4>
+                                {challenge.examples.map((example: any, i: number) => (
+                                  <pre
+                                    key={i}
+                                    className="bg-gray-100 dark:bg-gray-700 p-3 rounded-md text-sm text-gray-800 dark:text-gray-200 mt-1 text-wrap"
+                                  >
+                                    {example.example}
+                                  </pre>
+                                ))}
+                              </div>
+                              {/* Hints Panel */}
+                              {challenge.hints && challenge.hints.length > 0 && (
+                                <HintsPanel
+                                  hints={challenge.hints}
+                                  challengeId={challenge.id}
+                                  hintsUsed={
+                                    userProgress?.find((p: any) => p.challengeId === challenge.id)
+                                      ?.hintsUsed || []
+                                  }
+                                  isAuthenticated={isAuthenticated}
+                                />
+                              )}
+                              {/* Fallback for old single hint format */}
+                              {!challenge.hints && challenge.hint && (
+                                <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-300">
+                                  <Lightbulb size={14} className="w-4 h-4" />
+                                  <p className="text-xs">{challenge.hint}</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+
+                      {/* Blur Overlay for Locked Challenges */}
+                      {isLocked && (
+                        <div className="absolute inset-0 backdrop-blur-sm bg-gradient-to-t from-gray-900/40 to-transparent rounded-lg flex items-center justify-center pointer-events-none">
+                          <div className="text-center p-4">
+                            <Lock className="w-8 h-8 text-white mx-auto mb-2 drop-shadow-lg" />
+                            <p className="text-xs font-semibold text-white drop-shadow-md">
+                              Premium Challenge
+                            </p>
                           </div>
-                        )}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              );
+                        </div>
+                      )}
+                    </div>
+                  );
                 })
               )}
               <div className="h-4" />
@@ -312,7 +374,7 @@ const CodeChallenge = ({
         {/* Right Panel - Editor and Solutions */}
         <div className="lg:col-span-2 space-y-6">
           {/* Editor Section */}
-          <Card className="bg-white dark:bg-gray-800 shadow-md">
+          <Card className="bg-white dark:bg-gray-800 shadow-md relative">
             <CardContent className="-p-1 m-2 md:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold text-gray-900 dark:text-white">
@@ -323,20 +385,47 @@ const CodeChallenge = ({
                   onSelect={handleLanguageChange}
                 />
               </div>
-              <Editor
-                height="400px"
-                theme="vs-dark"
-                language={language}
-                value={code}
-                onChange={(value) => setCode(value || "")}
-                onMount={handleEditorMount}
-                className="border rounded-md border-gray-200 dark:border-gray-700 overflow-hidden"
-                options={{
-                  minimap: { enabled: false },
-                  fontSize: 14,
-                  scrollBeyondLastLine: false,
-                }}
-              />
+
+              {/* Editor with potential blur for locked challenges */}
+              <div className="relative">
+                <Editor
+                  height="400px"
+                  theme="vs-dark"
+                  language={language}
+                  value={code}
+                  onChange={(value) => setCode(value || "")}
+                  onMount={handleEditorMount}
+                  className="border rounded-md border-gray-200 dark:border-gray-700 overflow-hidden"
+                  options={{
+                    minimap: { enabled: false },
+                    fontSize: 14,
+                    scrollBeyondLastLine: false,
+                    readOnly: isCurrentChallengeLocked,
+                  }}
+                />
+
+                {/* Overlay for locked editor */}
+                {isCurrentChallengeLocked && (
+                  <div className="absolute inset-0 backdrop-blur-sm bg-gradient-to-b from-gray-900/60 to-gray-900/80 rounded-md flex items-center justify-center">
+                    <div className="text-center p-8 glass rounded-2xl max-w-md">
+                      <Lock className="w-16 h-16 text-white mx-auto mb-4 drop-shadow-2xl" />
+                      <h4 className="text-xl font-bold text-white mb-2">
+                        Premium Challenge
+                      </h4>
+                      <p className="text-gray-200 mb-6">
+                        Sign in to unlock full code editor, run tests, and view solutions
+                      </p>
+                      <Link href="/sign-in">
+                        <Button className="gradient-primary text-white rounded-full px-6 py-3 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2 mx-auto">
+                          Sign In to Continue
+                          <ArrowRight className="w-5 h-5" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <CodeOutput
                 editorRef={editorRef}
                 language={language}
@@ -350,16 +439,30 @@ const CodeChallenge = ({
 
           {/* Editorial Solution Section */}
           {filteredChallenges[activeChallenge] && (
-            <EditorialSolution
-              challengeId={filteredChallenges[activeChallenge].id}
-              language={language}
-              hasAttempted={
-                userProgress?.some(
-                  (p: any) => p.challengeId === filteredChallenges[activeChallenge].id
-                ) || false
-              }
-              allowUnlock={true}
-            />
+            <div className="relative">
+              <EditorialSolution
+                challengeId={filteredChallenges[activeChallenge].id}
+                language={language}
+                hasAttempted={
+                  userProgress?.some(
+                    (p: any) => p.challengeId === filteredChallenges[activeChallenge].id
+                  ) || false
+                }
+                allowUnlock={isAuthenticated}
+              />
+
+              {/* Overlay for locked solutions */}
+              {!isAuthenticated && (
+                <div className="absolute inset-0 backdrop-blur-md bg-gradient-to-b from-gray-900/40 to-gray-900/70 rounded-lg flex items-center justify-center">
+                  <div className="text-center p-8">
+                    <Lock className="w-12 h-12 text-white mx-auto mb-3 drop-shadow-lg" />
+                    <p className="text-sm font-semibold text-white drop-shadow-md">
+                      Sign in to view editorial solutions
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -368,175 +471,3 @@ const CodeChallenge = ({
 };
 
 export default CodeChallenge;
-
-// import React, { useRef, useState } from "react";
-// import Editor from "@monaco-editor/react";
-// import { Button } from "@/components/ui/button";
-// import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-// import { Progress } from "@/components/ui/progress";
-// import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-// import { Timer, HelpCircle, Lightbulb } from "lucide-react";
-// import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
-// import LanguageSelector from "@/components/LanguageSelector";
-// import { CODE_SNIPPETS } from "@/constants";
-// import CodeOutput from "./CodeOutput";
-
-// const CodeChallenge = ({ challenges }:any) => {
-//   const [activeTab, setActiveTab] = useState(0);
-//   const [language, setLanguage] = useState("javascript"); // Default language
-//   const [code, setCode] = useState(CODE_SNIPPETS[language]); // Default code snippet
-
-//   const [progress, setProgress] = useState(0);
-//   const [timeLeft, setTimeLeft] = useState(30 * 60); // 30 minutes timer
-//   const [isHintsOpen, setIsHintsOpen] = useState(false);
-//   const editorRef = useRef(null);
-
-//   const handleTabChange = (index:any) => {
-//     setActiveTab(index);
-//     setCode(CODE_SNIPPETS[language]); // Reset code snippet when switching challenges
-//   };
-
-//   const handleLanguageChange = (lang: string) => {
-//     setLanguage(lang);
-//     setCode(CODE_SNIPPETS[lang]); // Update code snippet when language changes
-//   };
-
-//   const handleEditorMount = (editor: any) => {
-//     editorRef.current = editor; // Store the editor instance
-//   };
-
-//   // Timer logic
-//   React.useEffect(() => {
-//     const timer = setInterval(() => {
-//       setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-//     }, 1000);
-//     return () => clearInterval(timer);
-//   }, []);
-
-//   const formatTime = (seconds:any) => {
-//     const minutes = Math.floor(seconds / 60);
-//     const secs = seconds % 60;
-//     return `${minutes}:${secs < 10 ? "0" : ""}${secs}`;
-//   };
-
-//   return (
-//     <div className="space-y-6">
-//       {/* Progress Tracker */}
-//       {/* <div className="space-y-2">
-//         <Progress value={progress} className="h-2" />
-//         <p className="text-sm text-muted-foreground">{progress === 100 ? "All challenges completed!" : `${progress}% completed`}</p>
-//       </div> */}
-
-//       {/* Timer */}
-//       <div className="md:flex block  items-center justify-between mb-4 ">
-//       <h1 className="text-2xl font-bold mb-3">Daily Coding Challenges</h1>
-//       <div className="flex items-center gap-2">
-//         <Timer className="w-5 h-5 text-muted-foreground" />
-//         <p className="text-sm text-muted-foreground">Time Left: {formatTime(timeLeft)}</p>
-
-//       </div>
-//       </div>
-
-//       {/* Tabs for Challenges */}
-//       <Tabs defaultValue="0" className="w-full">
-//         <TabsList>
-//           {challenges.map((challenge:any, index:any) => (
-//             <TabsTrigger key={index} value={index.toString()} onClick={() => handleTabChange(index)}>
-//               Challenge {index + 1}
-//             </TabsTrigger>
-//           ))}
-//         </TabsList>
-//         {challenges.map((challenge:any, index:any) => (
-//           <TabsContent key={index} value={index.toString()}>
-//             <Card>
-//               <CardHeader>
-//                 <CardTitle>{challenge.title}</CardTitle>
-//                 <CardDescription className="text-sm text-muted-foreground">
-//                   Difficulty:{" "}
-//                   <span
-//                     className={`font-bold ${
-//                       challenge.difficulty === "Easy"
-//                         ? "text-green-500"
-//                         : challenge.difficulty === "Medium"
-//                         ? "text-yellow-500"
-//                         : "text-red-500"
-//                     }`}
-//                   >
-//                     {challenge.difficulty}
-//                   </span>
-//                 </CardDescription>
-//               </CardHeader>
-//               <CardContent className="space-y-4">
-//                 <p className="text-sm">{challenge.description}</p>
-//                 <div className="space-y-2">
-//                   <h3 className="font-semibold">Examples:</h3>
-//                   <pre className="bg-muted p-2 rounded text-sm">{challenge.examples}</pre>
-//                 </div>
-
-//                 {/* Code Editor and Output Section */}
-//                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 border p-2 rounded-md ">
-//                   {/* Code Editor */}
-//                   <div className="space-y-2">
-//                     <h3 className="font-semibold">Your Code:</h3>
-//                     <LanguageSelector language={language} onSelect={handleLanguageChange} />
-//                     <Editor
-//                       height="75vh"
-//                       theme="vs-dark"
-//                       language={language}
-//                       defaultValue={CODE_SNIPPETS[language]}
-//                       value={code}
-//                       onChange={(value) => setCode(value || "")}
-//                       onMount={handleEditorMount}
-//                       className="border rounded"
-//                     />
-//                   </div>
-
-//                   {/* Output Console */}
-//                   <div className="space-y-2">
-//                    <CodeOutput editorRef={editorRef} language={language}/>
-//                 </div>
-//                 </div>
-
-//                 {/* Hints Section */}
-//                 <div className=" border rounded-lg p-2">
-
-//                 <Collapsible open={isHintsOpen} onOpenChange={setIsHintsOpen}>
-//                   <div className="flex items-center justify-between">
-//                     <div className=" flex items-center gap-2">
-
-//                     <Lightbulb className=" text-yellow-500 animate-pulse"/>
-//                     <h3 className="font-semibold">Hints</h3>
-//                     </div>
-//                     <CollapsibleTrigger asChild>
-//                       <Button variant="ghost" size="sm">
-//                         <HelpCircle className="w-4 h-4 mr-2" />
-//                         {isHintsOpen ? "Hide Hints" : "Show Hints"}
-//                       </Button>
-//                     </CollapsibleTrigger>
-//                   </div>
-//                   <CollapsibleContent>
-
-//                     <Card className="mt-2">
-//                       <CardContent className="p-4">
-//                         <p className="text-sm">Here are some hints to help you solve the challenge:</p>
-//                         <ul className="list-disc pl-6 mt-2 text-sm">
-//                           <li>Think about edge cases.</li>
-//                           <li>Break the problem into smaller parts.</li>
-//                           <li>Use a helper function if needed.</li>
-//                         </ul>
-//                       </CardContent>
-//                     </Card>
-//                   </CollapsibleContent>
-//                 </Collapsible>
-//                 </div>
-//               </CardContent>
-
-//             </Card>
-//           </TabsContent>
-//         ))}
-//       </Tabs>
-//     </div>
-//   );
-// };
-
-// export default CodeChallenge;

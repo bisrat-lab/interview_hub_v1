@@ -5,17 +5,36 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: [
+          "/",
+          "/blog",
+          "/blog/*",
+          "/interview",
+          "/interview/*",
+          "/code-challenge",
+          "/pricing",
+          "/contact",
+          "/privacy-policy",
+          "/terms-conditions",
+          "/disclaimer",
+        ],
         disallow: [
+          "/admin",
           "/admin/*",
+          "/api",
           "/api/*",
+          "/sign-in",
           "/sign-in/*",
+          "/sign-up",
           "/sign-up/*",
-          "/private/*",
+          "/profile",
           "/profile/*",
-          "/billing/success",
-          "/ai/interview/*/",
-          "/ai/job-prep/*/",
+          "/billing",
+          "/billing/*",
+          "/hub",
+          "/hub/*",
+          "/ai",
+          "/ai/*",
         ],
       },
       {
@@ -43,9 +62,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: "/",
       },
     ],
-    sitemap: [
-      "https://devvlt.com/sitemap.xml",
-      "https://devvlt.com/rss.xml",
-    ],
+    sitemap: "https://devvlt.com/sitemap.xml",
   };
 }
