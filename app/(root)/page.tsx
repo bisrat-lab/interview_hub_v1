@@ -64,6 +64,9 @@ export const metadata: Metadata = {
     images: "https://devvlt.com/images/og-default.jpg",
   },
   robots: "index, follow",
+  alternates: {
+    canonical: "https://devvlt.com",
+  },
 };
 
 const HomePage = () => {

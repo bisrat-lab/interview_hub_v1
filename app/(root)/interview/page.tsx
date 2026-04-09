@@ -16,6 +16,9 @@ export const metadata: Metadata = {
     type: "website",
   },
   robots: "index, follow",
+  alternates: {
+    canonical: "https://devvlt.com/interview",
+  },
 };
 
 const InterviewPage = async () => {

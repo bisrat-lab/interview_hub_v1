@@ -13,7 +13,10 @@ export const metadata: Metadata= {
   title: "DevVlt Blog - Tech Tools, AI & Career Tips",
   description: "Discover tech tools, AI insights, productivity hacks, and expert career advice on the DevVlt Blog. Boost your developer skills now!",
   keywords: "tech tools, AI tools, AI use, productivity tips, tech career advice, expert developer tips, developer blog, interview tips",
-  robots: "index, follow", 
+  robots: "index, follow",
+  alternates: {
+    canonical: "https://devvlt.com/blog",
+  },
   openGraph: {
     title: "DevVlt Blog - Tech Tools, AI & Career Tips",
     description: "Explore articles on tech tools, AI use, productivity, and career advice for developers at DevVlt.",

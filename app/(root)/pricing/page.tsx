@@ -1,5 +1,27 @@
 import { Check, Zap, Sparkles, Crown, CreditCard } from "lucide-react";
 import CheckoutButton from "@/components/pricing/CheckoutButton";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Pricing & Plans - Affordable AI Interview Prep",
+  description: "Choose the perfect plan for your interview prep journey. Free tier available. Unlock unlimited AI mock interviews, job prep, and coding challenges starting at $9/month.",
+  keywords: "pricing, subscription plans, interview prep pricing, AI interview cost, developer tools pricing, free tier, premium features",
+  robots: "index, follow",
+  alternates: {
+    canonical: "https://devvlt.com/pricing",
+  },
+  openGraph: {
+    title: "Pricing & Plans - AI Interview Prep | DevVlt",
+    description: "Affordable plans for every developer. Start free or upgrade for unlimited AI features.",
+    url: "https://devvlt.com/pricing",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pricing & Plans - AI Interview Prep",
+    description: "Affordable plans for every developer. Start free today!",
+  },
+};
 
 // Server Component - SEO-friendly
 export default function PricingPage() {
