@@ -79,23 +79,23 @@ export const tech = [
   {
     icon: '/icons/tech/node.svg',
     category: 'Node',
-    title: "Next.js",
+    title: "Node.js",
     questions: 180,
     likes: 250,
-    description: "Ace Next.Js interviews with hands-on practice questions.",
+    description: "Ace Node.js interviews with hands-on practice questions.",
     views:2500
   },
   {
-    icon: '/icons/tech/node.svg',
+    icon: '/icons/tech/git.svg',
     category: 'git',
-    title: "Next.js",
+    title: "Git",
     questions: 180,
     likes: 250,
-    description: "Ace Next.Js interviews with hands-on practice questions.",
+    description: "Ace Git interviews with hands-on practice questions.",
     views:400
   },
   {
-    icon: '/icons/tech/data-analytics.svg',
+    icon: '/icons/profession/data-analytics.svg',
     category: 'Data Analytics',
     title: "Data Analytics",
     questions: 180,

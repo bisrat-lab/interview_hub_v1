@@ -617,7 +617,6 @@ Comprehensive design documentation is available in the `docs/` directory:
 - Use clear, descriptive names (e.g., `InterviewCard`, `ProfessionsCard`)
 
 **Documentation**:
-- Document major UI changes in `docs/`
 - Include code examples and visual descriptions
 - Explain technical implementation details
 - List accessibility and performance considerations

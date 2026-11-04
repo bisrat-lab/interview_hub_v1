@@ -488,3 +488,108 @@
   75% { transform: translate(50px, 70px); }
   100% { transform: translate(0, 0); }
 }
+
+/* ============================================
+   LANDING PAGE ("DevVlt" homepage redesign)
+   Motion is opt-in via prefers-reduced-motion: no-preference.
+   Content is fully visible by default; JS only "arms" reveals
+   for elements that are below the fold at mount time.
+   ============================================ */
+
+.font-code {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.lp-grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(15 23 42 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
+}
+
+.dark .lp-grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+}
+
+.lp-grid-bg-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* FAQ disclosure */
+.lp-faq summary {
+  list-style: none;
+}
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+.lp-faq[open] .lp-faq-icon {
+  transform: rotate(45deg);
+}
+
+@keyframes lpEnter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lpFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes lpDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes lpFadeSwap {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lp-enter {
+    animation: lpEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--lp-delay, 0ms);
+  }
+
+  @media (min-width: 1024px) {
+    .lp-float {
+      animation: lpFloat 7s ease-in-out infinite;
+    }
+  }
+
+  .lp-draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: lpDraw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.5s forwards;
+  }
+
+  .lp-swap {
+    animation: lpFadeSwap 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .lp-faq[open] .lp-faq-body {
+    animation: lpFadeSwap 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .lp-reveal-armed [data-reveal] {
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--lp-delay, 0ms);
+  }
+
+  .lp-reveal-armed [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}

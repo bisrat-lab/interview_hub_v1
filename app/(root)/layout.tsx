@@ -14,7 +14,7 @@ export default async function RootLayout({
   return (
     <div>
       <Navbar role={role as string} />
-      <main >
+      <main id="main-content">
         {children}
       </main>
       <Footer/>

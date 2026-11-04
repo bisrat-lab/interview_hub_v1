@@ -29,6 +29,18 @@ export default {
         },
       },
       colors: {
+        // DevVlt landing tokens (brand teal + deep navy)
+        navy: {
+          DEFAULT: "#0B172A",
+          900: "#0B172A",
+          800: "#111F36",
+          700: "#1B2B45",
+          600: "#2A3B57",
+        },
+        brand: {
+          DEFAULT: "#10BFA6",
+          cyan: "#22D3EE",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
