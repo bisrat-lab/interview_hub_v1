@@ -29,12 +29,12 @@ export const metadata: Metadata = {
     title: "DevVlt — Prepare for Your Next Tech Interview. Start for Free.",
     description:
       "Free interview questions by technology and job role, plus coding challenges with test cases. AI mock interviews when you're ready.",
-    url: "https://devvlt.com/",
+    url: "https://www.devvlt.com/",
     siteName: "DevVlt",
     type: "website",
     images: [
       {
-        url: "https://devvlt.com/images/og-default.jpg",
+        url: "https://www.devvlt.com/images/og-default.jpg",
         width: 1200,
         height: 630,
         alt: "DevVlt — developer interview preparation hub",
@@ -46,11 +46,11 @@ export const metadata: Metadata = {
     title: "DevVlt — Prepare for Your Next Tech Interview. Start for Free.",
     description:
       "Free developer interview questions and coding challenges, with AI mock interviews when you're ready.",
-    images: "https://devvlt.com/images/og-default.jpg",
+    images: "https://www.devvlt.com/images/og-default.jpg",
   },
   robots: "index, follow",
   alternates: {
-    canonical: "https://devvlt.com",
+    canonical: "https://www.devvlt.com",
   },
 };
 

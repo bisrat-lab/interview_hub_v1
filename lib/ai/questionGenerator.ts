@@ -1,4 +1,9 @@
-"use server";
+// Server-only module, deliberately NOT a server action.
+// AI question generation (paid OpenAI calls). Called only from
+// ownership-checked server code (interview simulation and API routes).
+// Exposing these as "use server" exports would let anyone invoke them
+// directly from the browser.
+import "server-only";
 
 import { connectToDatabase } from "@/lib/mongoDb/mongoose";
 import InterviewConversation, { ICurrentQuestion, IMessage } from "@/lib/models/interviewConversation.model";

@@ -1,4 +1,9 @@
-"use server";
+// Server-only module, deliberately NOT a server action.
+// AI answer evaluation (paid OpenAI calls). Called only from
+// ownership-checked API route handlers.
+// Exposing these as "use server" exports would let anyone invoke them
+// directly from the browser.
+import "server-only";
 
 import { connectToDatabase } from "@/lib/mongoDb/mongoose";
 import AnswerEvaluation, { IEvaluationDetails } from "@/lib/models/answerEvaluation.model";

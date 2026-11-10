@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { toCategorySlug } from "@/lib/seo/site";
 import { ArrowRight, Clock } from "lucide-react";
 import { professions } from "@/constants";
 import { CTA, Container, SectionHeading, delay } from "./primitives";
@@ -34,7 +35,7 @@ export default function RoleExplorer() {
           {available.map((role, i) => (
             <li key={role.category} data-reveal style={delay(i * 70)}>
               <Link
-                href={`/interview/by-profession/${role.category}`}
+                href={`/interview/by-profession/${toCategorySlug(role.category)}`}
                 className="group flex h-full flex-col rounded-3xl border border-border bg-card p-6 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-teal-600/40 hover:shadow-[0_24px_60px_-30px_rgba(11,23,42,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <div className="flex items-start justify-between">

@@ -1,4 +1,9 @@
-"use server";
+// Server-only module, deliberately NOT a server action.
+// Credit ledger operations (grant, deduct, add, reset). Called only from
+// trusted server code (Stripe webhook, other authenticated server actions).
+// Exposing these as "use server" exports would let anyone invoke them
+// directly from the browser.
+import "server-only";
 
 import mongoose from "mongoose";
 import User from "@/lib/models/user.model";

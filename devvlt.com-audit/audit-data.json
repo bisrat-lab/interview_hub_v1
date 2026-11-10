@@ -1,0 +1,115 @@
+{
+  "summary": {
+    "health_score": 47,
+    "business_type": "EdTech / developer-career SaaS (freemium)",
+    "audit_date": "2026-11-04",
+    "url": "https://www.devvlt.com",
+    "top_findings": [
+      "Security: middleware Googlebot UA bypass skips auth on /admin, /api, /hub; admin server actions lack role checks",
+      "Blog posts, /contact and legal pages canonicalize to the homepage",
+      "~69 of 110 templated category/level pages are empty yet indexable and in the sitemap; invalid slugs return 200",
+      "Answers not in visible HTML: only in FAQ JSON-LD and RSC payload; locked answers shipped to guests",
+      "All canonicals, sitemap URLs, OG and schema URLs use non-www devvlt.com, which 308s to www"
+    ],
+    "quick_wins": [
+      "Single SITE_URL constant = https://www.devvlt.com for metadataBase, sitemap, robots, schema",
+      "Add alternates.canonical to blog [slug], contact and legal pages",
+      "notFound() for unknown slugs and 0-question pages; filter them from sitemap.ts",
+      "Fix title template (duplicate brand, hard-coded 2025, raw slugs)",
+      "Rewrite robots.txt: allow ChatGPT-User, add ClaudeBot to training opt-outs, drop deprecated names"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 58,
+      "what_works": ["HTTPS + HSTS", "HTTP->HTTPS->www redirects", "True 404 for unknown paths", "Server-side rendering", "Correct viewport"],
+      "findings": [
+        {"title": "Blog/legal/contact canonicals point to homepage", "severity": "Critical", "description": "Pages inherit canonical https://devvlt.com from app/layout.tsx:33.", "recommendation": "Set alternates.canonical per page in generateMetadata."},
+        {"title": "Invalid dynamic slugs return 200 (soft 404)", "severity": "Critical", "description": "/interview/language-specific/zzzz returns 200, index,follow, title 'Zzzz Interview Questions'.", "recommendation": "notFound() for unknown slugs; dynamicParams = false."},
+        {"title": "Canonical host mismatch", "severity": "High", "description": "Canonicals, sitemap locs, robots Sitemap line, OG and schema URLs use non-www, which 308s to www.", "recommendation": "Single SITE_URL constant set to https://www.devvlt.com."},
+        {"title": "Clerk development instance in production", "severity": "High", "description": "pk_test_ key, intense-imp-38.clerk.accounts.dev; cookieless browsers get a 307 handshake.", "recommendation": "Move to a Clerk production instance on a custom domain."},
+        {"title": "No edge caching of HTML", "severity": "High", "description": "Cache-Control private, no-store; middleware on every route defeats ISR.", "recommendation": "Narrow the middleware matcher to auth-only routes."},
+        {"title": "Sitemap URLs with spaces and mixed case", "severity": "High", "description": "12 URLs, e.g. /by-profession/Data Analytics; case variants both return 200.", "recommendation": "Slugify, 308 old URLs."},
+        {"title": "Missing security headers", "severity": "Medium", "description": "Only HSTS present.", "recommendation": "Add CSP, nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy."},
+        {"title": "Sitemap lastmod = request time", "severity": "Medium", "description": "146 entries use new Date().", "recommendation": "Use real data dates; drop priority/changefreq."}
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 31,
+      "what_works": ["Difficulty/seniority split matches searcher mental model", "In-browser code runner is a differentiator"],
+      "findings": [
+        {"title": "~69 empty category pages indexed", "severity": "Critical", "description": "'Oops, no questions here... yet!' pages with 17-54 words, 200, index,follow, in the sitemap.", "recommendation": "notFound()/noindex at 0 questions; exclude from the sitemap."},
+        {"title": "Templated near-duplicate category pages", "severity": "Critical", "description": "Identical intros apart from the topic name; 3-5 unique question titles per page.", "recommendation": "Topic-specific intros, visible answers, per-question URLs."},
+        {"title": "Weak E-E-A-T", "severity": "High", "description": "/about 404, 'DevVlt Team' byline, no named experts, unsupported '#1' claims.", "recommendation": "About page, named authors and reviewers, evidence for claims."},
+        {"title": "Thin, off-topic blog", "severity": "High", "description": "2 April-2025 ChatGPT posts with AI-template phrasing and a GPT-5 anachronism.", "recommendation": "On-topic interview-prep content program."}
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 38,
+      "what_works": ["One H1 per page", "Breadcrumbs on level pages"],
+      "findings": [
+        {"title": "Raw slugs in titles and H1s", "severity": "High", "description": "'Data%20Analytics', lowercase 'javascript', 'Sp', 'Uiux', 'Html'.", "recommendation": "Map slugs to display names in constants/index.ts."},
+        {"title": "Title template issues", "severity": "Medium", "description": "'| DevVlt | DevVlt', hard-coded '(2025)', blog titles 77-95 chars.", "recommendation": "title.template '%s | DevVlt'; dynamic or no year."},
+        {"title": "Generic or truncated meta descriptions", "severity": "Medium", "description": "Hub descriptions 64-80 chars; repeated closer on filter pages; blog descriptions are a truncated paragraph.", "recommendation": "Write unique 140-160 char descriptions per page type."},
+        {"title": "Weak internal linking", "severity": "Medium", "description": "Hubs don't link to level sub-pages; discoverable only via the sitemap.", "recommendation": "Link hubs to level pages; related-topic links."},
+        {"title": "/code-challenge has no H1", "severity": "Medium", "description": "No H1; footer uses H2s site-wide.", "recommendation": "Add an H1; demote footer headings."}
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 52,
+      "what_works": ["Organization + WebSite on the homepage", "BreadcrumbList on posts and level pages", "No deprecated types"],
+      "findings": [
+        {"title": "FAQPage marks up non-visible answers", "severity": "High", "description": "Locked or collapsed answers in FAQ JSON-LD; empty FAQPage on empty pages.", "recommendation": "Mark up only visible Q&A, or drop FAQPage."},
+        {"title": "Missing schema on key pages", "severity": "High", "description": "/pricing, /interview, /code-challenge and hubs have none.", "recommendation": "SoftwareApplication+Offers, CollectionPage+ItemList, WebApplication."},
+        {"title": "Blog post markup", "severity": "Medium", "description": "Article not BlogPosting; Person author 'DevVlt Team'; dateModified = datePublished.", "recommendation": "BlogPosting, real Person author, true dateModified, mainEntityOfPage."},
+        {"title": "Organization sameAs empty", "severity": "Medium", "description": "No entity links or contactPoint.", "recommendation": "Add LinkedIn/GitHub/X sameAs and contactPoint."}
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 68,
+      "what_works": ["CLS <= 0.011 on all pages", "Self-hosted Geist via next/font"],
+      "findings": [
+        {"title": "Mobile LCP fails on /, /interview, /blog", "severity": "High", "description": "Lab mobile LCP 5.6-6.2s; desktop /interview 10.6s with a 6.5s TTFB.", "recommendation": "Edge caching, next/font for Google Fonts, no hero entrance animation."},
+        {"title": "Render-blocking Google Fonts @import", "severity": "High", "description": "app/globals.css:2; ~1s mobile savings.", "recommendation": "Move to next/font/google."},
+        {"title": "Monaco loaded eagerly", "severity": "High", "description": "/code-challenge 1.67MB JS transferred, TBT 470ms.", "recommendation": "next/dynamic ssr:false with skeleton."},
+        {"title": "Clerk and GA JS on public pages", "severity": "Medium", "description": "Clerk ~300KB (~190KB unused); GA/GTM ~180KB.", "recommendation": "Scope Clerk UI; @next/third-parties or lazyOnload."}
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 34,
+      "what_works": ["Search crawlers allowed (OAI-SearchBot, PerplexityBot, Claude-SearchBot)", "Server-rendered HTML", "Agent-UX heuristic 97-100"],
+      "findings": [
+        {"title": "No citable passages or per-question URLs", "severity": "Critical", "description": "Answers hidden, ~30 words, no single-question pages.", "recommendation": "Per-question pages with 130-170 word visible answers."},
+        {"title": "robots.txt blocks ChatGPT-User; uses deprecated Anthropic names", "severity": "High", "description": "User-triggered ChatGPT fetches blocked; ClaudeBot (training) still allowed.", "recommendation": "Allow ChatGPT-User; add ClaudeBot etc. to training opt-outs."},
+        {"title": "Weak brand entity", "severity": "High", "description": "Searching 'devvlt' returns the DVLT ticker; sameAs empty; no About page.", "recommendation": "Entity building: sameAs, About page, profiles, list inclusion."}
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 85,
+      "what_works": ["next/image with dimensions", "Lazy loading", "SVG icons", "Correct empty alt on decorative icons", "Descriptive alt on blog images"],
+      "findings": [
+        {"title": "/interview missing og:image", "severity": "Medium", "description": "No social preview image.", "recommendation": "Add openGraph.images."},
+        {"title": "OG image URLs on non-www", "severity": "Low", "description": "Redirects before resolving.", "recommendation": "Fixed by the SITE_URL change."}
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {"name": "Phase 1: Critical Fixes", "timeframe": "Week 1", "items": ["Remove the middleware UA bypass; add admin role checks in server actions and the admin layout; add an ownership check on reports", "Per-page canonicals for blog/contact/legal", "notFound() for unknown slugs and 0-question pages; prune the sitemap", "SITE_URL = https://www.devvlt.com everywhere", "Clerk production instance"]},
+      {"name": "Phase 2: High-Impact Improvements", "timeframe": "Weeks 2-3", "items": ["Visible server-rendered answers; stop shipping locked answers; FAQ schema only for visible Q&A", "Slug normalization with 308s; display-name mapping", "Title template fix", "robots.txt rewrite", "Narrow the middleware matcher for ISR; next/font; remove the hero animation; lazy-load Monaco"]},
+      {"name": "Phase 3: Content & Authority", "timeframe": "Month 2", "items": ["Per-question pages", "Rebuilt category template with intros, ToC, 20+ answers, author, dates", "About page, named authors, Organization sameAs", "Pricing/hub/code-challenge schema", "On-topic blog program"]},
+      {"name": "Phase 4: Monitoring & Iteration", "timeframe": "Ongoing", "items": ["Connect GSC + PSI API key", "Drift baseline after fixes", "Re-audit in 4-6 weeks", "List-inclusion outreach"]}
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}

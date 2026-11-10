@@ -9,7 +9,7 @@ import ResumeFormDialog from "@/components/profile/ResumeFormDialog";
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: "My Resumes | DevVlt Interview Hub",
+  title: "My Resumes",
   description: "Manage your resumes for AI-powered job interview preparation",
 };
 

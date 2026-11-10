@@ -1,7 +1,17 @@
 import { Metadata } from "next";
+import { absoluteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo/site";
+import {
+  capitalize,
+  categoryPath,
+  filterLabel,
+  type InterviewCategory,
+} from "@/lib/seo/categories";
+import { robotsForCount } from "@/lib/seo/indexability";
+
+// Titles must not contain the brand: app/layout.tsx applies "%s | DevVlt".
 
 interface MetadataParams {
-  category: string;
+  category: InterviewCategory;
   level?: string;
   type?: string;
   questionCount?: number;
@@ -9,90 +19,51 @@ interface MetadataParams {
 }
 
 /**
- * Generate SEO-optimized metadata for interview question pages
+ * Metadata for /interview/<language-specific|by-profession>/<category>/<filter>
  */
 export function generateInterviewMetadata(params: MetadataParams): Metadata {
-  const {
-    category,
-    level,
-    type,
-    questionCount = 0,
-    isLanguage = true,
-  } = params;
+  const { category, level, type, questionCount = 0, isLanguage = true } = params;
+  const kind = isLanguage ? "language" : "profession";
+  const name = category.name;
+  const levelLabel = level ? filterLabel(kind, level) : null;
+  const typeLabel = type ? capitalize(type) : null;
 
-  const capitalizedCategory =
-    category.charAt(0).toUpperCase() + category.slice(1);
-  const capitalizedLevel = level
-    ? level.charAt(0).toUpperCase() + level.slice(1)
-    : null;
-  const capitalizedType = type
-    ? type.charAt(0).toUpperCase() + type.slice(1)
-    : null;
-
-  // Build title components
-  const titleComponents = [
-    questionCount > 0 ? `${questionCount}+` : "Top",
-    capitalizedLevel,
-    capitalizedCategory,
-    capitalizedType,
+  const title = [
+    questionCount > 0 ? `${questionCount}+` : null,
+    levelLabel,
+    name,
+    typeLabel,
     "Interview Questions",
-    questionCount > 0 ? "" : "& Answers",
-    "(2025)",
-  ].filter(Boolean);
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  const title = titleComponents.join(" ");
-
-  // Build description
-  const descriptionParts = [
-    `Master your ${capitalizedCategory} interview with`,
-    questionCount > 0 ? `${questionCount}+` : "comprehensive",
-    capitalizedLevel ? capitalizedLevel.toLowerCase() : null,
-    capitalizedType ? capitalizedType.toLowerCase() : "technical",
+  const description = [
+    `Master your ${name} interview with`,
+    questionCount > 0 ? `${questionCount}+` : "curated",
+    levelLabel ? levelLabel.toLowerCase() : null,
+    typeLabel ? typeLabel.toLowerCase() : "technical",
     `interview questions.`,
     "Get detailed answers, code examples, and expert explanations.",
-    "Ace your next tech interview!",
-  ].filter(Boolean);
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  const description = descriptionParts.join(" ");
-
-  // Build keywords
+  const keywordBase = name.toLowerCase();
   const keywords = [
-    `${category} interview questions`,
-    `${category} interview prep`,
-    `${category} coding interview`,
-    level ? `${level} ${category} questions` : null,
-    type ? `${type} ${category} interview` : null,
-    `${category} interview answers`,
-    `${category} technical interview`,
-    isLanguage
-      ? `${category} programming questions`
-      : `${category} developer interview`,
+    `${keywordBase} interview questions`,
+    `${keywordBase} interview prep`,
+    level ? `${level} ${keywordBase} questions` : null,
+    type ? `${type} ${keywordBase} interview` : null,
+    `${keywordBase} interview answers`,
     "tech interview preparation",
-    "coding interview practice",
   ]
     .filter(Boolean)
     .join(", ");
 
-  // Build canonical URL
-  const pathParts = [
-    "/interview",
-    isLanguage ? "language-specific" : "by-profession",
-    category.toLowerCase(),
-    level,
-    type,
-  ].filter(Boolean);
+  const canonical = absoluteUrl(categoryPath(kind, category.slug, level ?? type));
 
-  const canonical = `https://devvlt.com${pathParts.join("/")}`;
-
-  // Build OG title (shorter for social sharing)
-  const ogTitle = [
-    capitalizedLevel,
-    capitalizedCategory,
-    "Interview Questions",
-    questionCount > 0 ? `(${questionCount}+)` : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const ogTitle = [levelLabel, name, typeLabel, "Interview Questions"].filter(Boolean).join(" ");
 
   return {
     title,
@@ -103,80 +74,107 @@ export function generateInterviewMetadata(params: MetadataParams): Metadata {
       description,
       url: canonical,
       type: "website",
-      images: [
-        {
-          url: `https://devvlt.com/images/og-${isLanguage ? "language" : "profession"}-specific.jpg`,
-          width: 1200,
-          height: 630,
-          alt: `${capitalizedCategory} Interview Prep`,
-        },
-      ],
+      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: `${name} Interview Prep` }],
     },
     twitter: {
       card: "summary_large_image",
       title: ogTitle,
       description,
-      images: `https://devvlt.com/images/og-${isLanguage ? "language" : "profession"}-specific.jpg`,
+      images: DEFAULT_OG_IMAGE,
     },
-    alternates: {
-      canonical,
-    },
-    robots: "index, follow",
+    alternates: { canonical },
+    robots: robotsForCount(questionCount),
   };
 }
 
 /**
- * Generate metadata for difficulty-based hub pages
+ * Metadata for /interview/difficulty/<level>
  */
-export function generateDifficultyMetadata(level: string): Metadata {
-  const capitalizedLevel = level.charAt(0).toUpperCase() + level.slice(1);
+export function generateDifficultyMetadata(level: string, questionCount: number): Metadata {
+  const label = capitalize(level);
+  const canonical = absoluteUrl(`/interview/difficulty/${level}`);
 
   return {
-    title: `${capitalizedLevel} Interview Questions - All Topics (2025)`,
+    title: `${label} Interview Questions Across All Topics`,
     description: `Practice ${level} difficulty interview questions across all programming languages and technologies. Perfect for beginners and experienced developers preparing for technical interviews.`,
     keywords: `${level} interview questions, ${level} coding questions, ${level} programming interview, tech interview prep, coding practice`,
     openGraph: {
-      title: `${capitalizedLevel} Interview Questions Collection`,
+      title: `${label} Interview Questions Collection`,
       description: `Comprehensive ${level} interview questions across all tech topics`,
-      url: `https://devvlt.com/interview/difficulty/${level}`,
+      url: canonical,
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: `${capitalizedLevel} Interview Questions`,
-      description: `${capitalizedLevel} coding interview prep across all topics`,
+      title: `${label} Interview Questions`,
+      description: `${label} coding interview prep across all topics`,
     },
-    alternates: {
-      canonical: `https://devvlt.com/interview/difficulty/${level}`,
-    },
-    robots: "index, follow",
+    alternates: { canonical },
+    robots: robotsForCount(questionCount),
   };
 }
 
 /**
- * Generate metadata for question type hub pages
+ * Metadata for /interview/type/<type>
  */
-export function generateTypeMetadata(type: string): Metadata {
-  const capitalizedType = type.charAt(0).toUpperCase() + type.slice(1);
+export function generateTypeMetadata(type: string, questionCount: number): Metadata {
+  const label = capitalize(type);
+  const canonical = absoluteUrl(`/interview/type/${type}`);
 
   return {
-    title: `${capitalizedType} Interview Questions - Complete Guide (2025)`,
+    title: `${label} Interview Questions: Complete Guide`,
     description: `Master ${type} interview questions with detailed answers and examples. Comprehensive collection of ${type} questions across all programming languages and roles.`,
     keywords: `${type} interview questions, ${type} interview prep, ${type} coding questions, interview preparation`,
     openGraph: {
-      title: `${capitalizedType} Interview Questions Guide`,
+      title: `${label} Interview Questions Guide`,
       description: `Complete ${type} interview question collection`,
-      url: `https://devvlt.com/interview/type/${type}`,
+      url: canonical,
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: `${capitalizedType} Interview Questions`,
+      title: `${label} Interview Questions`,
       description: `Comprehensive ${type} interview prep guide`,
     },
-    alternates: {
-      canonical: `https://devvlt.com/interview/type/${type}`,
+    alternates: { canonical },
+    robots: robotsForCount(questionCount),
+  };
+}
+
+/**
+ * Metadata for the category hubs /interview/<language-specific|by-profession>/<category>
+ */
+export function generateCategoryHubMetadata(params: {
+  category: InterviewCategory;
+  isLanguage: boolean;
+  questionCount: number;
+}): Metadata {
+  const { category, isLanguage, questionCount } = params;
+  const kind = isLanguage ? "language" : "profession";
+  const name = category.name;
+  const canonical = absoluteUrl(categoryPath(kind, category.slug));
+  const description = isLanguage
+    ? `Master ${name} interview questions with DevVlt’s coding prep tools.`
+    : `Prepare for ${name} interviews with curated questions on DevVlt.`;
+
+  return {
+    title: `${name} Interview Questions`,
+    description,
+    keywords: `${name} interview, ${name} interview questions, tech interview prep, developer interview`,
+    openGraph: {
+      title: `${name} Interview Prep`,
+      description,
+      url: canonical,
+      type: "website",
+      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: `${name} Interview Prep` }],
     },
-    robots: "index, follow",
+    twitter: {
+      card: "summary_large_image",
+      title: `${name} Interview Questions`,
+      description,
+      images: DEFAULT_OG_IMAGE,
+    },
+    alternates: { canonical },
+    robots: robotsForCount(questionCount),
   };
 }

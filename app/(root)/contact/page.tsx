@@ -3,17 +3,17 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata :Metadata = {
-  title: "Contact DevVlt - Reach Out to the #1 Developer Interview Vault",
+  title: "Contact Us",
   description: "Have questions about interview prep or coding challenges? Contact DevVlt via email or Telegram. Get support from the top resource for developer success!",
   keywords: "contact DevVlt, developer interview prep, coding interview support, reach out, developer resources",
   openGraph: {
     title: "Contact DevVlt - #1 Developer Interview Vault",
     description: "Reach out to DevVlt for help with developer interviews, coding challenges, and more. Email or Telegram us today!",
-    url: "https://devvlt.com/contact", // Replace with your actual domain
+    url: "https://www.devvlt.com/contact", // Replace with your actual domain
     type: "website",
     images: [
       {
-        url: "https://devvlt.com/images/og-default.jpg", // Replace with a relevant image URL
+        url: "https://www.devvlt.com/images/og-default.jpg", // Replace with a relevant image URL
         width: 1200,
         height: 630,
         alt: "Contact DevVlt - Developer Interview Support",
@@ -24,8 +24,9 @@ export const metadata :Metadata = {
     card: "summary_large_image",
     title: "Contact DevVlt - #1 Developer Interview Vault",
     description: "Need help with interview prep? Contact DevVlt via email or Telegram for expert support!",
-    images: "https://devvlt.com/twitter-image-contact.jpg", // Replace with a relevant image URL
+    images: "https://www.devvlt.com/images/og-default.jpg", // Replace with a relevant image URL
   },
+  alternates: { canonical: "https://www.devvlt.com/contact" },
   robots: "index, follow",
 };
 
@@ -33,7 +34,7 @@ const contactSchema = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
   "name": "Contact DevVlt",
-  "url": "https://devvlt.com/contact", // Replace with your actual domain
+  "url": "https://www.devvlt.com/contact", // Replace with your actual domain
   "description": "Contact DevVlt for support with developer interview prep, coding challenges, and more.",
   "contactPoint": [
     {
@@ -52,7 +53,7 @@ const contactSchema = {
   "publisher": {
     "@type": "Organization",
     "name": "DevVlt",
-    "url": "https://devvlt.com", // Replace with your actual domain
+    "url": "https://www.devvlt.com", // Replace with your actual domain
   },
 };
 

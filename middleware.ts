@@ -1,17 +1,11 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { notFound } from "next/navigation";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
-// ✅ Minimal & safe bot detection (avoid over-blocking)
-function isSearchBot(userAgent: string): boolean {
-  const ua = userAgent.toLowerCase();
-  return (
-    ua.includes("googlebot") ||
-    ua.includes("bingbot") ||
-    ua.includes("duckduckbot") ||
-    ua.includes("slurp")
-  );
-}
+// NOTE: Authorization must never depend on the User-Agent header (it is
+// trivially spoofable). Search engines need no special treatment: every
+// indexable page is listed in `isPublicRoute`, and private routes are
+// disallowed in robots.txt.
 
 // ✅ Public routes (accessible without auth)
 const isPublicRoute = createRouteMatcher([
@@ -34,6 +28,13 @@ const isPublicRoute = createRouteMatcher([
 
   "/interview(.*)", // browsing pages only
   "/code-challenge",
+
+  // Third-party webhook: Clerk has no session. The handler authenticates the
+  // request by verifying its Svix signature before doing any work.
+  // NOTE: /api/stripe/webhook is intentionally NOT public yet. Its subscription
+  // handlers are incompatible with the pinned Stripe API version and must be
+  // fixed and tested in Stripe test mode before the route is opened.
+  "/api/webhooks/clerk",
 ]);
 
 // ✅ Admin routes
@@ -45,15 +46,33 @@ const isProtectedInterviewRoute = createRouteMatcher([
   "/interview/language-specific/new",
 ]);
 
-export default clerkMiddleware(async (auth, req) => {
-  const userAgent = req.headers.get("user-agent") || "";
+// Server Action invocations are POSTs carrying a `Next-Action` header.
+function isServerActionRequest(req: NextRequest): boolean {
+  return req.method === "POST" && req.headers.has("next-action");
+}
 
-  // ✅ CRITICAL: Allow search engines to crawl freely
-  if (isSearchBot(userAgent)) {
+export default clerkMiddleware(async (auth, req) => {
+  const requiresAdmin = isAdminRoute(req);
+  const requiresAuth = requiresAdmin || isProtectedInterviewRoute(req) || !isPublicRoute(req);
+
+  // Unauthorized Server Action calls on protected routes are rejected with a
+  // plain 401/403. auth.protect()/notFound() would rewrite them to /404, where
+  // Next.js tries to forward the action to its owning route and leaves the
+  // request hanging. Authorized calls continue normally, and every privileged
+  // action still re-checks authorization itself (lib/auth/guards.ts).
+  if (requiresAuth && isServerActionRequest(req)) {
+    const { userId, sessionClaims } = await auth();
+    if (!userId) {
+      return new NextResponse(null, { status: 401 });
+    }
+    if (requiresAdmin && sessionClaims?.role !== "admin") {
+      return new NextResponse(null, { status: 403 });
+    }
     return NextResponse.next();
   }
 
-  // ✅ Admin protection
+  // ✅ Admin protection (defence in depth: app/admin/layout.tsx and every
+  // admin server action re-check the role server-side)
   if (isAdminRoute(req)) {
     const user = await auth.protect();
 

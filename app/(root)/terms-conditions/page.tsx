@@ -3,15 +3,16 @@ import Link from 'next/link';
 import React from 'react';
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions - DevVlt Interview Prep",
+  title: "Terms & Conditions",
   description: "Read DevVlt’s terms for using our interview prep and coding platform.",
   keywords: "DevVlt terms, interview prep terms, coding platform rules",
   openGraph: {
     title: "DevVlt Terms & Conditions",
     description: "Understand the terms of using DevVlt’s interview prep tools.",
-    url: "https://devvlt/terms-and-conditions",
+    url: "https://www.devvlt.com/terms-conditions",
     type: "website",
   },
+  alternates: { canonical: "https://www.devvlt.com/terms-conditions" },
   robots: "index, follow",
 };
 

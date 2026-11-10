@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import LockedQuestionCard from "./LockedQuestionCard";
 import UnlockQuestionsCTA from "./UnlockQuestionsCTA";
 import QuestionBadges from "./QuestionBadges";
+import { GUEST_FREE_QUESTION_COUNT } from "@/lib/access/freeTier";
 
 interface BaseInterviewListProps {
   InterviewData: InterviewQuestion[];
@@ -116,8 +117,8 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
     );
   });
 
-  // For unauthenticated users, show only first 5 questions unlocked
-  const MAX_FREE_QUESTIONS = 5;
+  // Guests can read the first GUEST_FREE_QUESTION_COUNT answers (enforced server-side)
+  const MAX_FREE_QUESTIONS = GUEST_FREE_QUESTION_COUNT;
   const PREVIEW_LOCKED_COUNT = 3;
   const isAuthenticated = !!user;
 
@@ -179,8 +180,11 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
         {/* Interview Questions List */}
         <div className="space-y-6">
           {visibleData.length > 0 ? (
-            visibleData.map((question, index) => {
-              const isLocked = !isAuthenticated && index >= MAX_FREE_QUESTIONS;
+            visibleData.map((question) => {
+              // The server decides what is locked (lib/interview/redaction.ts) and
+              // strips locked answers before they reach the client. This flag
+              // only controls presentation.
+              const isLocked = question.isLocked === true;
 
               if (isLocked) {
                 return <LockedQuestionCard key={question._id} question={question} />;

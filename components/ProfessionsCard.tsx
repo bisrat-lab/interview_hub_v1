@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
+import { toCategorySlug } from "@/lib/seo/site";
 import {
   ArrowLeft,
   Briefcase,
@@ -88,7 +89,7 @@ const ProfessionsCard = () => {
         {filteredData.map((tech: any, i: any) => (
           <Link
             key={i}
-            href={`/interview/by-profession/${tech.category}`}
+            href={`/interview/by-profession/${toCategorySlug(tech.category)}`}
             className="group relative"
           >
             {/* Gradient Border Container */}

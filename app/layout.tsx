@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ClerkProvider } from "@clerk/nextjs";
 import ChatWidget from "@/components/ChatWidget";
 import Analytics from "@/components/Analytics";
+import { SITE_URL, absoluteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,21 +19,25 @@ const geistMono = Geist_Mono({
 
 // Metadata export (without viewport)
 export const metadata: Metadata = {
-  metadataBase: new URL("https://devvlt.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "AI Interview Prep & Coding Practice | DevVlt",
     template: "%s | DevVlt",
   },
   description: "Master tech interviews with AI-powered prep, 10K+ real questions, coding challenges, and expert solutions. Practice now and land your dream job.",
   keywords: "AI interview prep, coding challenges, tech interview questions, developer interview, technical interviews, leetcode practice, coding practice, algorithm problems, system design",
-  authors: [{ name: "DevVlt Team", url: "https://devvlt.com" }],
+  authors: [{ name: "DevVlt Team", url: SITE_URL }],
   creator: "DevVlt",
   publisher: "DevVlt",
-  robots: "index, follow",
+  // No site-wide robots meta: indexing is the default, pages that must not be
+  // indexed set it themselves, and an inherited value conflicted with the
+  // automatic `noindex` on 404 responses (two robots metas).
+  // No site-wide canonical: an inherited canonical made every page without its
+  // own (blog posts, contact, legal) declare the homepage as canonical. Each
+  // indexable page sets `alternates.canonical` itself.
   alternates: {
-    canonical: "https://devvlt.com",
     types: {
-      "application/rss+xml": "https://devvlt.com/rss.xml",
+      "application/rss+xml": absoluteUrl("/rss.xml"),
     },
   },
   icons: {
@@ -50,11 +55,11 @@ export const metadata: Metadata = {
     title: "AI Interview Prep & Coding Practice",
     description: "Master tech interviews with AI-powered prep, 10K+ questions, and coding challenges. Practice now and land your dream job.",
     type: "website",
-    url: "https://devvlt.com",
+    // og:url is set per page (an inherited value pointed every page at "/").
     locale: "en_US",
     images: [
       {
-        url: "https://devvlt.com/images/og-default.jpg",
+        url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
         alt: "DevVlt - AI Interview Prep Platform",
@@ -67,7 +72,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AI Interview Prep & Coding Practice",
     description: "Master tech interviews with 10K+ questions, AI-powered prep, and coding challenges. Start practicing today!",
-    images: "https://devvlt.com/images/og-default.jpg",
+    images: DEFAULT_OG_IMAGE,
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,

@@ -4,6 +4,24 @@ import { connectToDatabase } from "@/lib/mongoDb/mongoose";
 import EditorialSolution from "@/lib/models/editorialSolution.model";
 import { sanitizeForSerialization } from "@/lib/ai/openaiService";
 import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
+import { getAuthorizedUser } from "@/lib/auth/guards";
+import { isFreeChallengeId } from "@/lib/access/freeChallenges";
+
+const EDITORIAL_LOCKED_MESSAGE = "Sign in to view the editorial solution for this challenge.";
+
+function isOptionalString(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === "string";
+}
+
+/**
+ * Editorial solutions are premium content: anonymous visitors may only read
+ * editorials for the free challenges; any signed-in user may read all of them.
+ * Enforced here because server actions can be invoked directly.
+ */
+async function canViewEditorial(challengeId: string): Promise<boolean> {
+  if (isFreeChallengeId(challengeId)) return true;
+  return (await getAuthorizedUser()) !== null;
+}
 
 /**
  * Get editorial solution(s) for a specific challenge
@@ -13,6 +31,14 @@ import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
  */
 export async function getEditorialSolutions(challengeId: string, language?: string) {
   try {
+    // Reject non-string input (prevents MongoDB operator injection).
+    if (typeof challengeId !== "string" || !isOptionalString(language)) {
+      return { success: false, message: "Invalid request.", data: [] };
+    }
+    if (!(await canViewEditorial(challengeId))) {
+      return { success: false, message: EDITORIAL_LOCKED_MESSAGE, data: [] };
+    }
+
     await connectToDatabase();
 
     const query: any = { challengeId };
@@ -54,6 +80,13 @@ export async function getEditorialSolutions(challengeId: string, language?: stri
  */
 export async function getPrimaryEditorialSolution(challengeId: string, language?: string) {
   try {
+    if (typeof challengeId !== "string" || !isOptionalString(language)) {
+      return { success: false, message: "Invalid request.", data: null };
+    }
+    if (!(await canViewEditorial(challengeId))) {
+      return { success: false, message: EDITORIAL_LOCKED_MESSAGE, data: null };
+    }
+
     await connectToDatabase();
 
     const query: any = { challengeId, isPrimary: true };

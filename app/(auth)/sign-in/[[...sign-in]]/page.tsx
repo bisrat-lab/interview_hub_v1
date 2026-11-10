@@ -6,13 +6,13 @@ import React from "react";
 import { Code2, Sparkles, TrendingUp, Users, Zap } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Sign In to DevVlt - Access Interview Prep",
+  title: "Sign In - Access Interview Prep",
   description: "Log in to DevVlt to start mastering coding & interview skills now!",
   keywords: "DevVlt login, interview prep sign in, developer account",
   openGraph: {
     title: "Sign In to DevVlt",
     description: "Access your interview prep hub by signing in to DevVlt.",
-    url: "https://devvlt.com/sign-in",
+    url: "https://www.devvlt.com/sign-in",
     type: "website",
   },
   robots: "noindex, follow",

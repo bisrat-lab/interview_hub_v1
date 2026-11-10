@@ -2,12 +2,28 @@ import React from "react";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
+import { getPublicQuestions } from "@/lib/interview/redaction";
 import { getCachedUserFavorites } from "@/lib/data/cachedFetchers";
 import { getQuestionsByType, getQuestionCount } from "@/lib/data/seo-fetchers";
 import { generateTypeMetadata } from "@/lib/seo/metadata-generator";
 import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { notFound, permanentRedirect } from "next/navigation";
+import { QUESTION_TYPES, findCategoryByDbValue } from "@/lib/seo/categories";
+import { absoluteUrl } from "@/lib/seo/site";
+
+// Only the known values exist; case variants 308 to lowercase, others 404.
+function resolveType(raw: string): string {
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {}
+  const value = decoded.toLowerCase();
+  if (!(QUESTION_TYPES as readonly string[]).includes(value)) notFound();
+  if (decoded !== value) permanentRedirect(`/interview/type/${value}`);
+  return value;
+}
 
 // Revalidate this page every hour
 export const revalidate = 3600;
@@ -26,8 +42,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ type: string }>;
 }): Promise<Metadata> {
-  const { type } = await params;
-  return generateTypeMetadata(type);
+  const type = resolveType((await params).type);
+  const questionCount = await getQuestionCount({ type, model: "interview" });
+  return generateTypeMetadata(type, questionCount);
 }
 
 const TypeHubPage = async ({
@@ -35,8 +52,8 @@ const TypeHubPage = async ({
 }: {
   params: Promise<{ type: string }>;
 }) => {
+  const type = resolveType((await params).type);
   const { userId } = await auth();
-  const { type } = await params;
 
   // Fetch questions for this type
   const [questions, questionCount] = await Promise.all([
@@ -47,33 +64,39 @@ const TypeHubPage = async ({
   const userFavorites = userId ? await getCachedUserFavorites(userId) : [];
 
   // Generate structured data
-  const faqSchema = generateFAQSchema(questions);
+  const faqSchema = generateFAQSchema(getPublicQuestions(questions));
   const breadcrumbItems = [
-    { name: "Home", url: "https://devvlt.com" },
-    { name: "Interview", url: "https://devvlt.com/interview" },
-    { name: "Type", url: "https://devvlt.com/interview" },
-    { name: type.charAt(0).toUpperCase() + type.slice(1), url: `https://devvlt.com/interview/type/${type}` },
+    { name: "Home", url: absoluteUrl("/") },
+    { name: "Interview", url: absoluteUrl("/interview") },
+    { name: "Type", url: absoluteUrl("/interview") },
+    { name: type.charAt(0).toUpperCase() + type.slice(1), url: absoluteUrl(`/interview/type/${type}`) },
   ];
   const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems);
 
   const capitalizedType = type.charAt(0).toUpperCase() + type.slice(1);
 
   // Group questions by category
+  // Keyed by canonical slug so links resolve (e.g. DB "Node.js" -> /node);
+  // categories without a page are skipped instead of linking to a 404.
   const questionsByCategory = questions.reduce((acc: any, question: any) => {
-    if (!acc[question.category]) {
-      acc[question.category] = [];
+    const info = findCategoryByDbValue("language", question.category);
+    if (!info) return acc;
+    if (!acc[info.slug]) {
+      acc[info.slug] = { name: info.name, questions: [] };
     }
-    acc[question.category].push(question);
+    acc[info.slug].questions.push(question);
     return acc;
   }, {});
 
   return (
     <>
       {/* JSON-LD Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={generateJSONLD(faqSchema)}
-      />
+      {faqSchema.mainEntity.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={generateJSONLD(faqSchema)}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={generateJSONLD(breadcrumbSchema)}
@@ -180,16 +203,18 @@ const TypeHubPage = async ({
               {capitalizedType} Questions by Technology
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Object.entries(questionsByCategory).map(([category, categoryQuestions]: [string, any]) => {
+              {Object.entries(questionsByCategory).map(([slug, group]: [string, any]) => {
+                const category = group.name;
+                const categoryQuestions = group.questions;
                 const count = categoryQuestions.length;
                 return (
                   <Link
-                    key={category}
-                    href={`/interview/language-specific/${category.toLowerCase()}/${type}`}
+                    key={slug}
+                    href={`/interview/language-specific/${slug}/${type}`}
                   >
                     <Card className="hover:shadow-xl transition-all duration-300 h-full cursor-pointer">
                       <CardHeader>
-                        <CardTitle className="text-xl capitalize">{category}</CardTitle>
+                        <CardTitle className="text-xl">{category}</CardTitle>
                         <CardDescription>{count} {type} questions</CardDescription>
                       </CardHeader>
                       <CardContent>

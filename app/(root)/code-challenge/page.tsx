@@ -5,22 +5,22 @@ import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
 import { getAllChallengeProgress, getChallengeStats } from "@/lib/action/challengeProgress";
 
 export const metadata: Metadata = {
-  title: "Code Challenges - Practice Coding Problems | DevVlt",
+  title: "Code Challenges - Practice Coding Problems",
   description: "Master coding interviews with DevVlt's curated collection of coding challenges. Practice JavaScript, Python, algorithms, data structures, and real-world problems with instant code execution.",
   keywords: "coding challenges, leetcode practice, algorithm problems, data structures, coding interview prep, programming challenges, developer practice, code execution, JavaScript challenges, Python challenges",
   robots: "index, follow",
   alternates: {
-    canonical: "https://devvlt.com/code-challenge",
+    canonical: "https://www.devvlt.com/code-challenge",
   },
   openGraph: {
-    title: "Code Challenges - Practice Coding Problems | DevVlt",
+    title: "Code Challenges - Practice Coding Problems",
     description: "Master coding interviews with curated challenges. Practice algorithms, data structures, and real-world problems with instant feedback.",
-    url: "https://devvlt.com/code-challenge",
+    url: "https://www.devvlt.com/code-challenge",
     type: "website",
     siteName: "DevVlt",
     images: [
       {
-        url: "https://devvlt.com/images/og-default.jpg",
+        url: "https://www.devvlt.com/images/og-default.jpg",
         width: 1200,
         height: 630,
         alt: "DevVlt Code Challenges",
@@ -31,9 +31,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@DevVlt",
     creator: "@DevVlt",
-    title: "Code Challenges - Practice Coding Problems | DevVlt",
+    title: "Code Challenges - Practice Coding Problems",
     description: "Master coding interviews with curated challenges. Practice algorithms, data structures, and real-world problems.",
-    images: ["https://devvlt.com/images/og-default.jpg"],
+    images: ["https://www.devvlt.com/images/og-default.jpg"],
   },
 };
 

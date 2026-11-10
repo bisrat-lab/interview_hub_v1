@@ -29,29 +29,30 @@ export async function generateMetadata({
 
   if (!blogPost) {
     return {
-      title: "404 - Blog Post Not Found | DevVlt",
+      title: "Blog Post Not Found",
       description: "This blog post doesn’t exist on DevVlt.",
       robots: "noindex",
     };
   }
 
-  const title = `${blogPost.title} | DevVlt Blog`;
+  const title = blogPost.title;
   // Create a short excerpt from content if no explicit excerpt exists
   const description =
     blogPost.content.replace(/<[^>]+>/g, "").substring(0, 150) +
     "..." || // Strips HTML and limits to 150 chars
     "Explore tech tools, AI insights, and career tips in this DevVlt blog post.";
-  const imageUrl = blogPost.image || "https://devvlt.com/images/og-blog-default.jpg";
+  const imageUrl = blogPost.image || "https://www.devvlt.com/images/og-default.jpg";
 
   return {
     title,
     description,
     keywords: `${blogPost.title.toLowerCase()}, tech tools, AI tools, productivity hacks, tech career advice, expert tips, developer blog, interview tips`,
     robots: "index, follow", // Public page, allow indexing
+    alternates: { canonical: `https://www.devvlt.com/blog/${slug}` },
     openGraph: {
       title: `${blogPost.title} - DevVlt Blog`,
       description,
-      url: `https://devvlt.com/blog/${slug}`,
+      url: `https://www.devvlt.com/blog/${slug}`,
       type: "article",
       images: [
         {
@@ -94,15 +95,15 @@ export default async function BlogDetailPage({
     datePublished: new Date(blogPost.date).toISOString(),
     dateModified: new Date(blogPost.date).toISOString(),
     authorName: "DevVlt Team",
-    image: blogPost.image || "https://devvlt.com/images/og-blog-default.jpg",
-    url: `https://devvlt.com/blog/${slug}`,
+    image: blogPost.image || "https://www.devvlt.com/images/og-default.jpg",
+    url: `https://www.devvlt.com/blog/${slug}`,
   });
 
   // Generate Breadcrumb Schema
   const breadcrumbSchema = generateBreadcrumbSchema([
-    { name: "Home", url: "https://devvlt.com/" },
-    { name: "Blog", url: "https://devvlt.com/blog" },
-    { name: blogPost.title, url: `https://devvlt.com/blog/${slug}` },
+    { name: "Home", url: "https://www.devvlt.com/" },
+    { name: "Blog", url: "https://www.devvlt.com/blog" },
+    { name: blogPost.title, url: `https://www.devvlt.com/blog/${slug}` },
   ]);
 
   return (

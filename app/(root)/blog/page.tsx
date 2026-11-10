@@ -10,21 +10,21 @@ import { Metadata } from 'next';
 import StructuredData from '@/components/seo/StructuredData';
 
 export const metadata: Metadata= {
-  title: "DevVlt Blog - Tech Tools, AI & Career Tips",
+  title: "Blog: Tech Tools, AI & Career Tips",
   description: "Discover tech tools, AI insights, productivity hacks, and expert career advice on the DevVlt Blog. Boost your developer skills now!",
   keywords: "tech tools, AI tools, AI use, productivity tips, tech career advice, expert developer tips, developer blog, interview tips",
   robots: "index, follow",
   alternates: {
-    canonical: "https://devvlt.com/blog",
+    canonical: "https://www.devvlt.com/blog",
   },
   openGraph: {
-    title: "DevVlt Blog - Tech Tools, AI & Career Tips",
+    title: "Blog: Tech Tools, AI & Career Tips",
     description: "Explore articles on tech tools, AI use, productivity, and career advice for developers at DevVlt.",
-    url: "https://devvlt.com/blog",
+    url: "https://www.devvlt.com/blog",
     type: "website",
     images: [
       {
-        url: "https://devvlt.com/images/og-blog-list.jpg", 
+        url: "https://www.devvlt.com/images/og-blog-list.jpg", 
         width: 1200,
         height: 630,
         alt: "DevVlt Blog - Tech & AI Insights",
@@ -35,7 +35,7 @@ export const metadata: Metadata= {
     card: "summary_large_image",
     title: "DevVlt Blog - Tech Tools & AI Tips",
     description: "Get the latest on tech tools, AI, productivity, and developer career advice from DevVlt!",
-    images: "https://devvlt.com/images/og-blog-list.jpg", 
+    images: "https://www.devvlt.com/images/og-blog-list.jpg", 
   },
 };
 
@@ -62,7 +62,7 @@ export default async function BlogPage() {
       "item": {
         "@type": "BlogPosting",
         "headline": post.title,
-        "url": `https://devvlt.com/blog/${post.slug}`,
+        "url": `https://www.devvlt.com/blog/${post.slug}`,
         "datePublished": post.date,
         "description": post.content.replace(/<[^>]+>/g, '').substring(0, 150),
       },

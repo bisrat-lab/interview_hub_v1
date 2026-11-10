@@ -13,6 +13,7 @@ export interface InterviewQuestion {
     likes?: number; // Number of likes
     createdAt?: Date; // Timestamp when the question was created
     updatedAt?: Date; // Timestamp when the question was last updated
+    isLocked?: boolean; // Set server-side when the viewer may not see the answer (answer fields are stripped)
   }
 
 

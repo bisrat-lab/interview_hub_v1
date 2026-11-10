@@ -1,3 +1,11 @@
+import { absoluteUrl, toCategorySlug } from "@/lib/seo/site";
+import {
+  categoryBasePath,
+  categoryPath,
+  filterLabel,
+  type InterviewCategory,
+} from "@/lib/seo/categories";
+
 export interface RelatedTopic {
   name: string;
   url: string;
@@ -71,7 +79,7 @@ export function getRelatedTopics(
 
     return {
       name: capitalizedName,
-      url: `/interview/${basePath}/${related.toLowerCase()}`,
+      url: `/interview/${basePath}/${toCategorySlug(related)}`,
       description: `${capitalizedName} interview questions and answers`,
       category: isLanguage ? "language" : "profession",
     };
@@ -153,51 +161,33 @@ export function getComprehensiveLinks(params: {
 }
 
 /**
- * Get breadcrumb items for a given path
+ * Get breadcrumb items (absolute URLs on the canonical host) for a category page.
  */
 export function getBreadcrumbItems(params: {
-  category: string;
+  category: InterviewCategory;
   level?: string;
   type?: string;
   isLanguage?: boolean;
 }): Array<{ name: string; url: string }> {
+  const kind = params.isLanguage ? "language" : "profession";
   const items = [
-    { name: "Home", url: "https://devvlt.com" },
-    { name: "Interview", url: "https://devvlt.com/interview" },
+    { name: "Home", url: absoluteUrl("/") },
+    { name: "Interview", url: absoluteUrl("/interview") },
+    {
+      name: params.isLanguage ? "Language-Specific" : "By Profession",
+      url: absoluteUrl(categoryBasePath(kind)),
+    },
+    {
+      name: params.category.name,
+      url: absoluteUrl(categoryPath(kind, params.category.slug)),
+    },
   ];
 
-  const basePath = params.isLanguage ? "language-specific" : "by-profession";
-  const baseLabel = params.isLanguage
-    ? "Language-Specific"
-    : "By Profession";
-
-  items.push({
-    name: baseLabel,
-    url: `https://devvlt.com/interview/${basePath}`,
-  });
-
-  const capitalizedCategory =
-    params.category.charAt(0).toUpperCase() + params.category.slice(1);
-  items.push({
-    name: capitalizedCategory,
-    url: `https://devvlt.com/interview/${basePath}/${params.category.toLowerCase()}`,
-  });
-
-  if (params.level) {
-    const capitalizedLevel =
-      params.level.charAt(0).toUpperCase() + params.level.slice(1);
+  const filter = params.level ?? params.type;
+  if (filter) {
     items.push({
-      name: capitalizedLevel,
-      url: `https://devvlt.com/interview/${basePath}/${params.category.toLowerCase()}/${params.level}`,
-    });
-  }
-
-  if (params.type) {
-    const capitalizedType =
-      params.type.charAt(0).toUpperCase() + params.type.slice(1);
-    items.push({
-      name: capitalizedType,
-      url: `https://devvlt.com/interview/${basePath}/${params.category.toLowerCase()}/${params.type}`,
+      name: filterLabel(kind, filter),
+      url: absoluteUrl(categoryPath(kind, params.category.slug, filter)),
     });
   }
 

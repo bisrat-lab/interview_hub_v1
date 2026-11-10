@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
+import { toCategorySlug } from "@/lib/seo/site";
 import {
   ArrowLeft,
   Code,
@@ -187,7 +188,7 @@ const InterviewCard = () => {
         {filteredData.map((tech: any, i) => (
           <Link
             key={i}
-            href={`/interview/language-specific/${tech.category}`}
+            href={`/interview/language-specific/${toCategorySlug(tech.category)}`}
             className="group relative"
           >
             {/* Gradient Border Container */}

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps) {
 
   if (!result.success || !result.data) {
     return {
-      title: "Session Not Found | DevVlt Interview Hub",
+      title: "Session Not Found",
     };
   }
 

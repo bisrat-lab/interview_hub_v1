@@ -7,17 +7,17 @@ import { Briefcase, Plus } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Role-Specific Interview Questions - DevVlt",
+  title: "Role-Specific Interview Questions",
   description: "Explore Role-specific interview questions to ace your tech interviews with DevVlt.",
   keywords: "by-profession interview, coding prep, tech interview questions, developer skills",
   openGraph: {
     title: "Role-Specific Interview Prep - DevVlt",
     description: "Master coding interviews with DevVlt's Role-specific question vault.",
-    url: "https://devvlt.com/interview/by-profession",
+    url: "https://www.devvlt.com/interview/by-profession",
     type: "website",
     images: [
       {
-        url: "https://devvlt.com/images/og-by-profession.jpg",
+        url: "https://www.devvlt.com/images/og-default.jpg",
         width: 1200,
         height: 630,
         alt: "Role-Specific Interview Prep",
@@ -26,12 +26,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Role-Specific Interview Questions - DevVlt",
+    title: "Role-Specific Interview Questions",
     description: "Prep for coding interviews with DevVlt's Role-specific resources.",
-    images: "https://devvlt.com/images/og-by-profession.jpg",
+    images: "https://www.devvlt.com/images/og-default.jpg",
   },
   alternates: {
-    canonical: "https://devvlt.com/interview/by-profession",
+    canonical: "https://www.devvlt.com/interview/by-profession",
   },
   robots: "index, follow",
 };

@@ -57,13 +57,13 @@ Frontend Developer, Backend Developer, Full Stack Engineer, DevOps Engineer,
 Site Reliability Engineer, Mobile Developer, Machine Learning Engineer, QA Engineer
 
 # Documentation
-Main documentation: https://devvlt.com/blog
+Main documentation: https://www.devvlt.com/blog
 API documentation: Not public
-Pricing: https://devvlt.com/pricing
-Contact: https://devvlt.com/contact
+Pricing: https://www.devvlt.com/pricing
+Contact: https://www.devvlt.com/contact
 
 # Sitemap
-Full sitemap available at: https://devvlt.com/sitemap.xml
+Full sitemap available at: https://www.devvlt.com/sitemap.xml
 
 # Content Updates
 Interview questions are updated weekly
@@ -100,7 +100,7 @@ leetcode alternative, interview preparation platform
 
 # Contact
 For LLM-specific queries or partnership inquiries:
-Website: https://devvlt.com
+Website: https://www.devvlt.com
 Email: support@devvlt.com (inferred)
 
 # License

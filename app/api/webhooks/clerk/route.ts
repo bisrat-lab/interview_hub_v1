@@ -38,8 +38,9 @@ export async function POST(req: Request) {
   }
 
   // Get body
-  const payload: WebhookPayload = await req.json();
-  const body = JSON.stringify(payload);
+  // Verify the exact raw bytes Svix signed. Re-serializing parsed JSON can
+  // change escapes/whitespace and make legitimate events fail verification.
+  const body = await req.text();
 
   let evt: WebhookEvent;
 
@@ -61,8 +62,8 @@ export async function POST(req: Request) {
   // For this guide, log payload to console
   const { id } = evt.data;
   const eventType = evt.type;
+  // Do not log the payload: it contains personal data (emails, names).
   console.log(`Received webhook with ID ${id} and event type of ${eventType}`);
-  console.log("Webhook payload:", body);
   
   if (eventType === "user.created" || eventType === "user.updated") {
     const { id, first_name, last_name, image_url, email_addresses, username } =

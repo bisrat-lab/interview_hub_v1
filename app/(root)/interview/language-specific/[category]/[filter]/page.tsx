@@ -4,46 +4,29 @@ import InterviewList from "@/components/InterviewList";
 import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
+import { getPublicQuestions, redactQuestionsForViewer } from "@/lib/interview/redaction";
 import { getCachedUserFavorites } from "@/lib/data/cachedFetchers";
 import { getQuestionsByFilters, getQuestionCount } from "@/lib/data/seo-fetchers";
-import { tech } from "@/constants";
 import { generateInterviewMetadata } from "@/lib/seo/metadata-generator";
 import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
 import { getBreadcrumbItems } from "@/lib/seo/internal-links";
+import {
+  DIFFICULTY_LEVELS,
+  LANGUAGE_CATEGORIES,
+  QUESTION_TYPES,
+  capitalize,
+  resolveFilterPageOrNotFound,
+} from "@/lib/seo/categories";
 
 // Revalidate this page every hour (3600 seconds)
 export const revalidate = 3600;
 
-// Define valid filters
-const DIFFICULTY_LEVELS = ["easy", "medium", "hard"];
-const QUESTION_TYPES = ["technical", "behavioral"];
-
-// Helper function to determine filter type
-function getFilterType(filter: string): "level" | "type" | null {
-  if (DIFFICULTY_LEVELS.includes(filter.toLowerCase())) {
-    return "level";
-  }
-  if (QUESTION_TYPES.includes(filter.toLowerCase())) {
-    return "type";
-  }
-  return null;
-}
-
 // Generate static params for all language + filter combinations
 export async function generateStaticParams() {
   const filters = [...DIFFICULTY_LEVELS, ...QUESTION_TYPES];
-  const params: Array<{ category: string; filter: string }> = [];
-
-  tech.forEach((item) => {
-    filters.forEach((filter) => {
-      params.push({
-        category: item.category.toLowerCase(),
-        filter: filter,
-      });
-    });
-  });
-
-  return params;
+  return LANGUAGE_CATEGORIES.flatMap((item) =>
+    filters.map((filter) => ({ category: item.slug, filter }))
+  );
 }
 
 // Generate dynamic metadata for SEO
@@ -52,22 +35,14 @@ export async function generateMetadata({
 }: {
   params: Promise<{ category: string; filter: string }>;
 }): Promise<Metadata> {
-  const { category, filter } = await params;
-  const filterType = getFilterType(filter);
+  const p = await params;
+  const { category, filter, filterType } = resolveLanguageFilter(p.category, p.filter);
 
-  if (!filterType) {
-    return {
-      title: "Not Found",
-      robots: "noindex, nofollow",
-    };
-  }
-
-  const queryParams =
+  const questionCount = await getQuestionCount(
     filterType === "level"
-      ? { category, level: filter, model: "interview" as const }
-      : { category, type: filter, model: "interview" as const };
-
-  const questionCount = await getQuestionCount(queryParams);
+      ? { category: category.dbCategory, level: filter, model: "interview" as const }
+      : { category: category.dbCategory, type: filter, model: "interview" as const }
+  );
 
   return generateInterviewMetadata({
     category,
@@ -78,36 +53,28 @@ export async function generateMetadata({
   });
 }
 
+// Unknown category/filter -> 404; non-canonical casing/spacing -> 308.
+function resolveLanguageFilter(categoryParam: string, filterParam: string) {
+  const r = resolveFilterPageOrNotFound("language", categoryParam, filterParam);
+  return { category: r.category, filter: r.filter, filterType: r.filterKind };
+}
+
 const LanguageFilterPage = async ({
   params,
 }: {
   params: Promise<{ category: string; filter: string }>;
 }) => {
+  const p = await params;
+  // Resolved before auth(): /node.js-style paths skip the Clerk middleware.
+  const { category: categoryInfo, filter, filterType } = resolveLanguageFilter(p.category, p.filter);
   const { userId } = await auth();
-  const { category, filter } = await params;
-
-  const filterType = getFilterType(filter);
-
-  // If invalid filter, show 404
-  if (!filterType) {
-    return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <h1 className="text-4xl font-bold mb-4">Page Not Found</h1>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">
-          The page you're looking for doesn't exist.
-        </p>
-        <Button asChild>
-          <Link href="/interview">Back to Interview Hub</Link>
-        </Button>
-      </div>
-    );
-  }
+  const category = categoryInfo.slug;
 
   // Build query parameters based on filter type
   const queryParams =
     filterType === "level"
-      ? { category, level: filter, model: "interview" as const, sortBy: "likes" as const }
-      : { category, type: filter, model: "interview" as const, sortBy: "likes" as const };
+      ? { category: categoryInfo.dbCategory, level: filter, model: "interview" as const, sortBy: "likes" as const }
+      : { category: categoryInfo.dbCategory, type: filter, model: "interview" as const, sortBy: "likes" as const };
 
   // Fetch filtered questions and user favorites
   const [questions, userFavorites] = await Promise.all([
@@ -118,17 +85,17 @@ const LanguageFilterPage = async ({
   const questionCount = questions.length;
 
   // Generate structured data
-  const faqSchema = generateFAQSchema(questions);
+  const faqSchema = generateFAQSchema(getPublicQuestions(questions));
   const breadcrumbItems = getBreadcrumbItems({
-    category,
+    category: categoryInfo,
     level: filterType === "level" ? filter : undefined,
     type: filterType === "type" ? filter : undefined,
     isLanguage: true,
   });
   const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems);
 
-  const capitalizedCategory = category.charAt(0).toUpperCase() + category.slice(1);
-  const capitalizedFilter = filter.charAt(0).toUpperCase() + filter.slice(1);
+  const capitalizedCategory = categoryInfo.name;
+  const capitalizedFilter = capitalize(filter);
 
   const pageTitle =
     filterType === "level"
@@ -143,10 +110,12 @@ const LanguageFilterPage = async ({
   return (
     <>
       {/* JSON-LD Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={generateJSONLD(faqSchema)}
-      />
+      {faqSchema.mainEntity.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={generateJSONLD(faqSchema)}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={generateJSONLD(breadcrumbSchema)}
@@ -223,7 +192,7 @@ const LanguageFilterPage = async ({
 
           {/* Question List */}
           <InterviewList
-            InterviewData={questions}
+            InterviewData={redactQuestionsForViewer(questions, Boolean(userId))}
             category={category}
             userFavorites={userFavorites}
           />

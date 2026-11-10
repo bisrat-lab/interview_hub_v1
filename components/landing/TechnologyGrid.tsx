@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { toCategorySlug } from "@/lib/seo/site";
 import { ArrowUpRight, Search, X } from "lucide-react";
 
 export type TechItem = {
@@ -63,7 +64,7 @@ export default function TechnologyGrid({ items }: { items: TechItem[] }) {
           {filtered.map((t) => (
             <li key={t.category}>
               <Link
-                href={`/interview/language-specific/${encodeURIComponent(t.category.toLowerCase())}`}
+                href={`/interview/language-specific/${toCategorySlug(t.category)}`}
                 className="group flex h-full items-center gap-4 rounded-2xl border border-border bg-card p-4 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-teal-600/40 hover:shadow-[0_16px_40px_-24px_rgba(11,23,42,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">

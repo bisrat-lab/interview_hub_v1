@@ -6,21 +6,21 @@ import { Button } from "@/components/ui/button";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI-Powered Job Interview Preparation | DevVlt",
+  title: "AI-Powered Job Interview Preparation",
   description: "Get personalized interview preparation powered by AI. Paste a job description and your resume to receive targeted interview questions, coding challenges, skill gap analysis, and a customized preparation roadmap.",
   keywords: "AI interview prep, job interview preparation, AI interview questions, coding challenges, skill gap analysis, interview preparation tool, AI career coaching, technical interview prep, personalized interview prep, AI job prep",
   robots: "index, follow",
   alternates: {
-    canonical: "https://devvlt.com/ai/job-prep",
+    canonical: "https://www.devvlt.com/ai/job-prep",
   },
   openGraph: {
     title: "AI-Powered Job Interview Preparation - DevVlt",
     description: "Get AI-generated interview questions, coding challenges, and personalized preparation roadmap based on any job description and your resume.",
-    url: "https://devvlt.com/ai/job-prep",
+    url: "https://www.devvlt.com/ai/job-prep",
     type: "website",
     images: [
       {
-        url: "https://devvlt.com/images/og-ai-job-prep.jpg",
+        url: "https://www.devvlt.com/images/og-default.jpg",
         width: 1200,
         height: 630,
         alt: "DevVlt AI Job Interview Preparation",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AI-Powered Job Interview Preparation - DevVlt",
     description: "Get personalized interview prep with AI-generated questions, coding challenges, and skill analysis.",
-    images: "https://devvlt.com/images/og-ai-job-prep.jpg",
+    images: "https://www.devvlt.com/images/og-default.jpg",
   },
 };
 

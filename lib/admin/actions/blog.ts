@@ -1,7 +1,7 @@
 // lib/admin/actions/blog.ts
 'use server';
 
-import { getCurrentUserRole } from '@/lib/clerk/getCurentRole';
+import { FORBIDDEN_RESULT, getAuthorizedAdmin } from '@/lib/auth/guards';
 import Blog, { IBlog } from '@/lib/models/blog.model';
  // Your MongoDB connection utility (update to use Mongoose if needed)
 
@@ -39,8 +39,23 @@ export async function fetchBlogPostBySlug(slug: string): Promise<IBlog | null> {
 }
 
 export async function createBlog(data: Partial<IBlog>) {
+  // Admin only: identity and role come from the verified session.
+  const admin = await getAuthorizedAdmin();
+  if (!admin) return { success: false, error: FORBIDDEN_RESULT.message };
+
+  if (
+    typeof data?.title !== 'string' ||
+    data.title.trim().length === 0 ||
+    typeof data.content !== 'string' ||
+    data.content.trim().length === 0 ||
+    (data.category !== undefined && typeof data.category !== 'string') ||
+    (data.image !== undefined && typeof data.image !== 'string')
+  ) {
+    return { success: false, error: 'Title and content are required.' };
+  }
+
   try {
-    const { userMongoId } = await getCurrentUserRole()
+    const userMongoId = admin.userMongoId;
     await connectToDatabase(); // Ensure connection (adjust if you're using Mongoose globally)
 
     const slug = data.title!
@@ -67,6 +82,6 @@ export async function createBlog(data: Partial<IBlog>) {
     return { success: true };
   } catch (error) {
     console.error('Error creating blog:', error);
-    return { success: false, error: error };
+    return { success: false, error: 'Failed to create blog post.' };
   }
 }

@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/mongoDb/mongoose";
 import Resume from "@/lib/models/resume.model";
 import User from "@/lib/models/user.model";
 import { getCurrentUserRole } from "@/lib/clerk/getCurentRole";
+import { getAuthorizedUser, isValidObjectId } from "@/lib/auth/guards";
 import { parseResume, ParsedResumeData } from "@/lib/ai/parseResume";
 import { sanitizeForSerialization } from "@/lib/ai/openaiService";
 import mongoose from "mongoose";
@@ -469,10 +470,17 @@ export async function setDefaultResume(resumeId: string) {
  */
 export async function updateResumeLastUsed(resumeId: string) {
   try {
+    // Only the owner may touch their resume; the id may come from client input.
+    const user = await getAuthorizedUser();
+    if (!user?.userMongoId || !isValidObjectId(user.userMongoId) || !isValidObjectId(resumeId)) {
+      return;
+    }
+
     await connectToDatabase();
-    await Resume.findByIdAndUpdate(resumeId, {
-      lastUsedAt: new Date(),
-    });
+    await Resume.updateOne(
+      { _id: resumeId, userId: user.userMongoId },
+      { lastUsedAt: new Date() }
+    );
   } catch (error) {
     console.error("Error updating resume lastUsedAt:", error);
     // Non-critical error, don't throw

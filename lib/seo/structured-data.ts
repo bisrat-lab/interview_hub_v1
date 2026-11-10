@@ -56,8 +56,8 @@ export function generateOrganizationSchema() {
     "@type": "Organization",
     name: "DevVlt",
     alternateName: "Developer Vault",
-    url: "https://devvlt.com",
-    logo: "https://devvlt.com/logo.png",
+    url: "https://www.devvlt.com",
+    logo: "https://www.devvlt.com/icon.png",
     description:
       "The #1 Developer Interview Vault - Master technical interviews with comprehensive question banks, code challenges, and expert resources.",
     sameAs: [
@@ -76,13 +76,13 @@ export function generateWebSiteSchema() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "DevVlt",
-    url: "https://devvlt.com",
+    url: "https://www.devvlt.com",
     description: "Master technical interviews with DevVlt's comprehensive question vault",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: "https://devvlt.com/interview?search={search_term_string}",
+        urlTemplate: "https://www.devvlt.com/interview?search={search_term_string}",
       },
       "query-input": "required name=search_term_string",
     },
@@ -141,7 +141,7 @@ export function generateArticleSchema(article: {
       name: "DevVlt",
       logo: {
         "@type": "ImageObject",
-        url: "https://devvlt.com/logo.png",
+        url: "https://www.devvlt.com/logo.png",
       },
     },
     image: article.image,

@@ -8,12 +8,12 @@ export const metadata: Metadata = {
   keywords: "pricing, subscription plans, interview prep pricing, AI interview cost, developer tools pricing, free tier, premium features",
   robots: "index, follow",
   alternates: {
-    canonical: "https://devvlt.com/pricing",
+    canonical: "https://www.devvlt.com/pricing",
   },
   openGraph: {
-    title: "Pricing & Plans - AI Interview Prep | DevVlt",
+    title: "Pricing & Plans - AI Interview Prep",
     description: "Affordable plans for every developer. Start free or upgrade for unlimited AI features.",
-    url: "https://devvlt.com/pricing",
+    url: "https://www.devvlt.com/pricing",
     type: "website",
   },
   twitter: {

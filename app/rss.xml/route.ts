@@ -6,7 +6,7 @@ export async function GET() {
     await connectToDatabase();
     const blogPosts = await Blog.find({}).sort({ date: -1 }).lean();
 
-    const baseUrl = "https://devvlt.com";
+    const baseUrl = "https://www.devvlt.com";
     const rssDate = new Date().toUTCString();
 
     const rssItems = blogPosts

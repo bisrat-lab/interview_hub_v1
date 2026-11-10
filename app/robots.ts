@@ -1,4 +1,8 @@
 import { MetadataRoute } from "next";
+import { absoluteUrl } from "@/lib/seo/site";
+
+// The AI-crawler groups below are an intentional policy decision and are
+// unchanged by the Phase 1 SEO work. Only host/path correctness was fixed.
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -35,6 +39,9 @@ export default function robots(): MetadataRoute.Robots {
           "/hub/*",
           "/ai",
           "/ai/*",
+          // Auth-gated "share a question" forms (redirect to sign-in).
+          "/interview/by-profession/new",
+          "/interview/language-specific/new",
         ],
       },
       {
@@ -62,6 +69,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: "/",
       },
     ],
-    sitemap: "https://devvlt.com/sitemap.xml",
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

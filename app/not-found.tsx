@@ -6,7 +6,6 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Page Not Found (404)",
   description: "The page you're looking for doesn't exist. Explore our interview questions, coding challenges, and AI-powered prep resources.",
-  robots: "noindex, nofollow",
 };
 
 const NotFoundPage = () => {

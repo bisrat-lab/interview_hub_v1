@@ -2,12 +2,28 @@ import React from "react";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
+import { getPublicQuestions } from "@/lib/interview/redaction";
 import { getCachedUserFavorites } from "@/lib/data/cachedFetchers";
 import { getQuestionsByDifficulty, getQuestionCount } from "@/lib/data/seo-fetchers";
 import { generateDifficultyMetadata } from "@/lib/seo/metadata-generator";
 import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { notFound, permanentRedirect } from "next/navigation";
+import { DIFFICULTY_LEVELS, findCategoryByDbValue } from "@/lib/seo/categories";
+import { absoluteUrl } from "@/lib/seo/site";
+
+// Only the known values exist; case variants 308 to lowercase, others 404.
+function resolveLevel(raw: string): string {
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {}
+  const value = decoded.toLowerCase();
+  if (!(DIFFICULTY_LEVELS as readonly string[]).includes(value)) notFound();
+  if (decoded !== value) permanentRedirect(`/interview/difficulty/${value}`);
+  return value;
+}
 
 // Revalidate this page every hour
 export const revalidate = 3600;
@@ -27,8 +43,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ level: string }>;
 }): Promise<Metadata> {
-  const { level } = await params;
-  return generateDifficultyMetadata(level);
+  const level = resolveLevel((await params).level);
+  const questionCount = await getQuestionCount({ level, model: "interview" });
+  return generateDifficultyMetadata(level, questionCount);
 }
 
 const DifficultyHubPage = async ({
@@ -36,8 +53,8 @@ const DifficultyHubPage = async ({
 }: {
   params: Promise<{ level: string }>;
 }) => {
+  const level = resolveLevel((await params).level);
   const { userId } = await auth();
-  const { level } = await params;
 
   // Fetch questions for this difficulty level
   const [questions, questionCount] = await Promise.all([
@@ -48,33 +65,39 @@ const DifficultyHubPage = async ({
   const userFavorites = userId ? await getCachedUserFavorites(userId) : [];
 
   // Generate structured data
-  const faqSchema = generateFAQSchema(questions);
+  const faqSchema = generateFAQSchema(getPublicQuestions(questions));
   const breadcrumbItems = [
-    { name: "Home", url: "https://devvlt.com" },
-    { name: "Interview", url: "https://devvlt.com/interview" },
-    { name: "Difficulty", url: "https://devvlt.com/interview" },
-    { name: level.charAt(0).toUpperCase() + level.slice(1), url: `https://devvlt.com/interview/difficulty/${level}` },
+    { name: "Home", url: absoluteUrl("/") },
+    { name: "Interview", url: absoluteUrl("/interview") },
+    { name: "Difficulty", url: absoluteUrl("/interview") },
+    { name: level.charAt(0).toUpperCase() + level.slice(1), url: absoluteUrl(`/interview/difficulty/${level}`) },
   ];
   const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems);
 
   const capitalizedLevel = level.charAt(0).toUpperCase() + level.slice(1);
 
   // Group questions by category
+  // Keyed by canonical slug so links resolve (e.g. DB "Node.js" -> /node);
+  // categories without a page are skipped instead of linking to a 404.
   const questionsByCategory = questions.reduce((acc: any, question: any) => {
-    if (!acc[question.category]) {
-      acc[question.category] = [];
+    const info = findCategoryByDbValue("language", question.category);
+    if (!info) return acc;
+    if (!acc[info.slug]) {
+      acc[info.slug] = { name: info.name, questions: [] };
     }
-    acc[question.category].push(question);
+    acc[info.slug].questions.push(question);
     return acc;
   }, {});
 
   return (
     <>
       {/* JSON-LD Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={generateJSONLD(faqSchema)}
-      />
+      {faqSchema.mainEntity.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={generateJSONLD(faqSchema)}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={generateJSONLD(breadcrumbSchema)}
@@ -159,16 +182,18 @@ const DifficultyHubPage = async ({
               Browse {capitalizedLevel} Questions by Category
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Object.entries(questionsByCategory).map(([category, categoryQuestions]: [string, any]) => {
+              {Object.entries(questionsByCategory).map(([slug, group]: [string, any]) => {
+                const category = group.name;
+                const categoryQuestions = group.questions;
                 const count = categoryQuestions.length;
                 return (
                   <Link
-                    key={category}
-                    href={`/interview/language-specific/${category.toLowerCase()}/${level}`}
+                    key={slug}
+                    href={`/interview/language-specific/${slug}/${level}`}
                   >
                     <Card className="hover:shadow-xl transition-all duration-300 h-full cursor-pointer">
                       <CardHeader>
-                        <CardTitle className="text-xl capitalize">{category}</CardTitle>
+                        <CardTitle className="text-xl">{category}</CardTitle>
                         <CardDescription>{count} {level} questions</CardDescription>
                       </CardHeader>
                       <CardContent>

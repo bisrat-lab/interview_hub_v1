@@ -27,13 +27,13 @@ import { Metadata } from "next";
 import { getUserCredits } from "@/lib/billing/credits";
 
 export const metadata: Metadata = {
-  title: "My Hub - DevVlt Interview Dashboard",
+  title: "My Hub",
   description: "Track your interview prep progress with DevVlt’s My Hub.",
   keywords: "interview dashboard, DevVlt hub, prep tracking",
   openGraph: {
     title: "My Hub - DevVlt",
     description: "Manage your interview prep in one place with DevVlt.",
-    url: "https://devvlt.com/hub",
+    url: "https://www.devvlt.com/hub",
     type: "website",
   },
   robots: "noindex, follow", // Private page, not for indexing
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 const UserPostsPage = async () => {
   const user = await currentUser();
   const { userMongoId } = await getCurrentUserRole();
-  const { questions, totalPoints } = await fetchCurrentUserQuestions(userMongoId);
+  const { questions, totalPoints } = await fetchCurrentUserQuestions();
   const { level, icon } = getRewardLevel(totalPoints);
 
   // Fetch user credits

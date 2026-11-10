@@ -1,6 +1,6 @@
 // components/CodeChallenge.tsx
 "use client";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useMemo } from "react";
 import Editor from "@monaco-editor/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +12,7 @@ import HintsPanel from "@/components/challenge/HintsPanel";
 import EditorialSolution from "@/components/challenge/EditorialSolution";
 import ChallengeFiltersComponent, { ChallengeFilters } from "@/components/challenge/ChallengeFilters";
 import Link from "next/link";
+import { GUEST_FREE_CHALLENGE_COUNT } from "@/lib/access/freeTier";
 
 interface CodeChallengeProps {
   challenges: any[];
@@ -20,7 +21,9 @@ interface CodeChallengeProps {
   isAuthenticated: boolean;
 }
 
-const FREE_CHALLENGES_COUNT = 6;
+// Free challenges are fixed by catalogue position (shared with the server-side
+// editorial gate), so UI filters cannot unlock premium challenges.
+const FREE_CHALLENGES_COUNT = GUEST_FREE_CHALLENGE_COUNT;
 
 const CodeChallenge = ({
   challenges,
@@ -28,6 +31,14 @@ const CodeChallenge = ({
   userStats,
   isAuthenticated
 }: CodeChallengeProps) => {
+  // `challenges` arrives in canonical catalogue order, matching the server's
+  // free set (lib/access/freeChallenges.ts).
+  const freeChallengeIds = useMemo(
+    () => new Set(challenges.slice(0, FREE_CHALLENGES_COUNT).map((c: any) => c.id)),
+    [challenges]
+  );
+  const isFreeChallengeId = (id: unknown) => typeof id === "string" && freeChallengeIds.has(id);
+
   const [activeChallenge, setActiveChallenge] = useState(0);
   const [language, setLanguage] = useState("javascript");
   const [code, setCode] = useState(
@@ -127,7 +138,7 @@ const CodeChallenge = ({
 
   const handleChallengeSelect = (index: number) => {
     // Check if challenge is locked
-    if (!isAuthenticated && index >= FREE_CHALLENGES_COUNT) {
+    if (!isAuthenticated && !isFreeChallengeId(filteredChallenges[index]?.id)) {
       return; // Don't allow selection of locked challenges
     }
 
@@ -158,7 +169,8 @@ const CodeChallenge = ({
   };
 
   // Check if current challenge is locked
-  const isCurrentChallengeLocked = !isAuthenticated && activeChallenge >= FREE_CHALLENGES_COUNT;
+  const isCurrentChallengeLocked =
+    !isAuthenticated && !isFreeChallengeId(filteredChallenges[activeChallenge]?.id);
 
   return (
     <div className="min-h-screen p-2 md:p-10">
@@ -253,7 +265,7 @@ const CodeChallenge = ({
               ) : (
                 filteredChallenges.map((challenge: any, index: number) => {
                   const status = getChallengeProgressStatus(challenge.id);
-                  const isLocked = !isAuthenticated && index >= FREE_CHALLENGES_COUNT;
+                  const isLocked = !isAuthenticated && !isFreeChallengeId(challenge.id);
 
                   return (
                     <div key={index} className="relative group">

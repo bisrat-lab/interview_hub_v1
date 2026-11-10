@@ -1,5 +1,9 @@
-"use server";
+// Server-only module (NOT a server action): it is called from authenticated
+// API route handlers. Keeping it out of "use server" ensures none of these
+// functions can be invoked directly from the browser.
+import "server-only";
 
+import { getAuthorizedUser, isValidObjectId } from "@/lib/auth/guards";
 import { connectToDatabase } from "@/lib/mongoDb/mongoose";
 import InterviewReport, {
   IScoreBreakdown,
@@ -15,9 +19,39 @@ import { generateStructuredContentWithRetry, sanitizeForSerialization } from "./
  * @param sessionId - Session ID
  * @returns Complete interview report with analytics
  */
+const REPORT_NOT_FOUND = {
+  success: false as const,
+  message: "Report not found. Generate the report first.",
+};
+
+/**
+ * Resolve the signed-in user's MongoDB id from the verified session.
+ * Never accept a user id from the client.
+ */
+async function getViewerMongoId(): Promise<string | null> {
+  const user = await getAuthorizedUser();
+  return user?.userMongoId && isValidObjectId(user.userMongoId) ? user.userMongoId : null;
+}
+
 export async function generateFinalReport(sessionId: string) {
   try {
+    const viewerId = await getViewerMongoId();
+    if (!viewerId) {
+      return { success: false, message: "You must be signed in to generate a report." };
+    }
+    if (!isValidObjectId(sessionId)) {
+      return { success: false, message: "Session not found." };
+    }
+
     await connectToDatabase();
+
+    // Ownership check before reading or generating anything: the session must
+    // belong to the signed-in user. Unauthorized callers get "not found" so
+    // the existence of other users' sessions is not revealed.
+    const ownsSession = await InterviewSession.exists({ _id: sessionId, userId: viewerId });
+    if (!ownsSession) {
+      return { success: false, message: "Session not found." };
+    }
 
     // Check if report already exists
     const existingReport = await InterviewReport.findOne({ sessionId });
@@ -154,15 +188,19 @@ export async function generateFinalReport(sessionId: string) {
  */
 export async function getReportBySessionId(sessionId: string) {
   try {
+    const viewerId = await getViewerMongoId();
+    if (!viewerId || !isValidObjectId(sessionId)) {
+      return REPORT_NOT_FOUND;
+    }
+
     await connectToDatabase();
 
-    const report = await InterviewReport.findOne({ sessionId }).lean();
+    // Scope the lookup to the signed-in owner; other users' reports are
+    // indistinguishable from missing ones.
+    const report = await InterviewReport.findOne({ sessionId, userId: viewerId }).lean();
 
     if (!report) {
-      return {
-        success: false,
-        message: "Report not found. Generate the report first.",
-      };
+      return REPORT_NOT_FOUND;
     }
 
     return sanitizeForSerialization({
@@ -337,7 +375,9 @@ Generate actionable recommendations as a JSON array of strings:
 }
 
 /**
- * Get all reports for a user
+ * Get all reports for a user.
+ * Internal helper only: callers must pass a user id obtained from the
+ * verified session, never from client input.
  * @param userId - User ID
  * @returns List of user's reports
  */

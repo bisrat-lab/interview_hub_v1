@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import React from 'react';
 
 export const metadata: Metadata = {
-  title: "Disclaimer - DevVlt Interview Prep",
-  description: "Learn how DevVlt protects your data during interview prep.",
+  title: "Disclaimer",
+  description: "Read the DevVlt disclaimer covering the accuracy and intended use of our interview questions, coding challenges, and AI-generated content.",
   keywords: "DevVlt Disclaimer, interview prep privacy, developer data policy",
   openGraph: {
     title: "DevVlt Disclaimer",
-    description: "Your privacy matters. See how DevVlt safeguards your info.",
-    url: "https://devvlt/disclaimer",
+    description: "How to use DevVlt interview prep content and its limitations.",
+    url: "https://www.devvlt.com/disclaimer",
     type: "website",
-  }
-  
+  },
+  alternates: { canonical: "https://www.devvlt.com/disclaimer" },
+  robots: "index, follow",
 };
 
 const DisclaimerPage = () => {

@@ -9,7 +9,7 @@ import { Metadata } from "next";
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "My Interview Prep History | DevVlt",
+  title: "My Interview Prep History",
   description: "View and manage all your AI-generated interview preparation sessions. Track your progress and revisit past interview prep materials, questions, and coding challenges.",
   keywords: "interview prep history, AI interview sessions, interview preparation tracking, saved interview questions, interview prep dashboard",
   robots: "noindex, nofollow", // User-specific content should not be indexed

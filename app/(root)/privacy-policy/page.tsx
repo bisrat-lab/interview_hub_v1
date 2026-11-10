@@ -3,15 +3,16 @@ import Link from 'next/link';
 import React from 'react';
 
 export const metadata: Metadata = {
-  title: "Privacy Policy - DevVlt Interview Prep",
+  title: "Privacy Policy",
   description: "Learn how DevVlt protects your data during interview prep.",
   keywords: "DevVlt privacy, interview prep privacy, developer data policy",
   openGraph: {
     title: "DevVlt Privacy Policy",
     description: "Your privacy matters. See how DevVlt safeguards your info.",
-    url: "https://devvlt/privacy-policy",
+    url: "https://www.devvlt.com/privacy-policy",
     type: "website",
   },
+  alternates: { canonical: "https://www.devvlt.com/privacy-policy" },
   robots: "index, follow",
 };
 

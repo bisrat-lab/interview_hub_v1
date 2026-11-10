@@ -6,18 +6,18 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
-  title: "Interview Prep Questions - DevVlt",
+  title: "Interview Prep Questions",
   description: "Explore role-specific & language-based interview questions on DevVlt.",
   keywords: "interview questions, tech interview prep, coding interview",
   openGraph: {
     title: "DevVlt Interview Prep",
     description: "Master interviews with DevVlt's tailored question vault.",
-    url: "https://devvlt.com/interview",
+    url: "https://www.devvlt.com/interview",
     type: "website",
   },
   robots: "index, follow",
   alternates: {
-    canonical: "https://devvlt.com/interview",
+    canonical: "https://www.devvlt.com/interview",
   },
 };
 

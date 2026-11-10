@@ -4,17 +4,17 @@ import type { Metadata } from "next";
 import { Code2, Sparkles } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: "Language-Specific Interview Questions - DevVlt",
+  title: "Language-Specific Interview Questions",
   description: "Explore language-specific interview questions to ace your tech interviews with DevVlt.",
   keywords: "language-specific interview, coding prep, tech interview questions, developer skills",
   openGraph: {
     title: "Language-Specific Interview Prep - DevVlt",
     description: "Master coding interviews with DevVlt's language-specific question vault.",
-    url: "https://devvlt.com/interview/language-specific",
+    url: "https://www.devvlt.com/interview/language-specific",
     type: "website",
     images: [
       {
-        url: "https://devvlt.com/images/og-language-specific.jpg",
+        url: "https://www.devvlt.com/images/og-default.jpg",
         width: 1200,
         height: 630,
         alt: "Language-Specific Interview Prep",
@@ -23,12 +23,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Language-Specific Interview Questions - DevVlt",
+    title: "Language-Specific Interview Questions",
     description: "Prep for coding interviews with DevVlt's language-specific resources.",
-    images: "https://devvlt.com/images/og-language-specific.jpg",
+    images: "https://www.devvlt.com/images/og-default.jpg",
   },
   alternates: {
-    canonical: "https://devvlt.com/interview/language-specific",
+    canonical: "https://www.devvlt.com/interview/language-specific",
   },
   robots: "index, follow"
 };

@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import { redactQuestionsForViewer } from "@/lib/interview/redaction";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
@@ -9,16 +10,20 @@ import {
   getCachedProfessionQuestionsByCategory,
   getCachedUserFavorites,
 } from "@/lib/data/cachedFetchers";
-import { professions } from "@/constants";
+import { getQuestionCount } from "@/lib/data/seo-fetchers";
+import {
+  PROFESSION_CATEGORIES,
+  resolveCategoryOrNotFound,
+  type InterviewCategory,
+} from "@/lib/seo/categories";
+import { generateCategoryHubMetadata } from "@/lib/seo/metadata-generator";
 
 // Revalidate this page every hour (3600 seconds)
 export const revalidate = 3600;
 
 // Generate static params for all profession categories at build time
 export async function generateStaticParams() {
-  return professions.map((item) => ({
-    role: item.category,
-  }));
+  return PROFESSION_CATEGORIES.map((item) => ({ role: item.slug }));
 }
 
 export async function generateMetadata({
@@ -26,38 +31,12 @@ export async function generateMetadata({
 }: {
   params: Promise<{ role: string }>;
 }): Promise<Metadata> {
-  const { role } = await params;
-  const capitalizedRole = role.charAt(0).toUpperCase() + role.slice(1);
-
-  return {
-    title: `${capitalizedRole} Interview Questions - DevVlt`,
-    description: `Prepare for ${capitalizedRole} interviews with expert-curated questions on DevVlt.`,
-    keywords: `${capitalizedRole} interview, tech role prep, ${capitalizedRole} coding questions, developer interview`,
-    openGraph: {
-      title: `${capitalizedRole} Interview Prep - DevVlt`,
-      description: `Ace your ${capitalizedRole} interview with DevVlt’s tailored question vault.`,
-      url: `https://devvlt.com/interview/by-profession/${role}`,
-      type: "website",
-      images: [
-        {
-          url: "https://devvlt.com/images/og-interview.jpg",
-          width: 1200,
-          height: 630,
-          alt: `${capitalizedRole} Interview Prep`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${capitalizedRole} Interview Questions - DevVlt`,
-      description: `Boost your ${capitalizedRole} interview skills with DevVlt.`,
-      images: "https://devvlt.com/images/og-interview.jpg",
-    },
-    alternates: {
-      canonical: `https://devvlt.com/interview/by-profession/${role}`,
-    },
-    robots: "index, follow",
-  };
+  const category = resolveCategoryOrNotFound("profession", (await params).role);
+  const questionCount = await getQuestionCount({
+    category: category.dbCategory,
+    model: "profession",
+  });
+  return generateCategoryHubMetadata({ category, isLanguage: false, questionCount });
 }
 
 const InterviewByRolePage = async ({
@@ -65,8 +44,10 @@ const InterviewByRolePage = async ({
 }: {
   params: Promise<{ role: string }>;
 }) => {
+  // Unknown slug -> 404; case/space variant -> 308 to the canonical slug.
+  // Resolved before auth(): /x.js-style paths skip the Clerk middleware.
+  const category = resolveCategoryOrNotFound("profession", (await params).role);
   const { userId } = await auth();
-  const { role } = await params;
 
   return (
     <div className=" bg-gray-50 dark:bg-inherit">
@@ -78,8 +59,8 @@ const InterviewByRolePage = async ({
           </Button>
         </div>
 
-        <h1 className="text-3xl font-bold text-center mb-8 capitalize">
-          {role} Interview Questions
+        <h1 className="text-3xl font-bold text-center mb-8">
+          {category.name} Interview Questions
         </h1>
         <Suspense
           fallback={
@@ -90,7 +71,7 @@ const InterviewByRolePage = async ({
             </div>
           }
         >
-          <InterviewContent userId={userId} role={role} />
+          <InterviewContent userId={userId} category={category} />
         </Suspense>
       </div>
     </div>
@@ -99,19 +80,19 @@ const InterviewByRolePage = async ({
 
 const InterviewContent = async ({
   userId,
-  role,
+  category,
 }: {
   userId: string | null;
-  role: string;
+  category: InterviewCategory;
 }) => {
   // Use cached fetchers - React cache() will deduplicate these calls
-  const filteredQuestions = await getCachedProfessionQuestionsByCategory(role);
+  const filteredQuestions = await getCachedProfessionQuestionsByCategory(category.dbCategory);
   const userFavorites = userId ? await getCachedUserFavorites(userId) : [];
 
   return (
     <RoleInterviewList
-      InterviewData={filteredQuestions}
-      category={role}
+      InterviewData={redactQuestionsForViewer(filteredQuestions, Boolean(userId))}
+      category={category.slug}
       userFavorites={userFavorites}
     />
   );

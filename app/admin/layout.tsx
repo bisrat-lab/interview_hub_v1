@@ -4,6 +4,8 @@ import Header from "@/components/adminComponent/Header";
 import Sidebar from "@/components/adminComponent/Sidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getAuthorizedAdmin } from "@/lib/auth/guards";
 export const metadata: Metadata = {
   title: {
     default: "DevVlt Admin Dashboard",
@@ -18,6 +20,11 @@ const AdminLayout = async ({
 }: Readonly<{
   children: React.ReactNode;
 }>) => {
+  // Server-side role check: never rely on middleware alone for admin access.
+  // Mirrors middleware behaviour (non-admins get a 404, not a hint the route exists).
+  const admin = await getAuthorizedAdmin();
+  if (!admin) notFound();
+
   return (
     <main className="flex min-h-screen w-full flex-row bg-background">
       <Sidebar />
