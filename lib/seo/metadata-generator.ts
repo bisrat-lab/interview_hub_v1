@@ -153,9 +153,9 @@ export function generateCategoryHubMetadata(params: {
   const kind = isLanguage ? "language" : "profession";
   const name = category.name;
   const canonical = absoluteUrl(categoryPath(kind, category.slug));
-  const description = isLanguage
+  const description = category.seoDescription ?? (isLanguage
     ? `Master ${name} interview questions with DevVlt’s coding prep tools.`
-    : `Prepare for ${name} interviews with curated questions on DevVlt.`;
+    : `Prepare for ${name} interviews with curated questions on DevVlt.`);
 
   return {
     title: `${name} Interview Questions`,

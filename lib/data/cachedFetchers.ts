@@ -3,6 +3,25 @@ import { connectToDatabase } from "@/lib/mongoDb/mongoose";
 import InterviewQuestion from "@/lib/models/InterviewQuestion.model";
 import ProfessionQuestion from "@/lib/models/professionQuestion.model";
 import User from "@/lib/models/user.model";
+import {
+  buildQuestionFilter,
+  selectGuestPublicQuestionIds,
+  sortQuestionsBeginnerFirst,
+  type QuestionModelKind,
+} from "@/lib/data/questionQuery";
+import type { InterviewQuestion as InterviewQuestionData } from "@/types";
+
+/**
+ * The filter that defines a category's full question list (its main page).
+ * Shared by the list fetchers and the guest-access selection, so the public
+ * set is always drawn from exactly the questions the main page lists.
+ */
+function categoryListFilter(model: QuestionModelKind, dbCategory: string) {
+  // Language: case-insensitive + known legacy values (e.g. "Node.js" on the
+  // Node page), same as the count and filter-page queries. Profession: exact
+  // match, unchanged.
+  return model === "interview" ? buildQuestionFilter({ model, category: dbCategory }) : { category: dbCategory };
+}
 
 /**
  * Cached function to fetch all interview questions
@@ -20,10 +39,10 @@ export const getCachedInterviewQuestions = cache(async () => {
 export const getCachedInterviewQuestionsByCategory = cache(
   async (category: string) => {
     await connectToDatabase();
-    const questions = await InterviewQuestion.find({
-      category: { $regex: new RegExp(`^${category}$`, "i") },
-    }).lean();
-    return JSON.parse(JSON.stringify(questions));
+    const questions = await InterviewQuestion.find(categoryListFilter("interview", category)).lean();
+    // Beginner-first (Easy → Medium → Hard, then creation order). With this
+    // order the category's guest-public questions are its first entries.
+    return sortQuestionsBeginnerFirst<InterviewQuestionData>(JSON.parse(JSON.stringify(questions)), "interview");
   }
 );
 
@@ -43,10 +62,35 @@ export const getCachedProfessionQuestions = cache(async () => {
 export const getCachedProfessionQuestionsByCategory = cache(
   async (category: string) => {
     await connectToDatabase();
-    const questions = await ProfessionQuestion.find({
-      category: category,
-    }).lean();
-    return JSON.parse(JSON.stringify(questions));
+    const questions = await ProfessionQuestion.find(categoryListFilter("profession", category)).lean();
+    // Beginner-first (Junior → Mid → Senior, then creation order). With this
+    // order the category's guest-public questions are its first entries.
+    return sortQuestionsBeginnerFirst<InterviewQuestionData>(JSON.parse(JSON.stringify(questions)), "profession");
+  }
+);
+
+/**
+ * The category's guest-public question IDs (see selectGuestPublicQuestionIds).
+ *
+ * Every question view of a category — main page, level/type filter pages, and
+ * the client-side search / Load More over them — redacts against this one
+ * set, so filtering never selects a different set of free answers. Computed
+ * from `_id` and `level` only (projection), over the same filter as the main
+ * category list. Primitive arguments so React cache() dedupes per request.
+ */
+export const getCachedGuestPublicQuestionIds = cache(
+  async (model: QuestionModelKind, dbCategory: string): Promise<string[]> => {
+    await connectToDatabase();
+    const filter = categoryListFilter(model, dbCategory);
+    const projection = { _id: 1, level: 1 } as const;
+    const rows: Array<{ _id: unknown; level?: unknown }> =
+      model === "profession"
+        ? await ProfessionQuestion.find(filter, projection).lean()
+        : await InterviewQuestion.find(filter, projection).lean();
+    return selectGuestPublicQuestionIds(
+      rows.map((row) => ({ _id: String(row._id), level: row.level })),
+      model
+    );
   }
 );
 

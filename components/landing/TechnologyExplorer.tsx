@@ -3,25 +3,13 @@ import { tech } from "@/constants";
 import TechnologyGrid, { type TechItem } from "./TechnologyGrid";
 import { CTA, Container, SectionHeading } from "./primitives";
 
-/** Short, specific blurbs; falls back to the catalog description. */
-const BLURBS: Record<string, string> = {
-  HTML: "Semantics, forms, accessibility, and the DOM.",
-  CSS: "Layout, specificity, flexbox, grid, and responsive design.",
-  Javascript: "Closures, the event loop, promises, and ES6+.",
-  React: "Hooks, rendering, state, and component patterns.",
-  Java: "OOP, collections, the JVM, and concurrency.",
-  Next: "App Router, rendering strategies, and data fetching.",
-  Node: "The runtime, async I/O, streams, and APIs.",
-  git: "Branching, merging, rebasing, and collaboration.",
-  "Data Analytics": "Data analysis concepts, tools, and reasoning.",
-};
-
 export default function TechnologyExplorer() {
   const items: TechItem[] = tech.map((t) => ({
     title: t.title,
     category: t.category,
     icon: t.icon,
-    description: BLURBS[t.category] ?? t.description,
+    // Short blurbs live in constants/languageCategories.ts.
+    description: t.blurb ?? t.description,
   }));
 
   return (

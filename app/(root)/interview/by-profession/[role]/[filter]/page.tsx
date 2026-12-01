@@ -1,12 +1,10 @@
 import React from "react";
-import Link from "next/link";
 import RoleInterviewList from "@/components/RoleInterviewList";
-import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { getPublicQuestions, redactQuestionsForViewer } from "@/lib/interview/redaction";
-import { getCachedUserFavorites } from "@/lib/data/cachedFetchers";
-import { getQuestionsByFilters, getQuestionCount } from "@/lib/data/seo-fetchers";
+import { getCachedGuestPublicQuestionIds, getCachedUserFavorites } from "@/lib/data/cachedFetchers";
+import { getQuestionsByFilters } from "@/lib/data/seo-fetchers";
 import { generateInterviewMetadata } from "@/lib/seo/metadata-generator";
 import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
 import { getBreadcrumbItems } from "@/lib/seo/internal-links";
@@ -17,7 +15,9 @@ import {
   capitalize,
   filterLabel,
   resolveFilterPageOrNotFound,
+  type FilterKind,
 } from "@/lib/seo/categories";
+import RolePageHeader, { buildRoleQuickLinks } from "../../_components/RolePageHeader";
 
 // Revalidate this page every hour (3600 seconds)
 export const revalidate = 3600;
@@ -36,6 +36,18 @@ function resolveProfessionFilter(roleParam: string, filterParam: string) {
   return { category: r.category, filter: r.filter, filterType: r.filterKind };
 }
 
+// One definition of the query for metadata and page, so React cache() dedupes it.
+function getFilterPageQuestions(dbCategory: string, filter: string, filterType: FilterKind) {
+  return getQuestionsByFilters({
+    category: dbCategory,
+    level: filterType === "level" ? filter : undefined,
+    type: filterType === "type" ? filter : undefined,
+    model: "profession",
+    // Junior first on type pages; on level pages this is most-liked first, as before.
+    sortBy: "beginnerFirst",
+  });
+}
+
 // Generate dynamic metadata for SEO
 export async function generateMetadata({
   params,
@@ -45,11 +57,8 @@ export async function generateMetadata({
   const p = await params;
   const { category, filter, filterType } = resolveProfessionFilter(p.role, p.filter);
 
-  const questionCount = await getQuestionCount(
-    filterType === "level"
-      ? { category: category.dbCategory, level: filter, model: "profession" as const }
-      : { category: category.dbCategory, type: filter, model: "profession" as const }
-  );
+  // Same cached read as the page body, so the count is the rendered list length.
+  const questionCount = (await getFilterPageQuestions(category.dbCategory, filter, filterType)).length;
 
   return generateInterviewMetadata({
     category,
@@ -71,22 +80,20 @@ const ProfessionFilterPage = async ({
   const { userId } = await auth();
   const role = categoryInfo.slug;
 
-  // Build query parameters based on filter type
-  const queryParams =
-    filterType === "level"
-      ? { category: categoryInfo.dbCategory, level: filter, model: "profession" as const, sortBy: "likes" as const }
-      : { category: categoryInfo.dbCategory, type: filter, model: "profession" as const, sortBy: "likes" as const };
-
   // Fetch filtered questions and user favorites
-  const [questions, userFavorites] = await Promise.all([
-    getQuestionsByFilters(queryParams),
+  const [questions, publicIds, userFavorites] = await Promise.all([
+    getFilterPageQuestions(categoryInfo.dbCategory, filter, filterType),
+    // The category-wide guest set (same as the main category page): this
+    // filtered page shows only the public questions it contains and never
+    // unlocks a new set of its own.
+    getCachedGuestPublicQuestionIds("profession", categoryInfo.dbCategory),
     userId ? getCachedUserFavorites(userId) : Promise.resolve([]),
   ]);
 
   const questionCount = questions.length;
 
-  // Generate structured data
-  const faqSchema = generateFAQSchema(getPublicQuestions(questions));
+  // Structured data: only category-public answers displayed on this page.
+  const faqSchema = generateFAQSchema(getPublicQuestions(questions, publicIds));
   const breadcrumbItems = getBreadcrumbItems({
     category: categoryInfo,
     level: filterType === "level" ? filter : undefined,
@@ -124,96 +131,36 @@ const ProfessionFilterPage = async ({
         dangerouslySetInnerHTML={generateJSONLD(breadcrumbSchema)}
       />
 
-      <div className="bg-gray-50 dark:bg-inherit">
-        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
-          {/* Breadcrumb Navigation */}
-          <nav className="mb-6 text-sm">
-            <ol className="flex items-center space-x-2 text-gray-600 dark:text-gray-400">
-              <li>
-                <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400">
-                  Home
-                </Link>
-              </li>
-              <li>/</li>
-              <li>
-                <Link href="/interview" className="hover:text-indigo-600 dark:hover:text-indigo-400">
-                  Interview
-                </Link>
-              </li>
-              <li>/</li>
-              <li>
-                <Link href="/interview/by-profession" className="hover:text-indigo-600 dark:hover:text-indigo-400">
-                  By Profession
-                </Link>
-              </li>
-              <li>/</li>
-              <li>
-                <Link href={`/interview/by-profession/${role}`} className="hover:text-indigo-600 dark:hover:text-indigo-400">
-                  {capitalizedRole}
-                </Link>
-              </li>
-              <li>/</li>
-              <li className="font-medium text-gray-900 dark:text-white">{levelLabel}</li>
-            </ol>
-          </nav>
-
-          {/* Back Button */}
-          <div className="mb-6">
-            <Button asChild className="inline-block px-4 py-2 rounded">
-              <Link href={`/interview/by-profession/${role}`}>
-                ← Back to All {capitalizedRole} Questions
-              </Link>
-            </Button>
-          </div>
-
-          {/* Page Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              {pageTitle}
-            </h1>
-
-            {/* SEO Introduction */}
-            <div className="prose prose-lg dark:prose-invert max-w-none">
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                {pageDescription}
-              </p>
-            </div>
-
-            {/* Question Stats */}
-            <div className="mt-6 flex items-center gap-6 text-sm text-gray-600 dark:text-gray-400">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400">{questionCount}</span>
-                <span>Questions</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-medium">
-                  {levelLabel}
-                </span>
-              </div>
-            </div>
-          </div>
+      <div className="min-h-screen bg-background">
+        <div className="container max-w-5xl mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-10">
+          <RolePageHeader
+            breadcrumbs={breadcrumbItems}
+            eyebrow="Role-based interview prep"
+            title={pageTitle}
+            description={pageDescription}
+            questionCount={questionCount}
+            quickLinks={buildRoleQuickLinks(role, filter)}
+          />
 
           {/* Question List */}
           <RoleInterviewList
-            InterviewData={redactQuestionsForViewer(questions, Boolean(userId))}
+            InterviewData={redactQuestionsForViewer(questions, Boolean(userId), publicIds)}
             category={role}
             userFavorites={userFavorites}
           />
 
           {/* SEO Content: Why These Questions Matter */}
           {questionCount > 0 && (
-            <div className="mt-16 bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+            <section className="mt-12 rounded-2xl border border-border/70 bg-card p-6 md:p-8">
+              <h2 className="text-xl font-semibold text-foreground md:text-2xl">
                 Why Practice {filterType === "level" ? levelLabel : capitalizedFilter} {capitalizedRole} Questions?
               </h2>
-              <div className="prose dark:prose-invert max-w-none">
-                <p className="text-gray-700 dark:text-gray-300">
-                  {filterType === "level"
-                    ? `${levelLabel} ${capitalizedRole} interview questions are tailored for developers at the ${filter} experience level. These questions reflect the expectations and technical depth appropriate for ${filter}-level positions. By practicing these questions, you'll be well-prepared for interviews at companies hiring for ${filter} ${capitalizedRole} roles.`
-                    : `${capitalizedFilter} interview questions are crucial for ${capitalizedRole} positions. These questions help interviewers evaluate your problem-solving skills, communication abilities, and team dynamics. Mastering these will help you stand out in competitive ${capitalizedRole} interviews.`}
-                </p>
-              </div>
-            </div>
+              <p className="mt-3 text-base leading-7 text-muted-foreground">
+                {filterType === "level"
+                  ? `${levelLabel} ${capitalizedRole} interview questions are tailored for developers at the ${filter} experience level. These questions reflect the expectations and technical depth appropriate for ${filter}-level positions. By practicing these questions, you'll be well-prepared for interviews at companies hiring for ${filter} ${capitalizedRole} roles.`
+                  : `${capitalizedFilter} interview questions are crucial for ${capitalizedRole} positions. These questions help interviewers evaluate your problem-solving skills, communication abilities, and team dynamics. Mastering these will help you stand out in competitive ${capitalizedRole} interviews.`}
+              </p>
+            </section>
           )}
         </div>
       </div>

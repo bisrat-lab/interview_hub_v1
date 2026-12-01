@@ -6,12 +6,12 @@ import { professions } from "@/constants";
 import { CTA, Container, SectionHeading, delay } from "./primitives";
 
 /**
- * Availability mirrors ProfessionsCard: a role with questions > 0 is live,
+ * Availability uses the static `launched` flag in constants/roleCategories.ts: a launched role is live,
  * everything else is "Coming soon" and is NOT presented as a clickable set.
  */
 export default function RoleExplorer() {
-  const available = professions.filter((p) => p.questions > 0);
-  const upcoming = professions.filter((p) => p.questions <= 0);
+  const available = professions.filter((p) => p.launched);
+  const upcoming = professions.filter((p) => !p.launched);
 
   return (
     <section aria-labelledby="roles-heading" className="py-20 sm:py-28">

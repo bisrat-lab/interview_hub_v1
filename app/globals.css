@@ -593,3 +593,41 @@
     transform: translateY(18px);
   }
 }
+
+/* ============================================
+   Question card code blocks (Prism tokens)
+   Scoped to .qc-code; the surface is always dark, so one palette serves
+   both themes. Colours meet 4.5:1 against slate-950.
+   ============================================ */
+.qc-code .token.comment,
+.qc-code .token.prolog,
+.qc-code .token.doctype,
+.qc-code .token.cdata { color: #94a3b8; font-style: italic; }
+.qc-code .token.punctuation { color: #cbd5e1; }
+.qc-code .token.property,
+.qc-code .token.tag,
+.qc-code .token.constant,
+.qc-code .token.symbol,
+.qc-code .token.deleted { color: #f9a8d4; }
+.qc-code .token.boolean,
+.qc-code .token.number { color: #fdba74; }
+.qc-code .token.selector,
+.qc-code .token.attr-name,
+.qc-code .token.string,
+.qc-code .token.char,
+.qc-code .token.builtin,
+.qc-code .token.inserted { color: #6ee7b7; }
+.qc-code .token.operator,
+.qc-code .token.entity,
+.qc-code .token.url { color: #67e8f9; }
+.qc-code .token.atrule,
+.qc-code .token.attr-value,
+.qc-code .token.keyword { color: #93c5fd; }
+.qc-code .token.function,
+.qc-code .token.class-name { color: #fde68a; }
+.qc-code .token.regex,
+.qc-code .token.important,
+.qc-code .token.variable { color: #fcd34d; }
+.qc-code .token.important,
+.qc-code .token.bold { font-weight: 600; }
+.qc-code pre:focus-visible { outline: 2px solid #34d399; outline-offset: -2px; }

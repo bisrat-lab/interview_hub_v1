@@ -14,7 +14,7 @@ const LANGUAGE_LABELS: Record<string, string> = {
 };
 
 const runLanguages = Object.keys(LANGUAGE_VERSIONS).map((k) => LANGUAGE_LABELS[k] ?? k);
-const availableRoles = professions.filter((p) => p.questions > 0);
+const availableRoles = professions.filter((p) => p.launched);
 
 function CardLink({ children }: { children: React.ReactNode }) {
   return (
@@ -182,7 +182,7 @@ export default function FreeToolsSection() {
         >
           <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 sm:mt-0 dark:text-teal-300" />
           <span>
-            No sign-up needed to start: preview the first 5 questions in every topic and the first
+            No sign-up needed to start: preview the first 8 questions in every topic and the first
             6 coding challenges. A{" "}
             <Link href="/sign-up" className="font-semibold text-foreground underline decoration-teal-600/40 underline-offset-4 hover:decoration-teal-600">
               free account

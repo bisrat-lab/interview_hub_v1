@@ -10,6 +10,10 @@ interface InterviewListProps {
   userFavorites: string[];
 }
 
+/**
+ * Role-based pages navigate seniority and question type through the
+ * RolePageHeader pills, so the list toolbar is keyword search only.
+ */
 const RoleInterviewList: React.FC<InterviewListProps> = ({
   InterviewData,
   category,
@@ -21,11 +25,9 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
       category={category}
       userFavorites={userFavorites}
       onLike={updateRoleLike}
-      levelOptions={[
-        { value: "junior", label: "Junior" },
-        { value: "mid", label: "Mid" },
-        { value: "senior", label: "Senior" },
-      ]}
+      cardContext="role"
+      accent="secondary"
+      searchOnly
     />
   );
 };

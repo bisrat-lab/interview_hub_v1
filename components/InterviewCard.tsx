@@ -16,123 +16,23 @@ import {
   Search,
 } from "lucide-react";
 import { formatViews } from "@/utils/formatViews";
-const tech = [
-  {
-    icon: "/icons/tech/html.svg",
-    category: "HTML",
-    title: "HTML",
-    questions: 120,
-    likes: 150,
-    description:
-      "Crush your HTML interviews! Practice 120+ questions with detailed answers and real-world code examples to master web development fundamentals.",
-  },
-  {
-    icon: "/icons/tech/css.svg",
-    category: "CSS",
-    title: "CSS",
-    questions: 95,
-    likes: 130,
-    description:
-      "Ace your CSS interviews! Explore 95+ questions with solutions and practical code snippets to level up your styling skills.",
-  },
-  {
-    icon: "/icons/tech/javascript.svg",
-    category: "Javascript",
-    title: "JavaScript",
-    questions: 200,
-    likes: 300,
-    description:
-      "Dominate JavaScript interviews! Solve 200+ questions with expert answers and code examples to sharpen your coding skills.",
-  },
-  {
-    icon: "/icons/tech/react.svg",
-    category: "React",
-    title: "React",
-    questions: 180,
-    likes: 250,
-    description:
-      "Excel in React interviews! Practice 180+ questions with detailed explanations and hands-on code examples to build dynamic UIs.",
-  },
-  {
-    icon: "/icons/tech/java.svg",
-    category: "Java",
-    title: "Java",
-    questions: 180,
-    likes: 250,
-    description:
-      "Master Java interviews! Tackle 180+ questions with clear answers and practical code samples to showcase your programming expertise.",
-  },
-  {
-    icon: "/icons/tech/nextjs.svg",
-    category: "Next",
-    title: "Next.js",
-    questions: 180,
-    likes: 250,
-    description:
-      "Stand out in Next.js interviews! Solve 180+ questions with in-depth answers and real-world code examples to build fast, scalable apps.",
-  },
-  {
-    icon: "/icons/tech/node.svg",
-    category: "Node",
-    title: "Node.js",
-    questions: 180,
-    likes: 250,
-    description:
-      "Conquer Node.js interviews! Practice 180+ questions with detailed solutions and code snippets to ace backend development.",
-  },
-  {
-    icon: "/icons/tech/python.svg",
-    category: "Python",
-    title: "Python",
-    questions: 105,
-    likes: "2.5k",
-    description:
-      "Excel in Python interviews! Solve 105+ questions with expert answers and practical code examples to showcase your coding prowess.",
-  },
-  {
-    icon: "/icons/tech/angular.svg",
-    category: "Angular",
-    title: "Angular",
-    questions: 105,
-    likes: "3.5k",
-    description:
-      "Ace Angular interviews! Practice 105+ questions with detailed explanations and real-world code examples to build robust applications.",
-  },
-  {
-    icon: "/icons/tech/git.svg",
-    category: "Git",
-    title: "Git",
-    questions: 60,
-    likes: "1.5k",
-    description:
-      "Master Git interviews! Solve 60+ questions with clear answers and practical examples to demonstrate your version control expertise.",
-  },
-  {
-    icon: "/icons/tech/sql.svg",
-    category: "SQL",
-    title: "SQL",
-    questions: 60,
-    likes: "1.5k",
-    description:
-      "Ace SQL interviews! Solve 60+ questions with detailed answers and real-world examples to master database querying and management.",
-  },
-];
+import { LANGUAGE_REGISTRY } from "@/constants/languageCategories";
+// Cards come from the registry in constants/languageCategories.ts.
+const tech = LANGUAGE_REGISTRY.filter((l) => l.showInBrowse !== false).map((l) => ({
+  icon: l.icon,
+  category: l.slug,
+  title: l.name,
+  likes: l.likes ?? 0,
+  description: l.cardDescription ?? l.description,
+}));
 
-const InterviewCard = () => {
+const VIEWS: Record<string, number> = Object.fromEntries(
+  LANGUAGE_REGISTRY.map((l) => [l.slug, l.views ?? 0])
+);
+
+const InterviewCard = ({ questionCounts = {} }: { questionCounts?: Record<string, number> }) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [views, setViews] = useState<{ [key: string]: number }>({
-    HTML: 1000,
-    CSS: 800,
-    JavaScript: 1500,
-    React: 1200,
-    Java: 900,
-    Next: 1100,
-    Node: 950,
-    Python: 1300,
-    Angular: 1400,
-    Git: 700,
-    SQL: 1300,
-  });
+  const views: Record<string, number> = VIEWS;
 
   const isPopular = (views: number, likes: number) =>
     views > 1000 || likes > 2000;
@@ -140,8 +40,9 @@ const InterviewCard = () => {
     views > 500 && views <= 1000;
 
   // Filter data based on search query
-  const filteredData = tech.filter((item) =>
-    item.category.toLowerCase().includes(searchQuery.toLowerCase())
+  const query = searchQuery.toLowerCase();
+  const filteredData = tech.filter(
+    (item) => item.category.includes(query) || item.title.toLowerCase().includes(query)
   );
 
   return (
@@ -185,7 +86,7 @@ const InterviewCard = () => {
 
       {/* Compact Card Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {filteredData.map((tech: any, i) => (
+        {filteredData.map((tech, i) => (
           <Link
             key={i}
             href={`/interview/language-specific/${toCategorySlug(tech.category)}`}
@@ -258,12 +159,12 @@ const InterviewCard = () => {
                 <div className="flex items-center justify-center gap-4 pt-2">
                   <div className="flex items-center gap-1.5">
                     <Heart className="w-4 h-4 text-red-500 fill-red-500" />
-                    <span className="text-sm font-semibold text-foreground">{tech.likes}</span>
+                    <span className="text-sm font-semibold text-foreground">{formatViews(tech.likes)}</span>
                   </div>
                   <div className="w-1 h-1 rounded-full bg-border" />
                   <div className="flex items-center gap-1.5">
                     <Code className="w-4 h-4 text-primary" />
-                    <span className="text-sm font-semibold text-foreground">{tech.questions} Qs</span>
+                    <span className="text-sm font-semibold text-foreground">{questionCounts[tech.category] ?? 0} Qs</span>
                   </div>
                 </div>
 

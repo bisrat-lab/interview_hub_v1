@@ -1,7 +1,10 @@
+import { getStructuredDataAnswer } from "@/lib/interview/questionContent";
+
 interface Question {
   _id: string;
   question: string;
   answer: string;
+  quickAnswer?: string;
   category: string;
   level: string;
   type: string;
@@ -23,7 +26,9 @@ export function generateFAQSchema(questions: Question[]) {
       name: q.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: q.answer,
+        // Matches the first visible answer section: quickAnswer when present,
+        // otherwise the legacy answer (unchanged output for legacy documents).
+        text: getStructuredDataAnswer(q),
       },
     })),
   };

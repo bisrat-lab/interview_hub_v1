@@ -1,34 +1,15 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { InterviewQuestion } from "@/types";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "./ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
-import { Button } from "./ui/button";
-import {
-  ChevronDown,
-  ChevronUp,
-  ThumbsUpIcon,
-} from "lucide-react";
-import CodeHighlighter from "./CodeHighlighter";
+import { ChevronDown, RotateCcw, Search, SearchX, Sparkles } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import LockedQuestionCard from "./LockedQuestionCard";
 import UnlockQuestionsCTA from "./UnlockQuestionsCTA";
-import QuestionBadges from "./QuestionBadges";
-import { GUEST_FREE_QUESTION_COUNT } from "@/lib/access/freeTier";
+import { GUEST_INITIAL_VISIBLE_COUNT } from "@/lib/access/freeTier";
+import QuestionCard from "./question/QuestionCard";
+import type { QuestionContext } from "@/lib/interview/questionContent";
+import { buildTaxonomyOptions, matchesQuestionFilters } from "@/lib/interview/taxonomy";
 
 interface BaseInterviewListProps {
   InterviewData: InterviewQuestion[];
@@ -40,11 +21,77 @@ interface BaseInterviewListProps {
     hasLiked: boolean;
   }>;
   levelOptions?: Array<{ value: string; label: string }>;
+  /** Visible label of the level filter ("Difficulty" for languages, "Seniority" for roles). */
+  levelLabel?: string;
+  /** Hide the level filter, e.g. on a page that is already scoped to one level. */
+  showLevelFilter?: boolean;
+  /** Hide the question-type filter, e.g. on a page that is already scoped to one type. */
+  showTypeFilter?: boolean;
+  /** Card variant: section labels for language-specific or role-based questions. */
+  cardContext?: QuestionContext;
+  /** Theme accent: primary (language pages) or secondary (role pages). */
+  accent?: "primary" | "secondary";
+  /**
+   * Keyword search only, no level/type dropdowns. Used where the page header
+   * already provides level and type navigation (role-based pages).
+   */
+  searchOnly?: boolean;
+}
+
+const PAGE_SIZE = 5;
+
+const FIELD_LABEL =
+  "mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground";
+const CONTROL =
+  "h-11 w-full rounded-full border border-border bg-background text-base text-foreground shadow-sm transition-colors duration-200 sm:text-sm " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
+  "[color-scheme:light] dark:[color-scheme:dark]";
+
+function FilterSelect({
+  id,
+  label,
+  value,
+  onChange,
+  allLabel,
+  options,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  allLabel: string;
+  options: Array<{ value: string; label: string }>;
+}) {
+  return (
+    <div className="min-w-0 sm:w-44">
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={cn(CONTROL, "cursor-pointer appearance-none pl-4 pr-10")}
+        >
+          <option value="">{allLabel}</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        />
+      </div>
+    </div>
+  );
 }
 
 const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
   InterviewData,
-  category,
   userFavorites,
   onLike,
   levelOptions = [
@@ -52,8 +99,15 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
     { value: "medium", label: "Medium" },
     { value: "hard", label: "Hard" },
   ],
+  levelLabel = "Difficulty",
+  showLevelFilter = true,
+  showTypeFilter = true,
+  cardContext = "language",
+  accent = "primary",
+  searchOnly = false,
 }) => {
   const { user } = useUser();
+  const uid = useId();
   const [showAnswers, setShowAnswers] = useState<{ [key: string]: boolean }>(
     {}
   );
@@ -64,16 +118,16 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
     type: "",
     search: "",
   });
-  const [visibleItems, setVisibleItems] = useState(5);
+  const [visibleItems, setVisibleItems] = useState(PAGE_SIZE);
 
   const handleFilterChange = (key: string, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
-    setVisibleItems(5);
+    setVisibleItems(PAGE_SIZE);
   };
 
   const handleResetFilters = () => {
     setFilters({ level: "", type: "", search: "" });
-    setVisibleItems(5);
+    setVisibleItems(PAGE_SIZE);
   };
 
   const handleToggleAnswer = (id: string) => {
@@ -107,22 +161,24 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
     }
   };
 
-  const filteredData = InterviewData.filter((question) => {
-    return (
-      (filters.level ? question.level === filters.level : true) &&
-      (filters.type ? question.type === filters.type : true) &&
-      (filters.search
-        ? question.question.toLowerCase().includes(filters.search.toLowerCase())
-        : true)
-    );
-  });
+  // Type options come from the data itself, one per normalized value, so
+  // legacy case variants ("Technical"/"technical") show as a single option.
+  // The filter only appears when there is something to choose between.
+  const typeOptions = useMemo(
+    () => buildTaxonomyOptions(InterviewData.map((q) => q.type)),
+    [InterviewData]
+  );
 
-  // Guests can read the first GUEST_FREE_QUESTION_COUNT answers (enforced server-side)
-  const MAX_FREE_QUESTIONS = GUEST_FREE_QUESTION_COUNT;
-  const PREVIEW_LOCKED_COUNT = 3;
+  // Level and type compare normalized keys; search is unchanged.
+  const filteredData = InterviewData.filter((question) =>
+    matchesQuestionFilters(question, filters)
+  );
+
+  // Which answers a guest may read is decided and enforced server-side
+  // (lib/interview/redaction.ts); here it only sizes the first page.
   const isAuthenticated = !!user;
 
-  const minVisibleForGuests = MAX_FREE_QUESTIONS + PREVIEW_LOCKED_COUNT;
+  const minVisibleForGuests = GUEST_INITIAL_VISIBLE_COUNT;
   const actualVisibleItems = !isAuthenticated && visibleItems < minVisibleForGuests
     ? minVisibleForGuests
     : visibleItems;
@@ -130,162 +186,185 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
   const visibleData = filteredData.slice(0, actualVisibleItems);
   const hasMoreItems = visibleData.length < filteredData.length;
 
-  const renderAnswer = (answer: any) => {
-    return answer.split("\n").map((line: any, index: any) => (
-      <p key={index} className="text-gray-700 dark:text-gray-200 mb-2 text-sm leading-6">
-        {line}
-      </p>
-    ));
-  };
+  const hasActiveFilters = Boolean(filters.level || filters.type || filters.search);
+  const showLevelSelect = !searchOnly && showLevelFilter;
+  const showTypeSelect = !searchOnly && showTypeFilter && typeOptions.length > 1;
+  const filterNoun = searchOnly ? "search" : "filters";
+  const resetLabel = searchOnly ? "Reset search" : "Reset filters";
+  const total = InterviewData.length;
+  const resultSummary = hasActiveFilters
+    ? `${filteredData.length} of ${total} ${total === 1 ? "question" : "questions"} match your ${filterNoun}`
+    : `${total} ${total === 1 ? "question" : "questions"}`;
+
+  const accentHover =
+    accent === "secondary"
+      ? "hover:border-secondary/50 hover:bg-secondary/5"
+      : "hover:border-primary/50 hover:bg-primary/5";
 
   return (
-    <div className="">
-      <div className="container max-w-7xl mx-auto  md:px-6 lg:px-8">
-        {/* Filter Menu */}
-        <div className="mb-10 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Select
-              value={filters.level}
-              onValueChange={(value) => handleFilterChange("level", value)}
-            >
-              <SelectTrigger className="rounded-full bg-gray-100 dark:bg-gray-700 border-0 shadow-sm">
-                <SelectValue placeholder="Filter by Level" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl">
-                {levelOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Input
-              placeholder="Search questions..."
-              value={filters.search}
-              onChange={(e) => handleFilterChange("search", e.target.value)}
-              className="rounded-full bg-gray-100 dark:bg-gray-700 border-0 shadow-sm focus:ring-indigo-500"
-            />
-
-            <Button
-              variant="outline"
-              className="rounded-full border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300"
-              onClick={handleResetFilters}
-            >
-              Reset Filters
-            </Button>
-          </div>
-        </div>
-
-        {/* Interview Questions List */}
-        <div className="space-y-6">
-          {visibleData.length > 0 ? (
-            visibleData.map((question) => {
-              // The server decides what is locked (lib/interview/redaction.ts) and
-              // strips locked answers before they reach the client. This flag
-              // only controls presentation.
-              const isLocked = question.isLocked === true;
-
-              if (isLocked) {
-                return <LockedQuestionCard key={question._id} question={question} />;
-              }
-
-              return (
-                <Card
-                  key={question._id}
-                  className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden"
-                >
-                  <CardHeader className="-m-3 md:px-8 md:pt-9">
-                    <CardTitle className="text-base md:text-xl font-semibold text-gray-800 dark:text-white line-clamp-2">
-                      {question.question}
-                    </CardTitle>
-                    <CardDescription className="flex flex-wrap items-center gap-2 mt-2">
-                      <QuestionBadges
-                        category={question.category}
-                        level={question.level}
-                        type={question.type}
-                      />
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="-m-3 md:px-8">
-                    <div className="flex items-center justify-between my-3">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="rounded-full border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 flex items-center gap-2"
-                        onClick={() => handleToggleAnswer(question._id)}
-                      >
-                        {showAnswers[question._id]
-                          ? "Hide Answer"
-                          : "Show Answer"}
-                        {showAnswers[question._id] ? (
-                          <ChevronUp className="w-5 h-5" />
-                        ) : (
-                          <ChevronDown className="w-5 h-5" />
-                        )}
-                      </Button>
-                      <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 rounded-full px-3 py-1 shadow-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300">
-                          <ThumbsUpIcon
-                            size={15}
-                            className={cn(
-                              userLikes[question._id]
-                                ? "text-white bg-red-500 rounded-full flex items-center p-1 animate-pulse"
-                                : " bg-whit rounded-ful p-1 text-gray-600 dark:text-gray-300",
-                              "w-6 h-6 cursor-pointer"
-                            )}
-                            onClick={() => handleLike(question._id)}
-                          />
-                          <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                            {likes[question._id] || question.likes}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    {showAnswers[question._id] && (
-                      <div className="mt-4 bg-gray-50 dark:bg-gray-900 p-2 md:p-4 rounded-lg shadow-inner">
-                        <div className="text-gray-700 dark:text-gray-200 mb-4 leading-relaxed text-sm">
-                          {renderAnswer(question.answer)}
-                        </div>
-                        {question.codeExample && (
-                          <CodeHighlighter
-                            code={question.codeExample}
-                            language="javascript"
-                          />
-                        )}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              );
-            })
-          ) : (
-            <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-xl shadow-lg">
-              <p className="text-lg text-gray-600 dark:text-gray-300">
-                Oops, no questions here... yet! 🕵️‍♂️ We're busy cooking up some fresh, brain-tickling questions for you! 🧠🍳 Stay tuned! 🎉
-              </p>
-            </div>
+    <div>
+      {/* Search and filters */}
+      <section
+        aria-label={searchOnly ? "Search questions" : "Search and filter questions"}
+        className="mb-6 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5"
+      >
+        <div
+          className={cn(
+            "flex flex-col gap-4 sm:flex-row sm:items-end",
+            searchOnly ? "gap-3" : "sm:flex-wrap"
           )}
+        >
+          <div className="min-w-0 flex-1 sm:min-w-[16rem]">
+            <label
+              htmlFor={`${uid}-search`}
+              className={searchOnly ? "sr-only" : FIELD_LABEL}
+            >
+              {searchOnly ? "Search questions" : "Search"}
+            </label>
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <input
+                id={`${uid}-search`}
+                type="search"
+                inputMode="search"
+                autoComplete="off"
+                placeholder="Search questions by keyword"
+                value={filters.search}
+                onChange={(e) => handleFilterChange("search", e.target.value)}
+                className={cn(CONTROL, "pl-10 pr-4 placeholder:text-muted-foreground")}
+              />
+            </div>
+          </div>
+
+          {showLevelSelect && (
+            <FilterSelect
+              id={`${uid}-level`}
+              label={levelLabel}
+              value={filters.level}
+              onChange={(value) => handleFilterChange("level", value)}
+              allLabel="All levels"
+              options={levelOptions}
+            />
+          )}
+
+          {showTypeSelect && (
+            <FilterSelect
+              id={`${uid}-type`}
+              label="Question type"
+              value={filters.type}
+              onChange={(value) => handleFilterChange("type", value)}
+              allLabel="All types"
+              options={typeOptions}
+            />
+          )}
+
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            disabled={!hasActiveFilters}
+            className={cn(
+              "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-border px-5 text-sm font-semibold text-foreground transition-colors duration-200",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "disabled:cursor-not-allowed disabled:opacity-50",
+              hasActiveFilters && accentHover
+            )}
+          >
+            <RotateCcw aria-hidden="true" className="h-4 w-4" />
+            {resetLabel}
+          </button>
         </div>
 
-        {/* CTA for unauthenticated users */}
-        {!isAuthenticated && filteredData.length > MAX_FREE_QUESTIONS && (
-          <UnlockQuestionsCTA />
-        )}
+        <p className="mt-3 text-sm text-muted-foreground" aria-live="polite">
+          {resultSummary}
+        </p>
+      </section>
 
-        {/* Load More Button */}
-        {hasMoreItems && (
-          <div className="flex justify-center mt-10">
-            <Button
-              variant="outline"
-              className="rounded-full border-indigo-500 text-indigo-600 hover:bg-indigo-50 dark:border-indigo-400 dark:text-indigo-400 dark:hover:bg-indigo-900/20 px-6 py-3 shadow-lg hover:shadow-xl transition-all duration-300"
-              onClick={() => setVisibleItems((prev) => prev + 5)}
+      {/* Interview Questions List */}
+      <div className="space-y-4 sm:space-y-5">
+        {visibleData.length > 0 ? (
+          visibleData.map((question, index) => {
+            // The server decides what is locked (lib/interview/redaction.ts) and
+            // strips locked answers before they reach the client. This flag
+            // only controls presentation.
+            if (question.isLocked === true) {
+              return <LockedQuestionCard key={question._id} question={question} />;
+            }
+
+            return (
+              <QuestionCard
+                key={question._id}
+                question={question}
+                index={index}
+                isExpanded={Boolean(showAnswers[question._id])}
+                onToggle={() => handleToggleAnswer(question._id)}
+                likes={likes[question._id] ?? question.likes ?? 0}
+                hasLiked={Boolean(userLikes[question._id])}
+                onLike={() => handleLike(question._id)}
+                context={cardContext}
+                accent={accent}
+              />
+            );
+          })
+        ) : hasActiveFilters ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+            <SearchX aria-hidden="true" className="mx-auto h-10 w-10 text-muted-foreground" />
+            <h2 className="mt-4 text-lg font-semibold text-foreground">No questions match your {filterNoun}</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+              {searchOnly
+                ? "Try a shorter or different keyword, or reset the search to see every question."
+                : "Try a shorter keyword or a different level, or clear the filters to see every question."}
+            </p>
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className={cn(
+                "mt-6 inline-flex h-11 items-center gap-2 rounded-full border-2 border-border px-5 text-sm font-semibold text-foreground transition-colors duration-200",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                accentHover
+              )}
             >
-              Load More
-            </Button>
+              <RotateCcw aria-hidden="true" className="h-4 w-4" />
+              {resetLabel}
+            </button>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+            <Sparkles aria-hidden="true" className="mx-auto h-10 w-10 text-muted-foreground" />
+            <h2 className="mt-4 text-lg font-semibold text-foreground">No questions here yet</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+              We&apos;re preparing questions for this topic. Check back soon or explore another category.
+            </p>
           </div>
         )}
       </div>
+
+      {/* CTA for unauthenticated users */}
+      {!isAuthenticated && filteredData.some((question) => question.isLocked === true) && (
+        <UnlockQuestionsCTA />
+      )}
+
+      {/* Load More Button */}
+      {hasMoreItems && (
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setVisibleItems((prev) => prev + PAGE_SIZE)}
+            className={cn(
+              "inline-flex h-11 items-center rounded-full border-2 border-border px-6 text-sm font-semibold text-foreground shadow-sm transition-colors duration-200",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              accentHover
+            )}
+          >
+            Load more questions
+          </button>
+          <p className="text-xs text-muted-foreground">
+            Showing {visibleData.length} of {filteredData.length}
+          </p>
+        </div>
+      )}
     </div>
   );
 };

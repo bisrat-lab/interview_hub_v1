@@ -2,6 +2,10 @@ import InterviewCard from '@/components/InterviewCard';
 import React from 'react';
 import type { Metadata } from "next";
 import { Code2, Sparkles } from 'lucide-react';
+import { getLanguageQuestionCounts } from '@/lib/data/seo-fetchers';
+
+// Card counts come from the database; refresh hourly like the category pages.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Language-Specific Interview Questions",
@@ -34,6 +38,7 @@ export const metadata: Metadata = {
 };
 
 const LangBaseInterviewPage = async () => {
+  const questionCounts = await getLanguageQuestionCounts();
   return (
     <div className="bg-background min-h-screen">
       {/* Hero Section */}
@@ -87,7 +92,7 @@ const LangBaseInterviewPage = async () => {
       {/* Content Section */}
       <section className="py-12">
         <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <InterviewCard />
+          <InterviewCard questionCounts={questionCounts} />
         </div>
       </section>
     </div>

@@ -7,7 +7,7 @@ import { Container, SectionHeading, delay } from "./primitives";
  * user counts, outcome rates, or company logos until those are confirmed.
  */
 export default function TrustSection() {
-  const liveRoles = professions.filter((p) => p.questions > 0).length;
+  const liveRoles = professions.filter((p) => p.launched).length;
 
   const facts = [
     {

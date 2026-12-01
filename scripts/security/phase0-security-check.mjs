@@ -42,7 +42,7 @@ const ADMIN_COOKIE = process.env.ADMIN_COOKIE || "";
 const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 const FAKE_OBJECT_ID = "000000000000000000000000";
-const GUEST_FREE_QUESTION_COUNT = 5;
+const GUEST_FREE_QUESTION_COUNT = 8; // mirrors lib/access/freeTier.ts
 
 let passed = 0;
 let failed = 0;
@@ -145,14 +145,19 @@ function analyzeQuestionPayload(html) {
   const nonEmptyAnswers = answers.filter((a) => a.length > 0).length;
   const locked = (flight.match(/"isLocked":true/g) || []).length;
 
-  // Every object flagged isLocked must have an empty answer and no code example.
+  // Every object flagged isLocked must carry no answer content of any kind.
   let lockedWithContent = 0;
   for (const m of flight.matchAll(/"isLocked":true/g)) {
     const start = flight.lastIndexOf('{"_id"', m.index);
     const objectText = flight.slice(start, m.index);
     // React serializes undefined as "$undefined"; anything else is content.
     const hasContent = (key) => new RegExp(`"${key}":"(?!\\$undefined")[^"]`).test(objectText);
-    if (hasContent("answer") || hasContent("codeExample") || hasContent("description")) {
+    // Structured (v2) content: string fields and list fields must also be absent.
+    const STRING_KEYS = ["answer", "codeExample", "description", "quickAnswer", "detailedExplanation",
+      "codeLanguage", "codeExplanation", "realWorldExample"];
+    const LIST_KEYS = ["commonMistakes", "followUpQuestions", "references"];
+    const hasList = (key) => new RegExp(`"${key}":\\[(?!\\])`).test(objectText);
+    if (STRING_KEYS.some(hasContent) || LIST_KEYS.some(hasList)) {
       lockedWithContent++;
     }
   }
@@ -169,7 +174,15 @@ function analyzeQuestionPayload(html) {
     .filter((j) => j && j["@type"] === "FAQPage")
     .reduce((n, j) => n + (Array.isArray(j.mainEntity) ? j.mainEntity.length : 0), 0);
 
-  return { totalAnswers: answers.length, nonEmptyAnswers, locked, lockedWithContent, faqQuestions };
+  // IDs of question objects that ship a non-empty answer (unlocked for this viewer).
+  const unlockedIds = new Set();
+  const starts = [...flight.matchAll(/\{"_id":"([0-9a-f]{24})"/g)];
+  starts.forEach((m, i) => {
+    const objectText = flight.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : undefined);
+    if (!objectText.includes('"isLocked":true') && /"answer":"[^"]/.test(objectText)) unlockedIds.add(m[1]);
+  });
+
+  return { totalAnswers: answers.length, nonEmptyAnswers, locked, lockedWithContent, faqQuestions, unlockedIds };
 }
 
 // ---------------------------------------------------------------------------
@@ -285,6 +298,31 @@ async function main() {
       record(a.lockedWithContent === 0, `${label} ${path}: locked questions carry no answer/code/description`, detail);
       record(a.faqQuestions <= GUEST_FREE_QUESTION_COUNT, `${label} ${path}: FAQ JSON-LD limited to free questions`, detail);
     }
+  }
+
+  // 5b. One category, one set of free answers: filter pages never unlock
+  // questions the main category page keeps locked.
+  console.log("\n5b) Guest free-answer consistency across routes");
+  for (const [main, filters] of [
+    ["/interview/language-specific/javascript", ["easy", "medium", "hard", "technical", "behavioral"]],
+    ["/interview/by-profession/frontend", ["junior", "mid", "senior", "technical", "behavioral"]],
+  ]) {
+    const mainPage = await request(main, { ua: BROWSER });
+    if (mainPage.status !== 200) {
+      record(false, `${main} loads`, `status ${mainPage.status}`);
+      continue;
+    }
+    const publicIds = analyzeQuestionPayload(mainPage.text).unlockedIds;
+    record(publicIds.size <= GUEST_FREE_QUESTION_COUNT, `${main}: <= ${GUEST_FREE_QUESTION_COUNT} public IDs`, `public=${publicIds.size}`);
+    const union = new Set(publicIds);
+    for (const f of filters) {
+      const r = await request(`${main}/${f}`, { ua: BROWSER });
+      if (r.status !== 200) continue; // filter may not exist for this category
+      const extra = [...analyzeQuestionPayload(r.text).unlockedIds].filter((id) => !publicIds.has(id));
+      extra.forEach((id) => union.add(id));
+      record(extra.length === 0, `${main}/${f}: unlocks only the category's public IDs`, extra.length ? `extra=${extra.join(",")}` : "");
+    }
+    record(union.size === publicIds.size, `${main}: all routes together expose the same public set`, `union=${union.size} public=${publicIds.size}`);
   }
 
   // 6. Direct server-action invocation (anonymous + spoofed crawler).

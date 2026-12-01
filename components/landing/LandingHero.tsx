@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, Code2, Sparkles, FlaskConical } from "lucide-react";
-import { CodeChallengeData, tech } from "@/constants";
+import { CodeChallengeData } from "@/constants";
 import HeroProductPreview from "./HeroProductPreview";
 import { CTA, Container, delay } from "./primitives";
 
@@ -63,9 +63,8 @@ export default function LandingHero() {
               className="lp-enter mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
               style={delay(160)}
             >
-              Practice real developer interview questions, solve coding challenges, and walk
-              into your interview prepared. When you&apos;re ready, go further with AI-powered
-              mock interviews.
+              Practice real interview questions with easy-to-remember answers. Solve coding
+              challenges and build confidence with AI mock interviews.
             </p>
 
             <div
@@ -87,7 +86,7 @@ export default function LandingHero() {
 
             <Link
               href="/ai/interview"
-              className="lp-enter group mt-5 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="lp-enter group mt-5 inline-flex min-h-[40px] items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
               style={delay(300)}
             >
               <Sparkles aria-hidden className="h-4 w-4 text-teal-700 dark:text-teal-300" />
@@ -103,9 +102,9 @@ export default function LandingHero() {
               style={delay(360)}
             >
               {[
-                "Free interview questions",
-                "Coding practice with test cases",
-                `${tech.length} technologies & multiple job roles`,
+                "Free questions and answers",
+                "Coding challenges",
+                "Learn at your own pace",
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <Check aria-hidden className="h-4 w-4 text-teal-700 dark:text-teal-300" strokeWidth={2.5} />
@@ -122,7 +121,8 @@ export default function LandingHero() {
             {/* Compact coding challenge preview (real challenge data) */}
             <Link
               href="/code-challenge"
-              className="group mt-4 block rounded-2xl border border-border bg-card p-4 shadow-lg transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-teal-600/40 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 lg:absolute lg:-bottom-8 lg:-right-5 lg:mt-0 lg:w-[280px]"
+              aria-label={`Solve ${challenge.title} free (${challenge.difficulty} coding challenge)`}
+              className="group mt-4 block rounded-2xl border border-border bg-card p-3.5 shadow-lg transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-teal-600/40 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 lg:absolute lg:-bottom-8 lg:-right-5 lg:mt-0 lg:w-[248px]"
             >
               <div className="lp-float">
                 <div className="flex items-center justify-between gap-2">
@@ -138,10 +138,10 @@ export default function LandingHero() {
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {challenge.category} · {challenge.testCases.length} test cases
                 </p>
-                <p className="font-code mt-3 truncate rounded-lg bg-muted px-3 py-2 text-[12px] text-foreground">
+                <p className="font-code mt-2.5 truncate rounded-lg bg-muted px-3 py-1.5 text-[12px] text-foreground">
                   {challenge.functionName}(nums, target)
                 </p>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-300">
+                <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-300">
                   Solve it free
                   <ArrowRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </span>

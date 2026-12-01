@@ -2,15 +2,13 @@ import React from "react";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
-import { getPublicQuestions } from "@/lib/interview/redaction";
-import { getCachedUserFavorites } from "@/lib/data/cachedFetchers";
-import { getQuestionsByType, getQuestionCount } from "@/lib/data/seo-fetchers";
+import { getCategoryBreakdown } from "@/lib/data/seo-fetchers";
 import { generateTypeMetadata } from "@/lib/seo/metadata-generator";
-import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
+import { generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { notFound, permanentRedirect } from "next/navigation";
-import { QUESTION_TYPES, findCategoryByDbValue } from "@/lib/seo/categories";
+import { QUESTION_TYPES } from "@/lib/seo/categories";
 import { absoluteUrl } from "@/lib/seo/site";
 
 // Only the known values exist; case variants 308 to lowercase, others 404.
@@ -43,8 +41,9 @@ export async function generateMetadata({
   params: Promise<{ type: string }>;
 }): Promise<Metadata> {
   const type = resolveType((await params).type);
-  const questionCount = await getQuestionCount({ type, model: "interview" });
-  return generateTypeMetadata(type, questionCount);
+  // Shared with the page body via React cache() (primitive arguments).
+  const { total } = await getCategoryBreakdown("type", type);
+  return generateTypeMetadata(type, total);
 }
 
 const TypeHubPage = async ({
@@ -53,18 +52,16 @@ const TypeHubPage = async ({
   params: Promise<{ type: string }>;
 }) => {
   const type = resolveType((await params).type);
-  const { userId } = await auth();
+  // Nothing here is user-specific (the favorites read was unused and is gone).
+  // auth() is kept so the route stays request-time rendered as before; whether
+  // to cache these public hubs across requests is a separate decision.
+  await auth();
 
-  // Fetch questions for this type
-  const [questions, questionCount] = await Promise.all([
-    getQuestionsByType(type, 50),
-    getQuestionCount({ type, model: "interview" }),
-  ]);
+  // One aggregation: full per-category counts (sample titles unused here).
+  const { total: questionCount, groups } = await getCategoryBreakdown("type", type);
 
-  const userFavorites = userId ? await getCachedUserFavorites(userId) : [];
-
-  // Generate structured data
-  const faqSchema = generateFAQSchema(getPublicQuestions(questions));
+  // Structured data. No FAQPage here: this hub lists categories and question
+  // titles but shows no answers, and FAQ markup must match visible content.
   const breadcrumbItems = [
     { name: "Home", url: absoluteUrl("/") },
     { name: "Interview", url: absoluteUrl("/interview") },
@@ -75,28 +72,9 @@ const TypeHubPage = async ({
 
   const capitalizedType = type.charAt(0).toUpperCase() + type.slice(1);
 
-  // Group questions by category
-  // Keyed by canonical slug so links resolve (e.g. DB "Node.js" -> /node);
-  // categories without a page are skipped instead of linking to a 404.
-  const questionsByCategory = questions.reduce((acc: any, question: any) => {
-    const info = findCategoryByDbValue("language", question.category);
-    if (!info) return acc;
-    if (!acc[info.slug]) {
-      acc[info.slug] = { name: info.name, questions: [] };
-    }
-    acc[info.slug].questions.push(question);
-    return acc;
-  }, {});
-
   return (
     <>
       {/* JSON-LD Structured Data */}
-      {faqSchema.mainEntity.length > 0 && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={generateJSONLD(faqSchema)}
-        />
-      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={generateJSONLD(breadcrumbSchema)}
@@ -203,23 +181,22 @@ const TypeHubPage = async ({
               {capitalizedType} Questions by Technology
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Object.entries(questionsByCategory).map(([slug, group]: [string, any]) => {
-                const category = group.name;
-                const categoryQuestions = group.questions;
-                const count = categoryQuestions.length;
+              {/* Groups are keyed by canonical slug (DB "Node.js" -> /node); stored
+                  categories without a page get no card instead of a 404 link. */}
+              {groups.map((group) => {
                 return (
                   <Link
-                    key={slug}
-                    href={`/interview/language-specific/${slug}/${type}`}
+                    key={group.slug}
+                    href={`/interview/language-specific/${group.slug}/${type}`}
                   >
                     <Card className="hover:shadow-xl transition-all duration-300 h-full cursor-pointer">
                       <CardHeader>
-                        <CardTitle className="text-xl">{category}</CardTitle>
-                        <CardDescription>{count} {type} questions</CardDescription>
+                        <CardTitle className="text-xl">{group.name}</CardTitle>
+                        <CardDescription>{group.count} {type} questions</CardDescription>
                       </CardHeader>
                       <CardContent>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          Click to explore {type} interview questions for {category}
+                          Click to explore {type} interview questions for {group.name}
                         </p>
                       </CardContent>
                     </Card>

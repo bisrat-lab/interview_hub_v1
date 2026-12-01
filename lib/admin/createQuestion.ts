@@ -8,19 +8,27 @@ import {
   FORBIDDEN_RESULT,
   getAuthorizedAdmin,
 } from "@/lib/auth/guards";
-import { questionSchema } from "@/lib/validations";
+import {
+  questionSchema,
+  refineStructuredQuestion,
+  structuredQuestionFieldsSchema,
+} from "@/lib/validations";
 
 /**
  * Server-side schema for admin-created questions. Reuses the form schema and
- * adds the optional description. Unknown keys (e.g. likes, createdBy, _id)
- * are stripped, preventing mass assignment.
+ * adds the optional description and the optional structured (v2) fields.
+ * Unknown keys (e.g. likes, createdBy, _id) are stripped, preventing mass
+ * assignment.
  */
-const adminQuestionInputSchema = questionSchema.extend({
-  question: questionSchema.shape.question.max(1000),
-  answer: questionSchema.shape.answer.max(20000),
-  description: z.string().trim().max(5000).optional(),
-  codeExample: z.string().trim().max(20000).optional(),
-});
+const adminQuestionInputSchema = questionSchema
+  .extend({
+    question: questionSchema.shape.question.max(1000),
+    answer: questionSchema.shape.answer.max(20000),
+    description: z.string().trim().max(5000).optional(),
+    codeExample: z.string().trim().max(20000).optional(),
+  })
+  .merge(structuredQuestionFieldsSchema)
+  .superRefine(refineStructuredQuestion);
 
 export type AdminQuestionResult =
   | { success: true; message: string; data: { id: string } }

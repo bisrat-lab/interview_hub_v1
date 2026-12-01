@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { getPublicQuestions, redactQuestionsForViewer } from "@/lib/interview/redaction";
-import { getCachedUserFavorites } from "@/lib/data/cachedFetchers";
-import { getQuestionsByFilters, getQuestionCount } from "@/lib/data/seo-fetchers";
+import { getCachedGuestPublicQuestionIds, getCachedUserFavorites } from "@/lib/data/cachedFetchers";
+import { getQuestionsByFilters } from "@/lib/data/seo-fetchers";
 import { generateInterviewMetadata } from "@/lib/seo/metadata-generator";
 import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
 import { getBreadcrumbItems } from "@/lib/seo/internal-links";
@@ -16,6 +16,7 @@ import {
   QUESTION_TYPES,
   capitalize,
   resolveFilterPageOrNotFound,
+  type FilterKind,
 } from "@/lib/seo/categories";
 
 // Revalidate this page every hour (3600 seconds)
@@ -38,11 +39,8 @@ export async function generateMetadata({
   const p = await params;
   const { category, filter, filterType } = resolveLanguageFilter(p.category, p.filter);
 
-  const questionCount = await getQuestionCount(
-    filterType === "level"
-      ? { category: category.dbCategory, level: filter, model: "interview" as const }
-      : { category: category.dbCategory, type: filter, model: "interview" as const }
-  );
+  // Same cached read as the page body, so the count is the rendered list length.
+  const questionCount = (await getFilterPageQuestions(category.dbCategory, filter, filterType)).length;
 
   return generateInterviewMetadata({
     category,
@@ -59,6 +57,18 @@ function resolveLanguageFilter(categoryParam: string, filterParam: string) {
   return { category: r.category, filter: r.filter, filterType: r.filterKind };
 }
 
+// One definition of the query for metadata and page, so React cache() dedupes it.
+function getFilterPageQuestions(dbCategory: string, filter: string, filterType: FilterKind) {
+  return getQuestionsByFilters({
+    category: dbCategory,
+    level: filterType === "level" ? filter : undefined,
+    type: filterType === "type" ? filter : undefined,
+    model: "interview",
+    // Easy first on type pages; on level pages this is most-liked first, as before.
+    sortBy: "beginnerFirst",
+  });
+}
+
 const LanguageFilterPage = async ({
   params,
 }: {
@@ -70,22 +80,20 @@ const LanguageFilterPage = async ({
   const { userId } = await auth();
   const category = categoryInfo.slug;
 
-  // Build query parameters based on filter type
-  const queryParams =
-    filterType === "level"
-      ? { category: categoryInfo.dbCategory, level: filter, model: "interview" as const, sortBy: "likes" as const }
-      : { category: categoryInfo.dbCategory, type: filter, model: "interview" as const, sortBy: "likes" as const };
-
   // Fetch filtered questions and user favorites
-  const [questions, userFavorites] = await Promise.all([
-    getQuestionsByFilters(queryParams),
+  const [questions, publicIds, userFavorites] = await Promise.all([
+    getFilterPageQuestions(categoryInfo.dbCategory, filter, filterType),
+    // The category-wide guest set (same as the main category page): this
+    // filtered page shows only the public questions it contains and never
+    // unlocks a new set of its own.
+    getCachedGuestPublicQuestionIds("interview", categoryInfo.dbCategory),
     userId ? getCachedUserFavorites(userId) : Promise.resolve([]),
   ]);
 
   const questionCount = questions.length;
 
-  // Generate structured data
-  const faqSchema = generateFAQSchema(getPublicQuestions(questions));
+  // Structured data: only category-public answers displayed on this page.
+  const faqSchema = generateFAQSchema(getPublicQuestions(questions, publicIds));
   const breadcrumbItems = getBreadcrumbItems({
     category: categoryInfo,
     level: filterType === "level" ? filter : undefined,
@@ -192,7 +200,7 @@ const LanguageFilterPage = async ({
 
           {/* Question List */}
           <InterviewList
-            InterviewData={redactQuestionsForViewer(questions, Boolean(userId))}
+            InterviewData={redactQuestionsForViewer(questions, Boolean(userId), publicIds)}
             category={category}
             userFavorites={userFavorites}
           />

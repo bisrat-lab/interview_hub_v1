@@ -1,6 +1,9 @@
 import { Schema, Document, models, model } from "mongoose";
+import type { StructuredQuestionFields } from "@/lib/interview/questionContent";
+import { structuredQuestionSchemaFields } from "./structuredQuestionFields";
 
-export interface IProfessionQuestion extends Document {
+// Structured content (contentVersion 2) comes from StructuredQuestionFields: all optional, absent on legacy documents.
+export interface IProfessionQuestion extends Document, StructuredQuestionFields {
   question: string; 
   answer: string; 
   description?: string; 
@@ -29,6 +32,10 @@ const ProfessionQuestionSchema = new Schema<IProfessionQuestion>(
       required: true,
     },
     likes: { type: Number, default: 0 }, 
+
+    // Optional structured content (v2), same paths as InterviewQuestion.
+    // Additive only: no defaults, so existing documents are unchanged.
+    ...structuredQuestionSchemaFields,
   },
   { timestamps: true } 
 );

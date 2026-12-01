@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Lint runs as its own step (`npm run lint`, ESLint CLI). The codebase has
+  // historical findings, so keep `next build` behaving as it did before ESLint
+  // was installed instead of failing deploys on them.
+  eslint: { ignoreDuringBuilds: true },
   images: {
     remotePatterns : [{
       protocol : 'https',

@@ -14,13 +14,14 @@ type Sample = {
   difficulty: "Easy" | "Medium";
   type: string;
   question: string;
+  /** Quick interview answer only (~35–55 words); full explanations live on the question pages. */
   answer: string;
-  code: { text: string; tone?: "comment" | "default" }[];
 };
 
 /**
  * Representative sample questions — one per stack — mirroring the format of
- * the real question pages (category, level, type, answer + code example).
+ * the real question pages. The hero shows only the quick answer; detailed
+ * explanations, code and references stay on the category pages.
  */
 const SAMPLES: Sample[] = [
   {
@@ -32,12 +33,7 @@ const SAMPLES: Sample[] = [
     type: "Conceptual",
     question: "What is the difference between == and === in JavaScript?",
     answer:
-      "=== compares both value and type with no conversion. == converts the operands to a common type first, which can produce surprising results.",
-    code: [
-      { text: "0 == '0'    // true  (string coerced)" },
-      { text: "0 === '0'   // false (number vs string)" },
-      { text: "null == undefined  // true", tone: "comment" },
-    ],
+      "=== compares value and type with no conversion. == converts both operands to a common type first, so 0 == '0' is true while 0 === '0' is false. Prefer === to avoid surprising coercion bugs; x == null is the one common exception.",
   },
   {
     id: "react",
@@ -48,12 +44,7 @@ const SAMPLES: Sample[] = [
     type: "Conceptual",
     question: "Why does React need a stable key prop when rendering lists?",
     answer:
-      "Keys let React match items between renders. Using the array index can attach state to the wrong item when the list is reordered or filtered.",
-    code: [
-      { text: "{todos.map((todo) => (" },
-      { text: "  <Todo key={todo.id} {...todo} />" },
-      { text: "))}" },
-    ],
+      "Keys give each list item a stable identity, so React can match elements between renders and update only what changed. Use a unique, stable value such as an ID. Array indexes can attach state to the wrong item when the list is reordered, filtered, or inserted into.",
   },
   {
     id: "next",
@@ -64,12 +55,7 @@ const SAMPLES: Sample[] = [
     type: "Practical",
     question: "When should a component be a Client Component in the App Router?",
     answer:
-      "Components are Server Components by default. Add \"use client\" only when you need state, effects, event handlers, or browser APIs.",
-    code: [
-      { text: "\"use client\";", tone: "comment" },
-      { text: "export function LikeButton() {" },
-      { text: "  const [liked, setLiked] = useState(false);" },
-    ],
+      "In the App Router, components are Server Components by default. Add \"use client\" only when a component needs state, effects, event handlers, or browser APIs like window. Keep client boundaries small and close to the interactive parts so most of the page still renders on the server.",
   },
 ];
 
@@ -148,7 +134,7 @@ export default function HeroProductPreview() {
         id={`${baseId}-panel`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${active}`}
-        className="p-5 sm:p-6 lg:pb-28"
+        className="p-5 sm:p-6 lg:pb-24"
       >
         <div key={sample.id} className="lp-swap space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -198,22 +184,20 @@ export default function HeroProductPreview() {
             aria-hidden={!showAnswer}
           >
             <div className="overflow-hidden">
-              <div className="space-y-3 pt-1">
-                <p className="text-sm leading-relaxed text-muted-foreground">{sample.answer}</p>
-                <pre className="font-code overflow-x-auto rounded-xl bg-navy p-4 text-[12.5px] leading-relaxed text-slate-200">
-                  {sample.code.map((line, i) => (
-                    <div key={i} className={line.tone === "comment" ? "text-teal-300" : undefined}>
-                      {line.text}
-                    </div>
-                  ))}
-                </pre>
+              <div className="pt-1">
+                <div className="rounded-xl border border-teal-600/20 bg-teal-50/60 p-4 dark:border-teal-300/15 dark:bg-teal-400/5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+                    Quick interview answer
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/90">{sample.answer}</p>
+                </div>
               </div>
             </div>
           </div>
 
           <Link
             href={sample.href}
-            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 transition-colors hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200"
+            className="group inline-flex min-h-[40px] items-center gap-1.5 rounded-md text-sm font-semibold text-teal-700 transition-colors hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-teal-300 dark:hover:text-teal-200"
           >
             More {sample.label} questions
             <ArrowRight

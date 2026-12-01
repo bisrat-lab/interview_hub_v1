@@ -1,18 +1,12 @@
-import React from 'react'
+import React from "react";
 
+/** Each auth page renders its own full-screen split layout via AuthShell. */
 const AuthLayout = ({
-    children,
-  }: Readonly<{
-    children: React.ReactNode;
-  }>) => {
-  return (
-    <div >
-         <div className="min-h-screen flex flex-col justify-center items-center">
-         {children}
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) => {
+  return <>{children}</>;
+};
 
-         </div>
-    </div>
-  )
-}
-
-export default AuthLayout
+export default AuthLayout;

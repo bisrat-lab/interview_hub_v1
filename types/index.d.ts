@@ -14,6 +14,20 @@ export interface InterviewQuestion {
     createdAt?: Date; // Timestamp when the question was created
     updatedAt?: Date; // Timestamp when the question was last updated
     isLocked?: boolean; // Set server-side when the viewer may not see the answer (answer fields are stripped)
+
+    // Structured content (contentVersion 2). All optional; legacy documents omit them.
+    // See lib/interview/questionContent.ts for rendering rules.
+    quickAnswer?: string;
+    detailedExplanation?: string;
+    codeLanguage?: string;
+    codeExplanation?: string;
+    realWorldExample?: string;
+    commonMistakes?: string[];
+    followUpQuestions?: string[];
+    tags?: string[];
+    references?: { title: string; url: string }[];
+    contentVersion?: number;
+    reviewStatus?: string;
   }
 
 

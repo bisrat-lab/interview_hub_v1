@@ -6,10 +6,10 @@ import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { redactQuestionsForViewer } from "@/lib/interview/redaction";
 import {
+  getCachedGuestPublicQuestionIds,
   getCachedInterviewQuestionsByCategory,
   getCachedUserFavorites,
 } from "@/lib/data/cachedFetchers";
-import { getQuestionCount } from "@/lib/data/seo-fetchers";
 import { LANGUAGE_CATEGORIES, resolveCategoryOrNotFound } from "@/lib/seo/categories";
 import { generateCategoryHubMetadata } from "@/lib/seo/metadata-generator";
 
@@ -28,11 +28,10 @@ export async function generateMetadata({
   params: Promise<{ category: string }>;
 }): Promise<Metadata> {
   const category = resolveCategoryOrNotFound("language", (await params).category);
-  const questionCount = await getQuestionCount({
-    category: category.dbCategory,
-    model: "interview",
-  });
-  return generateCategoryHubMetadata({ category, isLanguage: true, questionCount });
+  // Same cached read as the page body (string cache key), so the count is the
+  // length of the list actually rendered and costs no extra query.
+  const questions = await getCachedInterviewQuestionsByCategory(category.dbCategory);
+  return generateCategoryHubMetadata({ category, isLanguage: true, questionCount: questions.length });
 }
 
 const InterviewCategoryPage = async ({
@@ -45,9 +44,13 @@ const InterviewCategoryPage = async ({
   const category = resolveCategoryOrNotFound("language", (await params).category);
   const { userId } = await auth();
 
-  // Use cached fetchers to avoid duplicate database queries
-  const filteredQuestions = await getCachedInterviewQuestionsByCategory(category.dbCategory);
-  const userFavorites = userId ? await getCachedUserFavorites(userId) : [];
+  // Cached fetchers: the question list is shared with generateMetadata.
+  const [filteredQuestions, publicIds, userFavorites] = await Promise.all([
+    getCachedInterviewQuestionsByCategory(category.dbCategory),
+    // The category-wide guest set, shared with the filter pages.
+    getCachedGuestPublicQuestionIds("interview", category.dbCategory),
+    userId ? getCachedUserFavorites(userId) : Promise.resolve([]),
+  ]);
 
   return (
     <div className=" bg-gray-50 dark:bg-inherit">
@@ -66,7 +69,7 @@ const InterviewCategoryPage = async ({
       </h1>
 
       <InterviewList
-        InterviewData={redactQuestionsForViewer(filteredQuestions, Boolean(userId))}
+        InterviewData={redactQuestionsForViewer(filteredQuestions, Boolean(userId), publicIds)}
         category={category.slug}
         userFavorites={userFavorites}
       />

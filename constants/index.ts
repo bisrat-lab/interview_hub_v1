@@ -1,5 +1,7 @@
-import { InterviewQuestion } from "@/types";
+import type { InterviewQuestion } from "@/types";
 import { Code2 } from "lucide-react";
+import { LANGUAGE_REGISTRY } from "./languageCategories";
+import { ROLE_REGISTRY } from "./roleCategories";
 
 
 export const adminSidebarLinks = [
@@ -21,209 +23,34 @@ export const adminSidebarLinks = [
 ];
 
 
-export const tech = [
-  {
-    icon: '/icons/tech/html.svg',
-    category: 'HTML',
-    title: "HTML5",
-    questions: 120,
-    likes: 150,
-    description: "Master HTML interview questions with real-world examples.",
-    views: 5000,
-  },
-  {
-    icon: '/icons/tech/css.svg',
-    category: 'CSS',
-    title: "CSS",
-    questions: 95,
-    likes: 130,
-    description: "Practice CSS interview questions tailored to your skill level.",
-    views:2500
-  },
-  {
-    icon: '/icons/tech/javascript.svg',
-    category: 'Javascript',
-    title: "JavaScript",
-    questions: 200,
-    likes: 300,
-    description: "Learn JavaScript concepts with practical examples.",
-    views:2345
-  },
-  {
-    icon: '/icons/tech/react.svg',
-    category: 'React',
-    title: "React",
-    questions: 180,
-    likes: 250,
-    description: "Ace React interviews with hands-on practice questions.",
-    views:500
-  },
-  {
-    icon: '/icons/tech/java.svg',
-    category: 'Java',
-    title: "Java",
-    questions: 180,
-    likes: 250,
-    description: "Ace Java interviews with hands-on practice questions.",
-    views:200
-  },
-  {
-    icon: '/icons/tech/nextjs.svg',
-    category: 'Next',
-    title: "Next.js",
-    questions: 180,
-    likes: 250,
-    description: "Ace Next.Js interviews with hands-on practice questions.",
-    views:2300
-  },
-  {
-    icon: '/icons/tech/node.svg',
-    category: 'Node',
-    title: "Node.js",
-    questions: 180,
-    likes: 250,
-    description: "Ace Node.js interviews with hands-on practice questions.",
-    views:2500
-  },
-  {
-    icon: '/icons/tech/git.svg',
-    category: 'git',
-    title: "Git",
-    questions: 180,
-    likes: 250,
-    description: "Ace Git interviews with hands-on practice questions.",
-    views:400
-  },
-  {
-    icon: '/icons/profession/data-analytics.svg',
-    category: 'Data Analytics',
-    title: "Data Analytics",
-    questions: 180,
-    likes: 250,
-    description: "Ace Data Analytics interviews with hands-on practice questions.",
-    views:2345
-  },
-]
+/**
+ * Technologies shown on the landing and auth pages. Derived from the registry
+ * in constants/languageCategories.ts (edit that file, not this one).
+ * `category` is the URL slug.
+ */
+export const tech = LANGUAGE_REGISTRY.filter((l) => l.showOnLanding !== false).map((l) => ({
+  icon: l.icon,
+  category: l.slug,
+  title: l.name,
+  description: l.description,
+  blurb: l.blurb,
+  likes: l.likes ?? 0,
+  views: l.views ?? 0,
+}));
 
-export const professions = [
-  {
-    icon: "/icons/profession/frontend.svg",
-    category: "frontend",
-    title: "Frontend Developer",
-    questions: 40,
-    likes: 450,
-    description: "Specializes in building user interfaces and client-side functionality.",
-    views: 5000
-  },
-  {
-    icon: "/icons/profession/sharepoint.svg",
-    category: "sp",
-    title: "Sharepoint Developer",
-    questions: 60,
-    likes: 190,
-    description: "Expert in creating and managing SharePoint solutions.",
-    views:2045
-  },
-  {
-    icon: "/icons/profession/mulesoft.svg",
-    category: "mulesoft",
-    title: "Mulesoft Developer",
-    questions: 60,
-    likes: 210,
-    description: "Specialist in building integrations with MuleSoft.",
-    views:678
-  },
-  {
-    icon: "/icons/profession/backend.svg",
-    category: "backend",
-    title: "Backend Developer",
-    questions: 0,
-    likes: 0,
-    description: "Focuses on server-side logic, databases, and APIs.",
-    views:2678
-  },
-  {
-    icon: "/icons/profession/fullstack.svg",
-    category: "fullstack",
-    title: "Full-Stack Developer",
-    questions: 0,
-    likes: 0,
-    description: "Handles both frontend and backend development tasks.",
-    views: 234
-  },
-  {
-    icon: "/icons/profession/devops.svg",
-    category: "devops",
-    title: "DevOps Engineer",
-    questions: 0,
-    likes: 0,
-    description: "Automates deployment and manages infrastructure for scalable applications.",
-    views:2056
-  },
-  {
-    icon: "/icons/profession/software.svg",
-    category: "software",
-    title: "Software Engineer",
-    questions: 0,
-    likes: 0,
-    description: "Designs and develops software applications across the development lifecycle.",
-    views:200
-  },
-  {
-    icon: "/icons/profession/data.svg",
-    category: "datascience",
-    title: "Data Scientist",
-    questions: 45,
-    likes: 220,
-    description: "Analyzes complex data to provide actionable insights using machine learning.",
-    views:204
-  },
-  {
-    icon: "/icons/profession/cloud.svg",
-    category: "cloud",
-    title: "Cloud Engineer",
-    questions: 0,
-    likes: 0,
-    description: "Manages cloud infrastructure and services for scalability and reliability.",
-    views:0
-  },
-  {
-    icon: "/icons/profession/mobile.svg",
-    category: "mobile",
-    title: "Mobile Developer",
-    questions: 0,
-    likes: 0,
-    description: "Develops applications for iOS and Android platforms.",
-    views:2
-  },
-  {
-    icon: "/icons/profession/uiux.svg",
-    category: "uiux",
-    title: "UI/UX Designer",
-    questions: 0,
-    likes: 0,
-    description: "Designs user interfaces and experiences for optimal usability.",
-    views:20
-  },
-  {
-    icon: "/icons/profession/cybersecurity.svg",
-    category: "cybersecurity",
-    title: "Cybersecurity Specialist",
-    questions: 0,
-    likes: 0,
-    description: "Protects systems and networks from cyber threats.",
-    views:12
-  },
-  {
-    icon: '/icons/profession/data-analytics.svg',
-    category: 'Data Analytics',
-    title: "Data Analytics",
-    questions: 0,
-    likes: 0,
-    description: "Ace Data Analytics interviews with hands-on practice questions.",
-    views:23
-  },
-];
+/**
+ * Roles shown on the landing and auth pages. Derived from the registry in
+ * constants/roleCategories.ts (edit that file, not this one).
+ * `category` is the URL slug. `launched` is a static flag for pages that render
+ * without a database read; the /interview/by-profession page uses live counts.
+ */
+export const professions = ROLE_REGISTRY.map((r) => ({
+  icon: r.icon,
+  category: r.slug,
+  title: r.name,
+  description: r.description,
+  launched: r.launched === true,
+}));
 
 
 export const language_version  = [

@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
-import { tech, professions } from "@/constants";
+import { LANGUAGE_REGISTRY, languageDbValues } from "@/constants/languageCategories";
+import { ROLE_REGISTRY } from "@/constants/roleCategories";
 import { toCategorySlug } from "@/lib/seo/site";
 
 /**
@@ -18,73 +19,35 @@ export interface InterviewCategory {
   name: string;
   dbCategory: string;
   aliases: string[];
+  /** All stored `category` values shown on this page (canonical + legacy). */
+  dbValues?: string[];
+  /** Optional meta description override. */
+  seoDescription?: string;
 }
 
 export type CategoryKind = "language" | "profession";
 
-// Display names where `constants` titles are not what users search for.
-const LANGUAGE_NAMES: Record<string, string> = {
-  html: "HTML",
-  css: "CSS",
-  javascript: "JavaScript",
-  react: "React",
-  java: "Java",
-  next: "Next.js",
-  node: "Node.js",
-  git: "Git",
-  "data-analytics": "Data Analytics",
-};
-
-const LANGUAGE_ALIASES: Record<string, string[]> = {
-  // Legacy DB value "Node.js" was linked from the difficulty/type hubs.
-  node: ["node.js", "nodejs"],
-  next: ["next.js", "nextjs"],
-};
-
-const PROFESSION_NAMES: Record<string, string> = {
-  sp: "SharePoint Developer",
-  mulesoft: "MuleSoft Developer",
-  // Role name, and avoids an identical title to the language page.
-  "data-analytics": "Data Analyst",
-};
-
-const PROFESSION_ALIASES: Record<string, string[]> = {};
+/** Built from constants/languageCategories.ts: edit that file to add a technology. */
+export const LANGUAGE_CATEGORIES: InterviewCategory[] = LANGUAGE_REGISTRY.map((item) => ({
+  slug: item.slug,
+  name: item.name,
+  dbCategory: item.dbCategory,
+  aliases: item.aliases ?? [],
+  dbValues: languageDbValues(item),
+  seoDescription: item.seoDescription,
+}));
 
 /**
- * Categories that are not in `constants.tech` but are linked from the UI
- * (components/InterviewCard.tsx keeps its own card list, and /interview links
- * python), so they must keep resolving. Python has published questions;
- * Angular and SQL are currently empty, so they render 200 + noindex until
- * content exists (see lib/seo/indexability.ts).
+ * Built from constants/roleCategories.ts: edit that file to add a role.
+ * `aliases` here are URL aliases (308s), not the search aliases in the registry.
+ * Proposed roles (PROPOSED_ROLES) have no route and are intentionally absent.
  */
-const EXTRA_LANGUAGES: InterviewCategory[] = [
-  { slug: "python", name: "Python", dbCategory: "Python", aliases: [] },
-  { slug: "angular", name: "Angular", dbCategory: "Angular", aliases: [] },
-  { slug: "sql", name: "SQL", dbCategory: "SQL", aliases: [] },
-];
-
-export const LANGUAGE_CATEGORIES: InterviewCategory[] = [
-  ...tech.map((item) => {
-    const slug = toCategorySlug(item.category);
-    return {
-      slug,
-      name: LANGUAGE_NAMES[slug] ?? item.title,
-      dbCategory: item.category,
-      aliases: LANGUAGE_ALIASES[slug] ?? [],
-    };
-  }),
-  ...EXTRA_LANGUAGES,
-];
-
-export const PROFESSION_CATEGORIES: InterviewCategory[] = professions.map((item) => {
-  const slug = toCategorySlug(item.category);
-  return {
-    slug,
-    name: PROFESSION_NAMES[slug] ?? item.title,
-    dbCategory: item.category,
-    aliases: PROFESSION_ALIASES[slug] ?? [],
-  };
-});
+export const PROFESSION_CATEGORIES: InterviewCategory[] = ROLE_REGISTRY.map((item) => ({
+  slug: item.slug,
+  name: item.name,
+  dbCategory: item.dbCategory,
+  aliases: [],
+}));
 
 export const DIFFICULTY_LEVELS = ["easy", "medium", "hard"] as const;
 export const EXPERIENCE_LEVELS = ["junior", "mid", "senior"] as const;
@@ -126,7 +89,11 @@ export function findCategoryByDbValue(
   dbValue: string | undefined | null
 ): InterviewCategory | undefined {
   if (!dbValue) return undefined;
-  return findCategory(kind, dbValue);
+  const key = dbValue.trim().toLowerCase();
+  const byDbValue = categoriesFor(kind).find((c) =>
+    (c.dbValues ?? [c.dbCategory]).some((v) => v.toLowerCase() === key)
+  );
+  return byDbValue ?? findCategory(kind, dbValue);
 }
 
 export function categoryBasePath(kind: CategoryKind): string {

@@ -1,49 +1,63 @@
 "use client";
-import React from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Lock } from "lucide-react";
 import { InterviewQuestion } from "@/types";
+import { SIGN_IN_URL, buildSignInHref } from "@/lib/auth/signInRedirect";
+import QuestionBadges from "./QuestionBadges";
 
 interface LockedQuestionCardProps {
   question: InterviewQuestion;
 }
 
+/**
+ * Preview for a question whose answer the viewer may not see. The server has
+ * already removed every answer field (lib/interview/redaction.ts); this card
+ * only has the title and metadata to show.
+ */
 const LockedQuestionCard: React.FC<LockedQuestionCardProps> = ({ question }) => {
+  // Server render / no-JS: plain sign-in URL. After mount, add the current
+  // list URL (path + query) so Clerk sends the visitor back here.
+  const [signInHref, setSignInHref] = useState(SIGN_IN_URL);
+  useEffect(() => {
+    const { pathname, search } = window.location;
+    setSignInHref(buildSignInHref(`${pathname}${search}`));
+  }, []);
+
   return (
-    <Card className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden relative">
-      {/* Blur overlay */}
-      <div className="absolute inset-0 backdrop-blur-sm bg-gray-100/50 dark:bg-gray-900/50 z-10 flex items-center justify-center">
-        <div className="text-center">
-          <Lock className="w-12 h-12 mx-auto mb-2 text-gray-600 dark:text-gray-400" />
-          <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Question Locked
+    <article className="relative overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+      <h2 className="sr-only">{question.question} (locked)</h2>
+
+      {/* Blurred preview */}
+      <div aria-hidden="true" className="pointer-events-none select-none px-4 pb-5 pt-5 blur-sm sm:px-6 md:px-8 md:pt-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <QuestionBadges category={question.category} level={question.level} type={question.type} />
+        </div>
+        <p className="mt-3 line-clamp-2 text-lg font-semibold leading-snug text-foreground md:text-xl">
+          {question.question}
+        </p>
+        <div className="mt-4 h-10 w-36 rounded-full bg-muted" />
+      </div>
+
+      {/* Lock overlay */}
+      <div className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-[2px]">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card shadow-sm">
+            <Lock className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+          </span>
+          <p className="text-sm font-semibold text-foreground">Question locked</p>
+          <p className="text-xs text-muted-foreground">
+            <Link
+              href={signInHref}
+              className="rounded-sm font-semibold text-primary underline underline-offset-2 transition-colors duration-200 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Sign in
+            </Link>{" "}
+            for free to read the answer
           </p>
         </div>
       </div>
-
-      {/* Blurred content */}
-      <div className="filter blur-sm pointer-events-none">
-        <CardHeader className="-m-3 md:px-8 md:pt-9">
-          <CardTitle className="text-base md:text-xl font-semibold text-gray-800 dark:text-white line-clamp-2">
-            {question.question}
-          </CardTitle>
-          <CardDescription className="flex flex-wrap items-center gap-2 mt-2">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
-              {question.category}
-            </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 capitalize">
-              {question.level}
-            </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
-              {question.type}
-            </span>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="-m-3 md:px-8">
-          <div className="h-16 bg-gray-50 dark:bg-gray-900 rounded"></div>
-        </CardContent>
-      </div>
-    </Card>
+    </article>
   );
 };
 

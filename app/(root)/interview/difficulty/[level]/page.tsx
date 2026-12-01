@@ -2,15 +2,13 @@ import React from "react";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
-import { getPublicQuestions } from "@/lib/interview/redaction";
-import { getCachedUserFavorites } from "@/lib/data/cachedFetchers";
-import { getQuestionsByDifficulty, getQuestionCount } from "@/lib/data/seo-fetchers";
+import { getCategoryBreakdown } from "@/lib/data/seo-fetchers";
 import { generateDifficultyMetadata } from "@/lib/seo/metadata-generator";
-import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
+import { generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { notFound, permanentRedirect } from "next/navigation";
-import { DIFFICULTY_LEVELS, findCategoryByDbValue } from "@/lib/seo/categories";
+import { DIFFICULTY_LEVELS } from "@/lib/seo/categories";
 import { absoluteUrl } from "@/lib/seo/site";
 
 // Only the known values exist; case variants 308 to lowercase, others 404.
@@ -44,8 +42,9 @@ export async function generateMetadata({
   params: Promise<{ level: string }>;
 }): Promise<Metadata> {
   const level = resolveLevel((await params).level);
-  const questionCount = await getQuestionCount({ level, model: "interview" });
-  return generateDifficultyMetadata(level, questionCount);
+  // Shared with the page body via React cache() (primitive arguments).
+  const { total } = await getCategoryBreakdown("level", level);
+  return generateDifficultyMetadata(level, total);
 }
 
 const DifficultyHubPage = async ({
@@ -54,18 +53,16 @@ const DifficultyHubPage = async ({
   params: Promise<{ level: string }>;
 }) => {
   const level = resolveLevel((await params).level);
-  const { userId } = await auth();
+  // Nothing here is user-specific (the favorites read was unused and is gone).
+  // auth() is kept so the route stays request-time rendered as before; whether
+  // to cache these public hubs across requests is a separate decision.
+  await auth();
 
-  // Fetch questions for this difficulty level
-  const [questions, questionCount] = await Promise.all([
-    getQuestionsByDifficulty(level, 50),
-    getQuestionCount({ level, model: "interview" }),
-  ]);
+  // One aggregation: full per-category counts + two sample titles each.
+  const { total: questionCount, groups } = await getCategoryBreakdown("level", level);
 
-  const userFavorites = userId ? await getCachedUserFavorites(userId) : [];
-
-  // Generate structured data
-  const faqSchema = generateFAQSchema(getPublicQuestions(questions));
+  // Structured data. No FAQPage here: this hub lists categories and question
+  // titles but shows no answers, and FAQ markup must match visible content.
   const breadcrumbItems = [
     { name: "Home", url: absoluteUrl("/") },
     { name: "Interview", url: absoluteUrl("/interview") },
@@ -76,28 +73,9 @@ const DifficultyHubPage = async ({
 
   const capitalizedLevel = level.charAt(0).toUpperCase() + level.slice(1);
 
-  // Group questions by category
-  // Keyed by canonical slug so links resolve (e.g. DB "Node.js" -> /node);
-  // categories without a page are skipped instead of linking to a 404.
-  const questionsByCategory = questions.reduce((acc: any, question: any) => {
-    const info = findCategoryByDbValue("language", question.category);
-    if (!info) return acc;
-    if (!acc[info.slug]) {
-      acc[info.slug] = { name: info.name, questions: [] };
-    }
-    acc[info.slug].questions.push(question);
-    return acc;
-  }, {});
-
   return (
     <>
       {/* JSON-LD Structured Data */}
-      {faqSchema.mainEntity.length > 0 && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={generateJSONLD(faqSchema)}
-        />
-      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={generateJSONLD(breadcrumbSchema)}
@@ -182,23 +160,22 @@ const DifficultyHubPage = async ({
               Browse {capitalizedLevel} Questions by Category
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Object.entries(questionsByCategory).map(([slug, group]: [string, any]) => {
-                const category = group.name;
-                const categoryQuestions = group.questions;
-                const count = categoryQuestions.length;
+              {/* Groups are keyed by canonical slug (DB "Node.js" -> /node); stored
+                  categories without a page get no card instead of a 404 link. */}
+              {groups.map((group) => {
                 return (
                   <Link
-                    key={slug}
-                    href={`/interview/language-specific/${slug}/${level}`}
+                    key={group.slug}
+                    href={`/interview/language-specific/${group.slug}/${level}`}
                   >
                     <Card className="hover:shadow-xl transition-all duration-300 h-full cursor-pointer">
                       <CardHeader>
-                        <CardTitle className="text-xl">{category}</CardTitle>
-                        <CardDescription>{count} {level} questions</CardDescription>
+                        <CardTitle className="text-xl">{group.name}</CardTitle>
+                        <CardDescription>{group.count} {level} questions</CardDescription>
                       </CardHeader>
                       <CardContent>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {categoryQuestions.slice(0, 2).map((q: any) => q.question).join(", ").substring(0, 100)}...
+                          {group.sampleQuestions.join(", ").substring(0, 100)}...
                         </p>
                       </CardContent>
                     </Card>

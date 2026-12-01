@@ -16,17 +16,17 @@ function list(items: string[]) {
 
 const topics = list(tech.map((t) => t.title));
 const runLanguages = list(Object.keys(LANGUAGE_VERSIONS).map((k) => LANGUAGE_LABELS[k] ?? k));
-const liveRoles = list(professions.filter((p) => p.questions > 0).map((p) => p.title));
+const liveRoles = list(professions.filter((p) => p.launched).map((p) => p.title));
 const upcomingRoles = list(
   professions
-    .filter((p) => p.questions <= 0)
+    .filter((p) => !p.launched)
     .slice(0, 3)
     .map((p) => p.title)
 );
 
 /**
  * Answers reflect current app behavior:
- * - guests: first 5 questions per topic, first 6 coding challenges
+ * - guests: first 8 questions per topic, first 6 coding challenges
  * - free account: full question library + all challenges + 5 AI credits
  * - AI interview / job prep: 5 credits per session
  */
@@ -37,7 +37,7 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: "Can I practice interview questions without signing up?",
-    a: "Yes. Without an account you can preview the first 5 questions in every topic and the first 6 coding challenges. Creating a free account unlocks all questions and challenges.",
+    a: "Yes. Without an account you can preview the first 8 questions in every topic and the first 6 coding challenges. Creating a free account unlocks all questions and challenges.",
   },
   {
     q: "Which programming languages and technologies are supported?",
