@@ -79,7 +79,7 @@ export default function FreeToolsSection() {
                 loop to rendering, routing, and version control — with answers and code examples.
               </p>
 
-              <ul className="relative mt-8 grid grid-cols-3 gap-2.5 sm:grid-cols-5" aria-label="Available technologies">
+              <ul className="relative mt-8 grid grid-cols-3 gap-2.5 sm:grid-cols-6" aria-label="Available technologies">
                 {tech.map((t) => (
                   <li
                     key={t.category}

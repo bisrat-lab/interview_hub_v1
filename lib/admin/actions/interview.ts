@@ -1,6 +1,8 @@
 "use server";
+import { revalidateTag } from "next/cache";
 import InterviewQuestion from "@/lib/models/InterviewQuestion.model";
 import { createQuestionAsAdmin } from "@/lib/admin/createQuestion";
+import { LANGUAGE_QUESTION_COUNTS_TAG } from "@/lib/data/seo-fetchers";
 import { CreateInterviewParams } from "@/types";
 
 /**
@@ -9,5 +11,8 @@ import { CreateInterviewParams } from "@/types";
  * verified admin session.
  */
 export const createInterview = async (params: CreateInterviewParams) => {
-  return createQuestionAsAdmin(InterviewQuestion, params);
+  const result = await createQuestionAsAdmin(InterviewQuestion, params);
+  // Homepage technology availability refreshes now, not in up to an hour.
+  if (result.success) revalidateTag(LANGUAGE_QUESTION_COUNTS_TAG);
+  return result;
 };

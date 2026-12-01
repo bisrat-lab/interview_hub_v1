@@ -159,7 +159,24 @@ export interface CategoryBreakdown {
  * Question count per language page slug, merging legacy stored values
  * (e.g. "Node.js" into node). Stored categories with no page are skipped.
  */
-export const getLanguageQuestionCounts = cache(async (): Promise<Record<string, number>> => {
+export const getLanguageQuestionCounts = cache(() => aggregateLanguageQuestionCounts());
+
+/**
+ * Same counts as getLanguageQuestionCounts, held in the Next data cache for an
+ * hour so the dynamically rendered homepage runs one aggregate per hour, not
+ * per request. Creating a language question through the admin action
+ * invalidates LANGUAGE_QUESTION_COUNTS_TAG; other writes show within the hour.
+ */
+export const LANGUAGE_QUESTION_COUNTS_TAG = "language-question-counts";
+
+export const getCachedLanguageQuestionCounts = cache(
+  unstable_cache(aggregateLanguageQuestionCounts, ["language-question-counts-v1"], {
+    revalidate: 3600,
+    tags: [LANGUAGE_QUESTION_COUNTS_TAG],
+  })
+);
+
+async function aggregateLanguageQuestionCounts(): Promise<Record<string, number>> {
   await connectToDatabase();
   const rows: Array<{ _id: string | null; count: number }> = await InterviewQuestion.aggregate([
     { $group: { _id: "$category", count: { $sum: 1 } } },
@@ -170,7 +187,7 @@ export const getLanguageQuestionCounts = cache(async (): Promise<Record<string, 
     if (category) counts[category.slug] = (counts[category.slug] ?? 0) + row.count;
   }
   return counts;
-});
+}
 
 /** Per stored role category: total questions and counts per lowercased level. */
 export type RoleQuestionStats = Record<string, { total: number; levels: Record<string, number> }>;
@@ -181,12 +198,20 @@ export type RoleQuestionStats = Record<string, { total: number; levels: Record<s
  * lists `{ category: dbCategory }`, so a card's count always equals the number
  * of questions its page shows. Counts only: no question or answer content.
  *
- * The browse page renders dynamically (the layout reads auth), so the result
- * is also kept in the Next data cache for an hour: one aggregate per hour,
- * not per request. New questions show up within the hour.
+ * Used by the browse page and the homepage role cards. Both render
+ * dynamically (the layout reads auth), so the result is also kept in the Next
+ * data cache for an hour: one aggregate per hour, not per request. Creating a
+ * role question through the admin action invalidates ROLE_QUESTION_STATS_TAG,
+ * so admin-published questions show up immediately; anything written outside
+ * the app (scripts, direct DB edits) shows up within the hour.
  */
+export const ROLE_QUESTION_STATS_TAG = "role-question-stats";
+
 export const getRoleQuestionStats = cache(
-  unstable_cache(aggregateRoleQuestionStats, ["role-question-stats-v1"], { revalidate: 3600 })
+  unstable_cache(aggregateRoleQuestionStats, ["role-question-stats-v1"], {
+    revalidate: 3600,
+    tags: [ROLE_QUESTION_STATS_TAG],
+  })
 );
 
 async function aggregateRoleQuestionStats(): Promise<RoleQuestionStats> {
