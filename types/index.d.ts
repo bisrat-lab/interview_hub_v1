@@ -14,6 +14,7 @@ export interface InterviewQuestion {
     createdAt?: Date; // Timestamp when the question was created
     updatedAt?: Date; // Timestamp when the question was last updated
     isLocked?: boolean; // Set server-side when the viewer may not see the answer (answer fields are stripped)
+    quickAnswerPreview?: boolean; // Set server-side (with isLocked) when only the reviewed quickAnswer is public (SEO Phase 2A pilot)
 
     // Structured content (contentVersion 2). All optional; legacy documents omit them.
     // See lib/interview/questionContent.ts for rendering rules.

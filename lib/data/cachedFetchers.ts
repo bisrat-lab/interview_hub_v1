@@ -10,6 +10,12 @@ import {
   type QuestionModelKind,
 } from "@/lib/data/questionQuery";
 import type { InterviewQuestion as InterviewQuestionData } from "@/types";
+import {
+  NO_QUICK_ANSWER_PREVIEWS,
+  getPilotCandidateIds,
+  selectGuestQuickAnswerPreviews,
+  type GuestQuickAnswerPreviews,
+} from "@/lib/access/quickAnswerPreview";
 
 /**
  * The filter that defines a category's full question list (its main page).
@@ -90,6 +96,35 @@ export const getCachedGuestPublicQuestionIds = cache(
     return selectGuestPublicQuestionIds(
       rows.map((row) => ({ _id: String(row._id), level: row.level })),
       model
+    );
+  }
+);
+
+/**
+ * The category's guest quick-answer previews (SEO Phase 2A pilot; see
+ * lib/access/quickAnswerPreview.ts). One canonical set per category, shared by
+ * every route that redacts against it. No database read at all when the pilot
+ * is off or has no scope for this category; otherwise only the allowlisted
+ * IDs are read, inside the same category filter as the main page.
+ */
+export const getCachedGuestQuickAnswerPreviews = cache(
+  async (model: QuestionModelKind, dbCategory: string): Promise<GuestQuickAnswerPreviews> => {
+    const candidateIds = getPilotCandidateIds(model, dbCategory);
+    if (candidateIds.length === 0) return NO_QUICK_ANSWER_PREVIEWS;
+
+    const fullyPublicIds = await getCachedGuestPublicQuestionIds(model, dbCategory);
+    await connectToDatabase();
+    const filter = { ...categoryListFilter(model, dbCategory), _id: { $in: candidateIds } };
+    const projection = { _id: 1, level: 1, quickAnswer: 1 } as const;
+    const rows: Array<{ _id: unknown; level?: unknown; quickAnswer?: unknown }> =
+      model === "profession"
+        ? await ProfessionQuestion.find(filter, projection).lean()
+        : await InterviewQuestion.find(filter, projection).lean();
+    return selectGuestQuickAnswerPreviews(
+      rows.map((row) => ({ _id: String(row._id), level: row.level, quickAnswer: row.quickAnswer })),
+      model,
+      dbCategory,
+      { fullyPublicIds }
     );
   }
 );

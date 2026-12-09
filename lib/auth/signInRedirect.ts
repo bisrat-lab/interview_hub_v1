@@ -7,6 +7,8 @@
  * Clerk's configured fallback redirect.
  */
 export const SIGN_IN_URL = process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL || "/sign-in";
+/** Clerk sign-up page; accepts the same `redirect_url` param (pass it as buildSignInHref's second argument). */
+export const SIGN_UP_URL = process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL || "/sign-up";
 
 export function isSafeInternalPath(path: string | null | undefined): path is string {
   if (!path || typeof path !== "string") return false;

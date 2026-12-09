@@ -7,10 +7,19 @@ import type { Metadata } from "next";
 import { redactQuestionsForViewer } from "@/lib/interview/redaction";
 import {
   getCachedGuestPublicQuestionIds,
+  getCachedGuestQuickAnswerPreviews,
   getCachedInterviewQuestionsByCategory,
   getCachedUserFavorites,
 } from "@/lib/data/cachedFetchers";
-import { LANGUAGE_CATEGORIES, resolveCategoryOrNotFound } from "@/lib/seo/categories";
+import {
+  DIFFICULTY_LEVELS,
+  LANGUAGE_CATEGORIES,
+  categoryBasePath,
+  resolveCategoryOrNotFound,
+} from "@/lib/seo/categories";
+import CategoryLevelLinks from "@/components/question/CategoryLevelLinks";
+import { buildCategoryLevelLinks } from "@/lib/interview/levelLinks";
+import { NO_QUICK_ANSWER_PREVIEWS } from "@/lib/access/quickAnswerPreview";
 import { generateCategoryHubMetadata } from "@/lib/seo/metadata-generator";
 
 // Revalidate this page every hour (3600 seconds)
@@ -45,10 +54,13 @@ const InterviewCategoryPage = async ({
   const { userId } = await auth();
 
   // Cached fetchers: the question list is shared with generateMetadata.
-  const [filteredQuestions, publicIds, userFavorites] = await Promise.all([
+  const [filteredQuestions, publicIds, previews, userFavorites] = await Promise.all([
     getCachedInterviewQuestionsByCategory(category.dbCategory),
     // The category-wide guest set, shared with the filter pages.
     getCachedGuestPublicQuestionIds("interview", category.dbCategory),
+    // Quick-answer pilot previews: same canonical set as the filter pages.
+    // (Signed-in users get everything, so skip the read for them.)
+    userId ? undefined : getCachedGuestQuickAnswerPreviews("interview", category.dbCategory),
     userId ? getCachedUserFavorites(userId) : Promise.resolve([]),
   ]);
 
@@ -68,8 +80,20 @@ const InterviewCategoryPage = async ({
         {category.name} Interview Questions
       </h1>
 
+      {/* Level pages are the canonical server-rendered home of approved quick
+          answers; the hub links to them rather than widening its own window. */}
+      <CategoryLevelLinks
+        categoryName={category.name}
+        links={buildCategoryLevelLinks(
+          filteredQuestions,
+          previews ?? NO_QUICK_ANSWER_PREVIEWS,
+          `${categoryBasePath("language")}/${category.slug}`,
+          DIFFICULTY_LEVELS
+        )}
+      />
+
       <InterviewList
-        InterviewData={redactQuestionsForViewer(filteredQuestions, Boolean(userId), publicIds)}
+        InterviewData={redactQuestionsForViewer(filteredQuestions, Boolean(userId), publicIds, previews)}
         category={category.slug}
         userFavorites={userFavorites}
       />

@@ -157,7 +157,10 @@ function analyzeQuestionPayload(html) {
       "codeLanguage", "codeExplanation", "realWorldExample"];
     const LIST_KEYS = ["commonMistakes", "followUpQuestions", "references"];
     const hasList = (key) => new RegExp(`"${key}":\\[(?!\\])`).test(objectText);
-    if (STRING_KEYS.some(hasContent) || LIST_KEYS.some(hasList)) {
+    // SEO Phase 2A quick-answer previews may carry quickAnswer, and nothing else.
+    const isPreview = objectText.includes('"quickAnswerPreview":true');
+    const stringKeys = isPreview ? STRING_KEYS.filter((k) => k !== "quickAnswer") : STRING_KEYS;
+    if (stringKeys.some(hasContent) || LIST_KEYS.some(hasList)) {
       lockedWithContent++;
     }
   }
@@ -182,7 +185,20 @@ function analyzeQuestionPayload(html) {
     if (!objectText.includes('"isLocked":true') && /"answer":"[^"]/.test(objectText)) unlockedIds.add(m[1]);
   });
 
-  return { totalAnswers: answers.length, nonEmptyAnswers, locked, lockedWithContent, faqQuestions, unlockedIds };
+  // Quick-answer previews: id -> keys present in the serialized object.
+  const previews = new Map();
+  for (const m of flight.matchAll(/"quickAnswerPreview":true/g)) {
+    const start = flight.lastIndexOf('{"_id"', m.index);
+    const end = flight.indexOf('"isLocked":true', m.index);
+    const objectText = flight.slice(start, end === -1 ? undefined : end + '"isLocked":true'.length);
+    const id = (objectText.match(/^\{"_id":"([0-9a-f]{24})"/) || [])[1];
+    const keys = [...objectText.matchAll(/[{,]"(\w+)":/g)].map((k) => k[1]);
+    if (id) previews.set(id, keys);
+  }
+
+  const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+
+  return { totalAnswers: answers.length, nonEmptyAnswers, locked, lockedWithContent, faqQuestions, unlockedIds, previews, jsonLd };
 }
 
 // ---------------------------------------------------------------------------
@@ -280,8 +296,13 @@ async function main() {
     "/interview/language-specific/javascript",
     "/interview/language-specific/javascript/easy",
     "/interview/language-specific/react",
+    // Newly in the sitemap (SEO Phase 0); stored under the legacy "Node.js" value.
+    "/interview/language-specific/node",
+    "/interview/language-specific/node/medium",
+    "/interview/language-specific/next",
     "/interview/by-profession/frontend",
     "/interview/by-profession/frontend/senior",
+    "/interview/by-profession/backend",
     "/interview/difficulty/easy",
     "/interview/type/technical",
   ];
@@ -323,6 +344,101 @@ async function main() {
       record(extra.length === 0, `${main}/${f}: unlocks only the category's public IDs`, extra.length ? `extra=${extra.join(",")}` : "");
     }
     record(union.size === publicIds.size, `${main}: all routes together expose the same public set`, `union=${union.size} public=${publicIds.size}`);
+  }
+
+  // 5c. Quick-answer previews (lib/access/quickAnswerPreview.ts): Phase 2A
+  // pilot (Next.js Medium) + Phase 2C-1 scopes (JS/TS/Python/Node Medium,
+  // pending editorial approval, so 0 previews). Expected counts can be
+  // overridden for verification builds, e.g. after approving a scope or with
+  // QUICK_ANSWER_PREVIEW_DISABLED_SCOPES set on the server:
+  //   EXPECT_PREVIEWS="javascript/medium=8,next/medium=0"
+  console.log("\n5c) Quick-answer previews (Next.js Medium pilot + Phase 2C-1 scopes)");
+  {
+    const PREVIEW_KEYS = ["_id", "question", "category", "level", "type", "likes", "quickAnswer", "answer", "quickAnswerPreview", "isLocked"];
+    const LS = "/interview/language-specific";
+    const expected = {
+      "next/medium": 8,
+      "react/medium": 0,
+      "javascript/medium": 0, // Phase 2C-1: pending approval
+      "typescript/medium": 0, // Phase 2C-1: pending approval
+      "python/medium": 0, // Phase 2C-1: pending approval
+      "node/medium": 0, // Phase 2C-1: pending approval
+    };
+    for (const pair of (process.env.EXPECT_PREVIEWS || "").split(",").map((s) => s.trim()).filter(Boolean)) {
+      const [key, n] = pair.split("=");
+      expected[key.trim()] = Number(n);
+    }
+    console.log(`   expected previews: ${Object.entries(expected).map(([k, n]) => `${k}=${n}`).join(" ")}`);
+
+    const categories = [...new Set(Object.keys(expected).map((k) => k.split("/")[0]))];
+    // Type filter segments are limited to lib/seo/categories.ts QUESTION_TYPES (technical, behavioral).
+    const extra = [`${LS}/next/technical`, `${LS}/next/easy`, `${LS}/javascript/technical`, `${LS}/python/hard`, `${LS}/node/technical`];
+    const paths = [...Object.keys(expected).map((k) => `${LS}/${k}`), ...categories.map((c) => `${LS}/${c}`), ...extra];
+    const pages = {};
+    for (const path of paths) {
+      const [browser, bot] = [await request(path, { ua: BROWSER }), await request(path, { ua: GOOGLEBOT })];
+      if (browser.status !== 200 || bot.status !== 200) {
+        record(false, `${path} loads`, `status ${browser.status}/${bot.status}`);
+        continue;
+      }
+      const a = analyzeQuestionPayload(browser.text);
+      const b = analyzeQuestionPayload(bot.text);
+      pages[path] = { a, html: browser.text };
+      record(a.previews.size <= GUEST_FREE_QUESTION_COUNT, `${path}: <= ${GUEST_FREE_QUESTION_COUNT} quick-answer previews`, `previews=${a.previews.size}`);
+      record(
+        // Only allow-listed keys (likes is absent on documents without it); quickAnswer + flags required.
+        [...a.previews.values()].every((keys) => keys.every((k) => PREVIEW_KEYS.includes(k)) &&
+          ["_id", "question", "quickAnswer", "quickAnswerPreview", "isLocked"].every((k) => keys.includes(k))),
+        `${path}: preview objects carry only title/metadata + quickAnswer`
+      );
+      record(a.lockedWithContent === 0, `${path}: locked/preview objects carry no protected fields`);
+      record(
+        JSON.stringify([...a.previews.keys()].sort()) === JSON.stringify([...b.previews.keys()].sort()) &&
+          JSON.stringify([...a.unlockedIds].sort()) === JSON.stringify([...b.unlockedIds].sort()),
+        `${path}: spoofed Googlebot gets exactly the guest access`,
+        `guest=${a.previews.size}/${a.unlockedIds.size} bot=${b.previews.size}/${b.unlockedIds.size}`
+      );
+      record(!/"quickAnswerPreview"/.test(a.jsonLd) && !/detailedExplanation|codeExample/.test(a.jsonLd), `${path}: JSON-LD has no preview/protected fields`);
+    }
+
+    for (const [key, n] of Object.entries(expected)) {
+      const levelPath = `${LS}/${key}`;
+      const page = pages[levelPath];
+      if (!page) continue;
+      const ids = [...page.a.previews.keys()].sort();
+      const sections = (page.html.match(/Quick interview answer/g) || []).length;
+      record(ids.length === n, `${levelPath}: ${n} quick-answer previews`, `previews=${ids.length}`);
+      // Medium pages hold no fully free questions, so every quick-answer section is a preview.
+      record(sections === n, `${levelPath}: ${n} quick answers in server HTML`, `sections=${sections}`);
+      record(page.a.faqQuestions === 0, `${levelPath}: no FAQPage built from previews`, `faq=${page.a.faqQuestions}`);
+      record(/Full explanation available with a free account/.test(page.html) === n > 0, `${levelPath}: free-account note ${n > 0 ? "rendered" : "absent"}`);
+      // The category hub and its other routes share the one canonical set.
+      const category = key.split("/")[0];
+      const hub = pages[`${LS}/${category}`];
+      if (hub) {
+        record(JSON.stringify([...hub.a.previews.keys()].sort()) === JSON.stringify(ids), `${LS}/${category}: same canonical preview set as ${key}`);
+        record(new RegExp(`href="${levelPath}"`).test(hub.html), `${LS}/${category}: links to ${levelPath}`);
+        record(/free quick answers/.test(hub.html) === n > 0, `${LS}/${category}: level-link badge ${n > 0 ? "shown" : "absent"}`);
+      }
+      for (const path of extra.filter((p) => p.startsWith(`${LS}/${category}/`))) {
+        if (!pages[path]) continue;
+        const other = [...pages[path].a.previews.keys()];
+        record(other.every((id) => ids.includes(id)), `${path}: previews are a subset of the canonical set`, `previews=${other.length}`);
+      }
+    }
+
+    if (USER_COOKIE) {
+      for (const [key, n] of Object.entries(expected)) {
+        if (n === 0) continue;
+        const path = `${LS}/${key}`;
+        const r = await request(path, { cookie: USER_COOKIE });
+        const a = analyzeQuestionPayload(r.text);
+        record(r.status === 200 && a.locked === 0 && a.previews.size === 0 && /"detailedExplanation":"[^$]/.test(decodeFlight(r.text)),
+          `signed-in ${path}: full answers, nothing locked`, `status ${r.status} locked=${a.locked}`);
+      }
+    } else {
+      skip("signed-in quick-answer pages", "USER_COOKIE not set");
+    }
   }
 
   // 6. Direct server-action invocation (anonymous + spoofed crawler).
@@ -368,6 +484,29 @@ async function main() {
       ["getPrimaryEditorialSolution", ["fibonacci-number", "javascript"], "/code-challenge", guardMessage(/Sign in to view the editorial/)],
       ["getPrimaryEditorialSolution", [{ $ne: null }, "javascript"], "/code-challenge", guardMessage(/Invalid request/)],
     ];
+    // Likes are bundled into public question pages. The action throws
+    // "User not authenticated" before any write; production masks the message,
+    // so assert an error response (5xx + RSC error row) and no success payload.
+    const authError = () => (r) => r.status >= 500 && /\n1:E\{/.test(r.text) && !/"success":true/.test(r.text);
+    for (const name of ["updateLike", "updateRoleLike"]) {
+      if (ids[name]) actionCases.push([name, [FAKE_OBJECT_ID], "/interview/language-specific/javascript/easy", authError()]);
+      else skip(`anonymous ${name}`, `action ID not found in ${NEXT_DIR}`);
+    }
+    // AI-credit and account actions. Each checks the session before any credit
+    // lookup, OpenAI call or write; on their owning (protected) routes the
+    // middleware also answers 401 first. getUserCreditsAction is bundled on
+    // public pages, so its in-action guard is exercised directly via "/".
+    const creditCases = [
+      ["generateJobPrep", [{ jobDescription: "probe", jobRole: "probe", yearsOfExperience: 1 }], "/ai/job-prep/history", rejected()],
+      ["deleteJobPrepSession", [FAKE_OBJECT_ID], "/ai/job-prep/history", rejected()],
+      ["getBillingDataAction", [], "/billing", rejected()],
+      ["deleteResume", [FAKE_OBJECT_ID], "/profile/resumes", rejected()],
+      ["getUserCreditsAction", [], "/", guardMessage(/must be logged in/)],
+    ];
+    for (const c of creditCases) {
+      if (ids[c[0]]) actionCases.push(c);
+      else skip(`anonymous ${c[0]}`, `action ID not found in ${NEXT_DIR}`);
+    }
     for (const [name, actionArgs, path, check] of actionCases) {
       for (const [label, ua] of [["anonymous", BROWSER], ["fake Googlebot", GOOGLEBOT]]) {
         const r = await request(path, {

@@ -68,12 +68,21 @@ console.log("\n## robots.txt");
   check("robots.txt 200", status === 200, `got ${status}`);
   check("Sitemap line on www host", text.includes(`Sitemap: ${CANONICAL_HOST}/sitemap.xml`));
   check("no non-www host in robots.txt", !/https:\/\/devvlt\.com/.test(text));
-  // AI policy must be exactly as before Phase 1.
-  for (const bot of ["GPTBot", "ChatGPT-User", "Google-Extended", "CCBot", "anthropic-ai", "Claude-Web"]) {
-    const re = new RegExp(`User-Agent: ${bot}\\nDisallow: /\\n`, "i");
-    check(`AI policy unchanged: ${bot} Disallow: /`, re.test(text));
-  }
+  // Crawler policy (SEO Phase 0, 2026-12-02; see lib/seo/robotsPolicy.ts).
   const groups = text.split(/\n\s*\n/);
+  const groupOf = (bot) =>
+    groups.find((g) => new RegExp(`^User-Agent: ${bot.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "im").test(g)) || "";
+  // Training crawlers / tokens: Disallow: / site-wide.
+  for (const bot of ["GPTBot", "ClaudeBot", "CCBot", "Google-Extended"]) {
+    check(`training agent ${bot} Disallow: /`, /^Disallow: \/$/m.test(groupOf(bot)));
+  }
+  // Search and user-requested fetchers: allowed, private paths still disallowed.
+  for (const bot of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot"]) {
+    const g = groupOf(bot);
+    check(`search agent ${bot} allowed on /`, /^Allow: \/$/m.test(g) && !/^Disallow: \/$/m.test(g));
+    check(`search agent ${bot} disallows /admin and /api`, /^Disallow: \/admin$/m.test(g) && /^Disallow: \/api$/m.test(g));
+  }
+  check("retired anthropic-ai / Claude-Web groups removed", !/User-Agent: (anthropic-ai|Claude-Web)/i.test(text));
   const star = groups.find((g) => /User-Agent: \*/i.test(g)) || "";
   for (const p of ["/admin", "/api", "/hub", "/ai", "/profile", "/billing", "/sign-in", "/sign-up", "/interview/by-profession/new"]) {
     check(`* disallows ${p}`, new RegExp(`Disallow: ${p.replace(/\//g, "\\/")}\\n`).test(star + "\n"));
@@ -178,17 +187,18 @@ for (const [from, to] of [
 }
 
 // ---------------------------- valid-but-empty / thin pages: 200 + noindex,follow
+// Fixtures must be genuinely below MIN_INDEXABLE_QUESTIONS (5). Verified
+// 2026-12-02 (read-only counts): git/hard 3; type/behavioral 1;
+// html/behavioral, mobile and data-analytics 0. next, angular, sql and backend were
+// thin when this list was written; they now hold 50 questions each and are
+// asserted as indexable content pages below instead.
 console.log("\n## valid but empty/thin pages: 200, noindex, not in sitemap");
 for (const path of [
-  "/interview/language-specific/next",
   "/interview/language-specific/data-analytics",
   "/interview/language-specific/git/hard",
   "/interview/language-specific/html/behavioral",
-  "/interview/by-profession/backend",
   "/interview/by-profession/mobile/senior",
   "/interview/by-profession/data-analytics",
-  "/interview/language-specific/angular",
-  "/interview/language-specific/sql",
   "/interview/type/behavioral",
 ]) {
   const r = await get(path);
@@ -197,6 +207,89 @@ for (const path of [
   check(`${path} 200 noindex,follow`, r.status === 200 && robots.length === 1 && robots[0] === "noindex, follow", `status ${r.status}, robots=${robots.join("|")}`);
   check(`${path} not in sitemap`, !locs.includes(CANONICAL_HOST + path));
   check(`${path} no empty FAQPage JSON-LD`, ld === 0);
+}
+
+// ------------------- content pages that graduated from thin: indexable + real content
+// Not just "index, follow": the guest HTML must carry readable answers, so an
+// accidental noindex OR an accidental gate that strips all answers both fail.
+console.log("\n## indexable content pages (formerly thin): 200, index, in sitemap, answers visible");
+for (const path of [
+  "/interview/language-specific/next",
+  "/interview/language-specific/angular",
+  "/interview/language-specific/sql",
+  "/interview/by-profession/backend",
+]) {
+  const r = await get(path);
+  const robots = metaContent(r.text, "robots");
+  const articles = (r.text.match(/<article\b/g) || []).length;
+  const answers = (r.text.match(/Quick interview answer/g) || []).length;
+  const emptyFaq = (r.text.match(/"@type":"FAQPage","mainEntity":\[\]/g) || []).length;
+  check(`${path} 200 index,follow`, r.status === 200 && robots.length === 1 && robots[0] === "index, follow", `status ${r.status}, robots=${robots.join("|")}`);
+  check(`${path} self-canonical`, canonicalOf(r.text) === CANONICAL_HOST + path, `canonical=${canonicalOf(r.text)}`);
+  check(`${path} in sitemap`, locs.includes(CANONICAL_HOST + path));
+  check(`${path} >= 5 questions rendered`, articles >= 5, `articles=${articles}`);
+  check(`${path} guest sees free answers`, answers >= 1, `quick answers=${answers}`);
+  check(`${path} no empty FAQPage JSON-LD`, emptyFaq === 0);
+}
+
+// ------------------------------------------- SEO Phase 2A quick-answer pilot
+// Phase 2C-1 scopes (JS/TS/Python/Node Medium) are pending editorial approval,
+// so they expect 0. Override for verification builds:
+//   EXPECT_PREVIEWS="javascript/medium=8,next/medium=0"
+console.log("\n## quick-answer preview pages (Phase 2A pilot + Phase 2C-1 scopes)");
+const PREVIEW_EXPECTED = {
+  "next/medium": 8,
+  "react/medium": 0,
+  "javascript/medium": 0,
+  "typescript/medium": 0,
+  "python/medium": 0,
+  "node/medium": 0,
+};
+for (const pair of (process.env.EXPECT_PREVIEWS || "").split(",").map((s) => s.trim()).filter(Boolean)) {
+  const [key, n] = pair.split("=");
+  PREVIEW_EXPECTED[key.trim()] = Number(n);
+}
+for (const [path, expectedPreviews] of Object.entries(PREVIEW_EXPECTED).map(([k, n]) => [`/interview/language-specific/${k}`, n])) {
+  const r = await get(path);
+  const robots = metaContent(r.text, "robots");
+  const description = metaContent(r.text, "description")[0] || "";
+  const h1s = (r.text.match(/<h1\b/g) || []).length;
+  const quick = (r.text.match(/Quick interview answer/g) || []).length;
+  const note = (r.text.match(/Full explanation available with a free account/g) || []).length;
+  check(`${path} 200`, r.status === 200, `status ${r.status}`);
+  check(`${path} one robots meta (indexability gate unchanged)`, robots.length === 1, `robots=${robots.join("|")}`);
+  check(`${path} self-canonical`, canonicalOf(r.text) === CANONICAL_HOST + path, `canonical=${canonicalOf(r.text)}`);
+  check(`${path} single h1`, h1s === 1, `h1=${h1s}`);
+  check(`${path} BreadcrumbList JSON-LD`, /"@type":"BreadcrumbList"/.test(r.text));
+  check(`${path} no FAQPage from previews`, !/"@type":"FAQPage"/.test(r.text) || expectedPreviews === 0);
+  check(`${path} ${expectedPreviews} quick answers in server HTML`, quick === expectedPreviews && note === expectedPreviews, `quick=${quick} note=${note}`);
+  check(
+    `${path} description matches guest access`,
+    expectedPreviews > 0
+      ? description.includes(`Read ${expectedPreviews} quick answers free`)
+      : description.includes("Get detailed answers") && !description.includes("quick answers free"),
+    description
+  );
+}
+
+// Category hubs link to their level pages (the canonical home of previews).
+console.log("\n## category hub -> level links (Phase 2C-1)");
+for (const slug of [...new Set(Object.keys(PREVIEW_EXPECTED).map((k) => k.split("/")[0]))]) {
+  const hub = `/interview/language-specific/${slug}`;
+  const r = await get(hub);
+  const robots = metaContent(r.text, "robots");
+  check(`${hub} 200`, r.status === 200, `status ${r.status}`);
+  check(`${hub} self-canonical`, canonicalOf(r.text) === CANONICAL_HOST + hub, `canonical=${canonicalOf(r.text)}`);
+  check(`${hub} robots unchanged (index, follow)`, robots.length === 1 && robots[0] === "index, follow", `robots=${robots.join("|")}`);
+  check(`${hub} single h1`, (r.text.match(/<h1\b/g) || []).length === 1);
+  check(`${hub} "Browse by level" nav`, /questions by level"/.test(r.text));
+  for (const level of ["easy", "medium", "hard"]) {
+    const levelPath = `${hub}/${level}`;
+    check(`${hub} links to ${levelPath}`, r.text.includes(`href="${levelPath}"`));
+    if (PREVIEW_EXPECTED[`${slug}/${level}`] !== undefined) {
+      check(`${levelPath} in sitemap`, locs.includes(CANONICAL_HOST + levelPath));
+    }
+  }
 }
 
 // ------------------------------------------- previously valuable URLs preserved

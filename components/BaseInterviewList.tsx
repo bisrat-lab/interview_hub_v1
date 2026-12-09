@@ -36,6 +36,12 @@ interface BaseInterviewListProps {
    * already provides level and type navigation (role-based pages).
    */
   searchOnly?: boolean;
+  /**
+   * Guest first-load window, from the server (getGuestInitialVisibleCount).
+   * Defaults to GUEST_INITIAL_VISIBLE_COUNT. Display only: what a guest may
+   * read was already decided and enforced on the server.
+   */
+  guestInitialVisibleCount?: number;
 }
 
 const PAGE_SIZE = 5;
@@ -105,6 +111,7 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
   cardContext = "language",
   accent = "primary",
   searchOnly = false,
+  guestInitialVisibleCount = GUEST_INITIAL_VISIBLE_COUNT,
 }) => {
   const { user } = useUser();
   const uid = useId();
@@ -178,7 +185,7 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
   // (lib/interview/redaction.ts); here it only sizes the first page.
   const isAuthenticated = !!user;
 
-  const minVisibleForGuests = GUEST_INITIAL_VISIBLE_COUNT;
+  const minVisibleForGuests = guestInitialVisibleCount;
   const actualVisibleItems = !isAuthenticated && visibleItems < minVisibleForGuests
     ? minVisibleForGuests
     : visibleItems;
@@ -289,7 +296,8 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
             // The server decides what is locked (lib/interview/redaction.ts) and
             // strips locked answers before they reach the client. This flag
             // only controls presentation.
-            if (question.isLocked === true) {
+            const isPreview = question.quickAnswerPreview === true;
+            if (question.isLocked === true && !isPreview) {
               return <LockedQuestionCard key={question._id} question={question} />;
             }
 
@@ -305,6 +313,7 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
                 onLike={() => handleLike(question._id)}
                 context={cardContext}
                 accent={accent}
+                quickAnswerPreview={isPreview}
               />
             );
           })
@@ -351,7 +360,8 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
         <div className="mt-8 flex flex-col items-center gap-2">
           <button
             type="button"
-            onClick={() => setVisibleItems((prev) => prev + PAGE_SIZE)}
+            // Grow from what is on screen (a guest may start above visibleItems).
+            onClick={() => setVisibleItems(() => actualVisibleItems + PAGE_SIZE)}
             className={cn(
               "inline-flex h-11 items-center rounded-full border-2 border-border px-6 text-sm font-semibold text-foreground shadow-sm transition-colors duration-200",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { GUEST_INITIAL_VISIBLE_COUNT } from "@/lib/access/freeTier";
+import { NO_QUICK_ANSWER_PREVIEWS, type GuestQuickAnswerPreviews } from "@/lib/access/quickAnswerPreview";
 
 interface AnswerBearingQuestion {
   _id?: unknown;
@@ -9,7 +10,7 @@ interface AnswerBearingQuestion {
   codeExample?: string;
 }
 
-export type ViewerQuestion<T> = T & { isLocked?: boolean };
+export type ViewerQuestion<T> = T & { isLocked?: boolean; quickAnswerPreview?: boolean };
 
 /**
  * Fields a locked question may expose: just enough for the locked preview card
@@ -30,6 +31,32 @@ function toLockedPreview<T extends AnswerBearingQuestion>(question: T): ViewerQu
   }
   // Keep `answer` as an empty string for consumers that expect the key.
   preview.answer = "";
+  preview.isLocked = true;
+  return preview as ViewerQuestion<T>;
+}
+
+/**
+ * Quick-answer preview (SEO Phase 2A pilot): the locked preview plus the one
+ * verified quickAnswer string, and nothing else from the answer. Built from
+ * the allow-list again (never by deleting keys), so detailedExplanation,
+ * codeExample, codeExplanation, realWorldExample, commonMistakes,
+ * followUpQuestions, references, description and the legacy `answer` can
+ * never ride along. `quickAnswer` comes from the fingerprint-verified preview
+ * map, not from the list document. Stays `isLocked: true`: every protected
+ * field is still withheld, and consumers that only know `isLocked` keep
+ * treating it as locked. Key order matters to
+ * scripts/security/phase0-security-check.mjs (`quickAnswerPreview` before
+ * `isLocked`).
+ */
+function toQuickAnswerPreview<T extends AnswerBearingQuestion>(question: T, quickAnswer: string): ViewerQuestion<T> {
+  const source = question as Record<string, unknown>;
+  const preview: Record<string, unknown> = {};
+  for (const key of LOCKED_PREVIEW_KEYS) {
+    if (key in source) preview[key] = source[key];
+  }
+  preview.quickAnswer = quickAnswer;
+  preview.answer = "";
+  preview.quickAnswerPreview = true;
   preview.isLocked = true;
   return preview as ViewerQuestion<T>;
 }
@@ -55,16 +82,42 @@ function isPublic(question: AnswerBearingQuestion, ids: ReadonlySet<string>): bo
  * questions it happens to contain and never unlocks new ones. Everything
  * else keeps only its title/metadata (for the "locked" preview), has every
  * answer-content field removed, and is flagged `isLocked`.
+ *
+ * `previews` (SEO Phase 2A pilot, getCachedGuestQuickAnswerPreviews) lets a
+ * locked question additionally carry its reviewed quickAnswer. Fully public
+ * questions are never downgraded to a preview. The decision depends only on
+ * sign-in state and question ID — never on the user agent.
  */
 export function redactQuestionsForViewer<T extends AnswerBearingQuestion>(
   questions: T[],
   isSignedIn: boolean,
-  publicIds: GuestPublicIds
+  publicIds: GuestPublicIds,
+  previews: GuestQuickAnswerPreviews = NO_QUICK_ANSWER_PREVIEWS
 ): ViewerQuestion<T>[] {
   if (isSignedIn) return questions;
 
   const ids = toIdSet(publicIds);
-  return questions.map((question) => (isPublic(question, ids) ? question : toLockedPreview(question)));
+  return questions.map((question) => {
+    if (isPublic(question, ids)) return question;
+    const quickAnswer = question._id != null ? previews.get(String(question._id)) : undefined;
+    return quickAnswer ? toQuickAnswerPreview(question, quickAnswer) : toLockedPreview(question);
+  });
+}
+
+/**
+ * How many list entries a guest gets server-rendered on first load: the
+ * usual window, stretched (on pages that opt in) so every quick-answer
+ * preview on the page is in the initial HTML rather than behind "Load more".
+ */
+export function getGuestInitialVisibleCount(
+  questions: ReadonlyArray<{ _id?: unknown }>,
+  previews: GuestQuickAnswerPreviews
+): number {
+  let last = -1;
+  questions.forEach((question, i) => {
+    if (question._id != null && previews.has(String(question._id))) last = i;
+  });
+  return Math.max(GUEST_INITIAL_VISIBLE_COUNT, last + 1);
 }
 
 /**
