@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local content-edit backups (scripts/content/*)
+/backups/
+/.release/
+/devvlt.com-audit/

@@ -108,7 +108,7 @@ function Logo() {
         <Code2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-[1.3rem] font-extrabold tracking-tight text-foreground" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+        <span className="text-[1.3rem] font-extrabold tracking-tight text-foreground" style={{ fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif" }}>
           Dev<span className="text-teal-700 dark:text-teal-300">Vlt</span>
         </span>
         <span className="font-code mt-1 hidden text-[9px] font-medium uppercase tracking-[0.18em] text-muted-foreground xl:block">

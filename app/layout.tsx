@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, Geist, Geist_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ClerkProvider } from "@clerk/nextjs";
-import ChatWidget from "@/components/ChatWidget";
 import Analytics from "@/components/Analytics";
 import { SITE_URL, absoluteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo/site";
 
@@ -15,6 +14,23 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Design-system fonts, self-hosted and preloaded by next/font (previously a
+// render-blocking Google Fonts @import in globals.css). Same families and
+// weights; next/font also adds size-adjusted fallbacks to limit layout shift.
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
 });
 
 // Metadata export (without viewport)
@@ -107,7 +123,7 @@ export default function RootLayout({
       <html lang="en" suppressHydrationWarning>
         <Analytics />
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+          className={`${geistSans.variable} ${geistMono.variable} ${dmSans.variable} ${plexSans.variable} antialiased`}
         >
           <ThemeProvider
             attribute="class"
@@ -117,7 +133,7 @@ export default function RootLayout({
           >
             <div>
               <main>{children}</main>
-              {/* <ChatWidget/> */}
+              {/* <ChatWidget/> (import from @/components/ChatWidget to re-enable) */}
             </div>
           </ThemeProvider>
         </body>

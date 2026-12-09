@@ -22,6 +22,7 @@ import {
 } from "@/lib/interview/questionContent";
 import QuestionMarkdown from "./QuestionMarkdown";
 import QuestionCodeBlock from "./QuestionCodeBlock";
+import QuickAnswerPreviewNote from "./QuickAnswerPreviewNote";
 
 interface QuestionCardProps {
   question: InterviewQuestion;
@@ -35,6 +36,11 @@ interface QuestionCardProps {
   context?: QuestionContext;
   /** Theme accent: primary (emerald, language pages) or secondary (blue, role pages). */
   accent?: "primary" | "secondary";
+  /**
+   * Guest quick-answer preview (SEO Phase 2A pilot): the server sent only the
+   * reviewed quickAnswer. Adds the free-account note under it.
+   */
+  quickAnswerPreview?: boolean;
 }
 
 const ACCENT = {
@@ -102,6 +108,7 @@ export default function QuestionCard({
   onLike,
   context = "language",
   accent = "primary",
+  quickAnswerPreview = false,
 }: QuestionCardProps) {
   const uid = useId();
   const titleId = `${uid}-title`;
@@ -204,7 +211,13 @@ export default function QuestionCard({
                 : cn("border-border", theme.toggleHover)
             )}
           >
-            {isExpanded ? "Hide answer" : "Show answer"}
+            {quickAnswerPreview
+              ? isExpanded
+                ? "Hide quick answer"
+                : "Show quick answer"
+              : isExpanded
+                ? "Hide answer"
+                : "Show answer"}
             <ChevronDown
               aria-hidden="true"
               className={cn(
@@ -265,6 +278,8 @@ export default function QuestionCard({
                   <QuestionMarkdown source={content.primaryAnswer} category={question.category} />
                 </section>
               )}
+
+              {quickAnswerPreview && <QuickAnswerPreviewNote />}
 
               {deeperCollapsible && (
                 <button

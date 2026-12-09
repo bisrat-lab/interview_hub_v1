@@ -4,8 +4,16 @@ import InterviewList from "@/components/InterviewList";
 import { Button } from "@/components/ui/button";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
-import { getPublicQuestions, redactQuestionsForViewer } from "@/lib/interview/redaction";
-import { getCachedGuestPublicQuestionIds, getCachedUserFavorites } from "@/lib/data/cachedFetchers";
+import {
+  getGuestInitialVisibleCount,
+  getPublicQuestions,
+  redactQuestionsForViewer,
+} from "@/lib/interview/redaction";
+import {
+  getCachedGuestPublicQuestionIds,
+  getCachedGuestQuickAnswerPreviews,
+  getCachedUserFavorites,
+} from "@/lib/data/cachedFetchers";
 import { getQuestionsByFilters } from "@/lib/data/seo-fetchers";
 import { generateInterviewMetadata } from "@/lib/seo/metadata-generator";
 import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
@@ -40,14 +48,19 @@ export async function generateMetadata({
   const { category, filter, filterType } = resolveLanguageFilter(p.category, p.filter);
 
   // Same cached read as the page body, so the count is the rendered list length.
-  const questionCount = (await getFilterPageQuestions(category.dbCategory, filter, filterType)).length;
+  const [questions, previews] = await Promise.all([
+    getFilterPageQuestions(category.dbCategory, filter, filterType),
+    getCachedGuestQuickAnswerPreviews("interview", category.dbCategory),
+  ]);
 
   return generateInterviewMetadata({
     category,
     level: filterType === "level" ? filter : undefined,
     type: filterType === "type" ? filter : undefined,
-    questionCount,
+    questionCount: questions.length,
     isLanguage: true,
+    // Metadata is identical for every visitor, so describe what guests get.
+    quickAnswerPreviewCount: countPreviewsOnPage(questions, previews),
   });
 }
 
@@ -55,6 +68,10 @@ export async function generateMetadata({
 function resolveLanguageFilter(categoryParam: string, filterParam: string) {
   const r = resolveFilterPageOrNotFound("language", categoryParam, filterParam);
   return { category: r.category, filter: r.filter, filterType: r.filterKind };
+}
+
+function countPreviewsOnPage(questions: ReadonlyArray<{ _id?: unknown }>, previews: ReadonlyMap<string, string>) {
+  return questions.filter((q) => q._id != null && previews.has(String(q._id))).length;
 }
 
 // One definition of the query for metadata and page, so React cache() dedupes it.
@@ -81,18 +98,23 @@ const LanguageFilterPage = async ({
   const category = categoryInfo.slug;
 
   // Fetch filtered questions and user favorites
-  const [questions, publicIds, userFavorites] = await Promise.all([
+  const [questions, publicIds, previews, userFavorites] = await Promise.all([
     getFilterPageQuestions(categoryInfo.dbCategory, filter, filterType),
     // The category-wide guest set (same as the main category page): this
     // filtered page shows only the public questions it contains and never
     // unlocks a new set of its own.
     getCachedGuestPublicQuestionIds("interview", categoryInfo.dbCategory),
+    // Quick-answer pilot previews: one canonical set per category (never per filter).
+    getCachedGuestQuickAnswerPreviews("interview", categoryInfo.dbCategory),
     userId ? getCachedUserFavorites(userId) : Promise.resolve([]),
   ]);
 
   const questionCount = questions.length;
+  const previewCount = countPreviewsOnPage(questions, previews);
 
-  // Structured data: only category-public answers displayed on this page.
+  // Structured data: only category-public (fully free) answers displayed on
+  // this page. Quick-answer previews are deliberately left out of FAQ markup
+  // in the pilot (see docs/SEO_PHASE2A_HYBRID_PREVIEW_REPORT.md).
   const faqSchema = generateFAQSchema(getPublicQuestions(questions, publicIds));
   const breadcrumbItems = getBreadcrumbItems({
     category: categoryInfo,
@@ -196,13 +218,22 @@ const LanguageFilterPage = async ({
                 </span>
               </div>
             </div>
+
+            {!userId && previewCount > 0 && (
+              <p className="mt-4 text-sm text-muted-foreground">
+                {previewCount} quick interview {previewCount === 1 ? "answer is" : "answers are"} free to read
+                below. Full explanations, code examples, common mistakes, and follow-up questions are available
+                with a free account.
+              </p>
+            )}
           </div>
 
           {/* Question List */}
           <InterviewList
-            InterviewData={redactQuestionsForViewer(questions, Boolean(userId), publicIds)}
+            InterviewData={redactQuestionsForViewer(questions, Boolean(userId), publicIds, previews)}
             category={category}
             userFavorites={userFavorites}
+            guestInitialVisibleCount={getGuestInitialVisibleCount(questions, previews)}
           />
 
           {/* SEO Content: Why These Questions Matter */}

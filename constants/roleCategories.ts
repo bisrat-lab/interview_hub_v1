@@ -148,8 +148,9 @@ export interface RoleConfig extends RoleMetadata {
   featured?: boolean;
   /**
    * Static flag used by the landing and sign-up pages, which render without a
-   * database read. Kept at its previous values; the browse page ignores it and
-   * uses live counts instead.
+   * database read. Must match roles that have published questions (verified
+   * 2026-12-02: frontend, backend, fullstack, sp, mulesoft). The browse page
+   * and the homepage role grid ignore it and use live counts instead.
    */
   launched?: boolean;
 }
@@ -194,6 +195,7 @@ export const ROLE_REGISTRY: RoleConfig[] = [
     aliases: ["back end", "back-end", "server-side developer", "api developer"],
     skills: ["REST APIs", "API design", "GraphQL", "Node.js", "Java", "Python", "SQL", "Databases", "Caching", "Microservices", "Authentication"],
     featured: true,
+    launched: true,
   },
   {
     slug: "fullstack",
@@ -208,6 +210,7 @@ export const ROLE_REGISTRY: RoleConfig[] = [
     aliases: ["full stack", "fullstack", "full-stack engineer", "mern", "mean"],
     skills: ["JavaScript", "TypeScript", "React", "Node.js", "Next.js", "REST APIs", "SQL", "MongoDB", "System design"],
     featured: true,
+    launched: true,
   },
   {
     slug: "software",
@@ -289,7 +292,6 @@ export const ROLE_REGISTRY: RoleConfig[] = [
     aliases: ["data science", "ml scientist"],
     skills: ["Python", "Statistics", "Machine learning", "Pandas", "SQL", "A/B testing", "Data visualization"],
     featured: true,
-    launched: true,
   },
   {
     slug: "cybersecurity",

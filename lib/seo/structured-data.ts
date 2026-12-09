@@ -1,4 +1,13 @@
 import { getStructuredDataAnswer } from "@/lib/interview/questionContent";
+import { SITE_URL } from "@/lib/seo/site";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
+
+/**
+ * Logo for Organization / publisher markup. app/apple-icon.png (180x180,
+ * square PNG) meets Google's 112x112 minimum; icon.png is only 96x96 and
+ * /logo.png does not exist (404).
+ */
+export const SITE_LOGO_URL = `${SITE_URL}/apple-icon.png`;
 
 interface Question {
   _id: string;
@@ -62,9 +71,9 @@ export function generateOrganizationSchema() {
     name: "DevVlt",
     alternateName: "Developer Vault",
     url: "https://www.devvlt.com",
-    logo: "https://www.devvlt.com/icon.png",
+    logo: SITE_LOGO_URL,
     description:
-      "The #1 Developer Interview Vault - Master technical interviews with comprehensive question banks, code challenges, and expert resources.",
+      "Developer interview preparation: master technical interviews with comprehensive question banks, code challenges, and expert resources.",
     sameAs: [
       // Add your social media profiles here when available
       // "https://twitter.com/devvlt",
@@ -74,7 +83,10 @@ export function generateOrganizationSchema() {
 }
 
 /**
- * Generate WebSite Schema with search action
+ * Generate WebSite Schema.
+ * No SearchAction: no route reads a search query from the URL
+ * (/interview?search= ignores the parameter), so the action was invalid.
+ * Re-add it only together with a URL-driven search page.
  */
 export function generateWebSiteSchema() {
   return {
@@ -83,14 +95,6 @@ export function generateWebSiteSchema() {
     name: "DevVlt",
     url: "https://www.devvlt.com",
     description: "Master technical interviews with DevVlt's comprehensive question vault",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: "https://www.devvlt.com/interview?search={search_term_string}",
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 
@@ -146,7 +150,7 @@ export function generateArticleSchema(article: {
       name: "DevVlt",
       logo: {
         "@type": "ImageObject",
-        url: "https://www.devvlt.com/logo.png",
+        url: SITE_LOGO_URL,
       },
     },
     image: article.image,
@@ -158,8 +162,8 @@ export function generateArticleSchema(article: {
  * Helper function to inject JSON-LD script tag
  * Use this in your page components
  */
-export function generateJSONLD(schema: Record<string, any>) {
+export function generateJSONLD(schema: Record<string, unknown>) {
   return {
-    __html: JSON.stringify(schema),
+    __html: serializeJsonLd(schema),
   };
 }

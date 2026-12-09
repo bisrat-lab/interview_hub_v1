@@ -8,12 +8,15 @@ interface InterviewListProps {
   InterviewData: InterviewQuestion[];
   category: string;
   userFavorites: string[];
+  /** Guest first-load window (see BaseInterviewList). */
+  guestInitialVisibleCount?: number;
 }
 
 const InterviewList: React.FC<InterviewListProps> = ({
   InterviewData,
   category,
   userFavorites,
+  guestInitialVisibleCount,
 }) => {
   return (
     <BaseInterviewList
@@ -21,6 +24,7 @@ const InterviewList: React.FC<InterviewListProps> = ({
       category={category}
       userFavorites={userFavorites}
       onLike={updateLike}
+      guestInitialVisibleCount={guestInitialVisibleCount}
       levelOptions={[
         { value: "easy", label: "Easy" },
         { value: "medium", label: "Medium" },

@@ -61,6 +61,16 @@ const CodeChallengePage = async () => {
   return (
     <div className="bg-gray-10 dark:bg-slate-900">
       <div className="py-4 max-w-7xl mx-auto">
+        {/* Server-rendered page heading (the client app below starts at h2). */}
+        <header className="px-2 pt-2 md:px-10 md:pt-6">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+            Coding Challenges: Practice Problems with Test Cases
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm text-gray-600 dark:text-gray-300 sm:text-base">
+            Solve {CodeChallengeData.length} interview-style coding problems and run your solution
+            against test cases in the browser editor.
+          </p>
+        </header>
         <CodeChallenge
           challenges={CodeChallengeData}
           userProgress={userProgress}

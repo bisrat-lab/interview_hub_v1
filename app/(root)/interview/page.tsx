@@ -1,4 +1,5 @@
 import InterviewTypeCard from '@/components/InterviewTypeCard';
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/site";
 import { Metadata } from 'next';
 import React from 'react';
 import { ArrowRight, BookOpen, Code2, Lightbulb, Target, TrendingUp, Zap } from 'lucide-react';
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
     description: "Master interviews with DevVlt's tailored question vault.",
     url: "https://www.devvlt.com/interview",
     type: "website",
+    siteName: "DevVlt",
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "DevVlt" }],
   },
   robots: "index, follow",
   alternates: {

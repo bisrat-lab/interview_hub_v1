@@ -1,4 +1,5 @@
 import { Check, Zap, Sparkles, Crown, CreditCard } from "lucide-react";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/site";
 import CheckoutButton from "@/components/pricing/CheckoutButton";
 import { Metadata } from "next";
 
@@ -15,8 +16,11 @@ export const metadata: Metadata = {
     description: "Affordable plans for every developer. Start free or upgrade for unlimited AI features.",
     url: "https://www.devvlt.com/pricing",
     type: "website",
+    siteName: "DevVlt",
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "DevVlt" }],
   },
   twitter: {
+    images: [DEFAULT_OG_IMAGE],
     card: "summary_large_image",
     title: "Pricing & Plans - AI Interview Prep",
     description: "Affordable plans for every developer. Start free today!",
