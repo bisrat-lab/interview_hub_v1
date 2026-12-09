@@ -1,84 +1,46 @@
 import { MetadataRoute } from "next";
-import { absoluteUrl } from "@/lib/seo/site";
 import {
   DIFFICULTY_LEVELS,
-  EXPERIENCE_LEVELS,
   LANGUAGE_CATEGORIES,
   PROFESSION_CATEGORIES,
   QUESTION_TYPES,
   categoryBasePath,
-  categoryPath,
-  type CategoryKind,
-  type InterviewCategory,
 } from "@/lib/seo/categories";
+import { getQuestionStats, isIndexable, summarize } from "@/lib/seo/indexability";
 import {
-  getQuestionStats,
-  isIndexable,
-  summarize,
-  type QuestionStatRow,
-} from "@/lib/seo/indexability";
+  categoryEntries,
+  dedupeEntries,
+  latestDate as latest,
+  sitemapEntry as entry,
+  type SitemapEntry as Entry,
+} from "@/lib/seo/sitemapEntries";
 
 export const revalidate = 3600; // Revalidate every hour
-
-type Entry = MetadataRoute.Sitemap[number];
 
 /**
  * Rules:
  * - Only canonical URLs on https://www.devvlt.com (no redirects, no noindex pages).
  * - Interview pages are listed only when they meet MIN_INDEXABLE_QUESTIONS,
- *   matching the robots meta each page emits.
+ *   matching the robots meta each page emits. Category matching uses every
+ *   stored value of the category (canonical + legacy, e.g. "Node.js").
  * - `lastModified` is the real latest question/post date. Static pages have
  *   no trustworthy date, so it is omitted rather than set to "now".
  * - `changeFrequency`/`priority` are ignored by Google and are not emitted.
  */
-function entry(path: string, lastModified?: Date | null): Entry {
-  return lastModified ? { url: absoluteUrl(path), lastModified } : { url: absoluteUrl(path) };
-}
 
-function latest(...dates: Array<Date | null | undefined>): Date | null {
-  let result: Date | null = null;
-  for (const d of dates) {
-    if (d && !isNaN(d.getTime()) && (!result || d > result)) result = d;
-  }
-  return result;
-}
-
-function categoryEntries(
-  kind: CategoryKind,
-  categories: InterviewCategory[],
-  rows: QuestionStatRow[]
-): { entries: Entry[]; lastModified: Date | null } {
-  const levels: readonly string[] = kind === "language" ? DIFFICULTY_LEVELS : EXPERIENCE_LEVELS;
-  const entries: Entry[] = [];
-  let sectionLatest: Date | null = null;
-
-  for (const category of categories) {
-    const db = category.dbCategory.toLowerCase();
-    const inCategory = (row: QuestionStatRow) => row.category === db;
-
-    const hub = summarize(rows, inCategory);
-    if (!isIndexable(hub.count)) continue; // filters are subsets, so they are empty too
-    entries.push(entry(categoryPath(kind, category.slug), hub.lastModified));
-    sectionLatest = latest(sectionLatest, hub.lastModified);
-
-    for (const level of levels) {
-      const s = summarize(rows, (r) => inCategory(r) && r.level === level);
-      if (isIndexable(s.count)) entries.push(entry(categoryPath(kind, category.slug, level), s.lastModified));
-    }
-    for (const type of QUESTION_TYPES) {
-      const s = summarize(rows, (r) => inCategory(r) && r.type === type);
-      if (isIndexable(s.count)) entries.push(entry(categoryPath(kind, category.slug, type), s.lastModified));
-    }
-  }
-
-  return { entries, lastModified: sectionLatest };
+type DateLike = Date | string | number | null | undefined;
+interface BlogSitemapRow {
+  slug?: unknown;
+  updatedAt?: DateLike;
+  createdAt?: DateLike;
+  date?: DateLike;
 }
 
 async function blogEntries(): Promise<{ entries: Entry[]; lastModified: Date | null }> {
   const { connectToDatabase } = await import("@/lib/mongoDb/mongoose");
   const { default: Blog } = await import("@/lib/models/blog.model");
   await connectToDatabase();
-  const posts: any[] = await Blog.find({}, { slug: 1, updatedAt: 1, createdAt: 1, date: 1 }).lean();
+  const posts = await Blog.find({}, { slug: 1, updatedAt: 1, createdAt: 1, date: 1 }).lean<BlogSitemapRow[]>();
 
   let newest: Date | null = null;
   const entries = posts
@@ -128,7 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const interviewLatest = latest(languages.lastModified, professions.lastModified);
 
-    return [
+    return dedupeEntries([
       ...staticPages,
       entry("/blog", blog.lastModified),
       entry("/interview", interviewLatest),
@@ -139,7 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...difficultyHubs,
       ...typeHubs,
       ...blog.entries,
-    ];
+    ]);
   } catch (error) {
     // At runtime, throwing keeps the last good ISR copy of the sitemap instead
     // of replacing it with a truncated one. During `next build` a transient DB

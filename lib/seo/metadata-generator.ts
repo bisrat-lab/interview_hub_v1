@@ -16,13 +16,15 @@ interface MetadataParams {
   type?: string;
   questionCount?: number;
   isLanguage?: boolean;
+  /** Questions on this page whose quick answer guests can read (SEO Phase 2A pilot). */
+  quickAnswerPreviewCount?: number;
 }
 
 /**
  * Metadata for /interview/<language-specific|by-profession>/<category>/<filter>
  */
 export function generateInterviewMetadata(params: MetadataParams): Metadata {
-  const { category, level, type, questionCount = 0, isLanguage = true } = params;
+  const { category, level, type, questionCount = 0, isLanguage = true, quickAnswerPreviewCount = 0 } = params;
   const kind = isLanguage ? "language" : "profession";
   const name = category.name;
   const levelLabel = level ? filterLabel(kind, level) : null;
@@ -44,7 +46,10 @@ export function generateInterviewMetadata(params: MetadataParams): Metadata {
     levelLabel ? levelLabel.toLowerCase() : null,
     typeLabel ? typeLabel.toLowerCase() : "technical",
     `interview questions.`,
-    "Get detailed answers, code examples, and expert explanations.",
+    // Pilot pages say exactly what a guest can read without an account.
+    quickAnswerPreviewCount > 0
+      ? `Read ${quickAnswerPreviewCount} quick answers free; full explanations and code examples with a free account.`
+      : "Get detailed answers, code examples, and expert explanations.",
   ]
     .filter(Boolean)
     .join(" ");
@@ -103,8 +108,11 @@ export function generateDifficultyMetadata(level: string, questionCount: number)
       description: `Comprehensive ${level} interview questions across all tech topics`,
       url: canonical,
       type: "website",
+      siteName: "DevVlt",
+      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "DevVlt" }],
     },
     twitter: {
+      images: [DEFAULT_OG_IMAGE],
       card: "summary_large_image",
       title: `${label} Interview Questions`,
       description: `${label} coding interview prep across all topics`,
@@ -130,8 +138,11 @@ export function generateTypeMetadata(type: string, questionCount: number): Metad
       description: `Complete ${type} interview question collection`,
       url: canonical,
       type: "website",
+      siteName: "DevVlt",
+      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "DevVlt" }],
     },
     twitter: {
+      images: [DEFAULT_OG_IMAGE],
       card: "summary_large_image",
       title: `${label} Interview Questions`,
       description: `Comprehensive ${type} interview prep guide`,

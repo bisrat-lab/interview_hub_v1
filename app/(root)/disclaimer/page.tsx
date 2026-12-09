@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/site";
 import React from 'react';
 
 export const metadata: Metadata = {
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
     description: "How to use DevVlt interview prep content and its limitations.",
     url: "https://www.devvlt.com/disclaimer",
     type: "website",
+    siteName: "DevVlt",
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "DevVlt" }],
   },
   alternates: { canonical: "https://www.devvlt.com/disclaimer" },
   robots: "index, follow",

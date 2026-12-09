@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/site";
 import Link from 'next/link';
 import React from 'react';
 
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
     description: "Your privacy matters. See how DevVlt safeguards your info.",
     url: "https://www.devvlt.com/privacy-policy",
     type: "website",
+    siteName: "DevVlt",
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "DevVlt" }],
   },
   alternates: { canonical: "https://www.devvlt.com/privacy-policy" },
   robots: "index, follow",

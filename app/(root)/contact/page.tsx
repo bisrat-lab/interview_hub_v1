@@ -1,4 +1,5 @@
 import { Mail, Send } from "lucide-react";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
 import React from "react";
 import type { Metadata } from "next";
 
@@ -132,7 +133,7 @@ const ContactPage = () => {
       {/* JSON-LD Script */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactSchema) }}
       />
     </div>
   );
