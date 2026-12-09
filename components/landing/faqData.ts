@@ -1,4 +1,5 @@
 import { LANGUAGE_VERSIONS, professions, tech } from "@/constants";
+import { GUEST_FREE_CHALLENGE_COUNT, GUEST_FREE_QUESTION_COUNT } from "@/lib/access/freeTier";
 
 const LANGUAGE_LABELS: Record<string, string> = {
   javascript: "JavaScript",
@@ -25,19 +26,22 @@ const upcomingRoles = list(
 );
 
 /**
- * Answers reflect current app behavior:
- * - guests: first 8 questions per topic, first 6 coding challenges
+ * Answers reflect current app behavior (lib/access/freeTier.ts):
+ * - guests: up to GUEST_FREE_QUESTION_COUNT answers per topic, taken from the
+ *   beginner-first order (so easy / junior questions), plus the first
+ *   GUEST_FREE_CHALLENGE_COUNT coding challenges
+ * - role availability: the static `launched` flags in constants/roleCategories.ts
  * - free account: full question library + all challenges + 5 AI credits
  * - AI interview / job prep: 5 credits per session
  */
 export const FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: "Is DevVlt free to use?",
-    a: "Yes. The interview question library and coding challenges are free. AI-powered features — mock interviews and the job prep planner — run on credits, and paid plans or credit packs are available if you need more.",
+    a: "Yes. The interview question library and all coding challenges are free with a free account. AI-powered features — mock interviews and the job prep planner — run on credits, and paid plans or credit packs are available if you need more.",
   },
   {
     q: "Can I practice interview questions without signing up?",
-    a: "Yes. Without an account you can preview the first 8 questions in every topic and the first 6 coding challenges. Creating a free account unlocks all questions and challenges.",
+    a: `Yes. Without an account you can read up to ${GUEST_FREE_QUESTION_COUNT} answers in each topic, starting with the beginner-level questions, and open the first ${GUEST_FREE_CHALLENGE_COUNT} coding challenges. Creating a free account unlocks every answer and challenge.`,
   },
   {
     q: "Which programming languages and technologies are supported?",
@@ -45,7 +49,7 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: "Can I prepare for frontend and backend interviews?",
-    a: `Role-based question sets are available today for ${liveRoles}. More roles, including ${upcomingRoles}, are coming soon. For backend fundamentals in the meantime, the Node.js and Java topics are a good place to start.`,
+    a: `Yes. Role-based question sets are available today for ${liveRoles}. More roles, including ${upcomingRoles}, are coming soon. You can also practice by technology, such as JavaScript and React for frontend or Node.js and Java for backend.`,
   },
   {
     q: "How does the AI mock interview work?",

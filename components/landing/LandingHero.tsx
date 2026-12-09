@@ -24,7 +24,7 @@ export default function LandingHero() {
           {/* Copy */}
           <div className="min-w-0 lg:col-span-6">
             <p
-              className="lp-enter inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur sm:text-sm"
+              className="lp-rise inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur sm:text-sm"
               style={delay(0)}
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-700 text-white dark:bg-teal-300 dark:text-navy">
@@ -35,7 +35,7 @@ export default function LandingHero() {
 
             <h1
               id="hero-heading"
-              className="lp-enter mt-6 text-balance text-[2.25rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[4.25rem]"
+              className="lp-rise mt-6 text-balance text-[2.25rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[4.25rem]"
               style={delay(80)}
             >
               Prepare for your next tech interview.{" "}
@@ -60,7 +60,7 @@ export default function LandingHero() {
             </h1>
 
             <p
-              className="lp-enter mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
+              className="lp-rise mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
               style={delay(160)}
             >
               Practice real interview questions with easy-to-remember answers. Solve coding

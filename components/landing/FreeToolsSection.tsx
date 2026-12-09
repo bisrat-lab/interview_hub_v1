@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Briefcase, BookOpenText, Terminal, Info } from "lucide-react";
+import { GUEST_FREE_CHALLENGE_COUNT, GUEST_FREE_QUESTION_COUNT } from "@/lib/access/freeTier";
 import { CodeChallengeData, LANGUAGE_VERSIONS, professions, tech } from "@/constants";
 import { Container, FreeTag, SectionHeading, delay } from "./primitives";
 
@@ -182,8 +183,8 @@ export default function FreeToolsSection() {
         >
           <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 sm:mt-0 dark:text-teal-300" />
           <span>
-            No sign-up needed to start: preview the first 8 questions in every topic and the first
-            6 coding challenges. A{" "}
+            No sign-up needed to start: read up to {GUEST_FREE_QUESTION_COUNT} answers in every topic
+            and open the first {GUEST_FREE_CHALLENGE_COUNT} coding challenges. A{" "}
             <Link href="/sign-up" className="font-semibold text-foreground underline decoration-teal-600/40 underline-offset-4 hover:decoration-teal-600">
               free account
             </Link>{" "}

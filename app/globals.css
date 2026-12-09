@@ -1,5 +1,6 @@
 @import 'prismjs/themes/prism-tomorrow.css';
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+/* DM Sans and IBM Plex Sans are loaded by next/font in app/layout.tsx
+   (--font-dm-sans, --font-plex-sans). */
 
 @tailwind base;
 @tailwind components;
@@ -118,13 +119,13 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: var(--font-plex-sans), 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     font-weight: 400;
     line-height: 1.6;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: var(--font-dm-sans), 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -154,19 +155,19 @@
 @layer utilities {
   /* Typography */
   .text-display {
-    font-family: 'DM Sans', sans-serif;
+    font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
     font-weight: 800;
     letter-spacing: -0.04em;
   }
 
   .text-heading {
-    font-family: 'DM Sans', sans-serif;
+    font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
 
   .text-body {
-    font-family: 'IBM Plex Sans', sans-serif;
+    font-family: var(--font-plex-sans), 'IBM Plex Sans', sans-serif;
     font-weight: 400;
   }
 
@@ -540,6 +541,14 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Transform-only entrance for the LCP text (hero badge, H1, subheading).
+   Never starts from opacity 0, so the text paints immediately and LCP is not
+   delayed by the animation. */
+@keyframes lpRise {
+  from { transform: translateY(10px); }
+  to { transform: translateY(0); }
+}
+
 @keyframes lpFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
@@ -558,6 +567,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .lp-enter {
     animation: lpEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--lp-delay, 0ms);
+  }
+
+  .lp-rise {
+    animation: lpRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: var(--lp-delay, 0ms);
   }
 

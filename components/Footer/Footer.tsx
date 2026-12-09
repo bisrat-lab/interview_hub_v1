@@ -65,7 +65,7 @@ const Footer = () => {
               </span>
               <span
                 className="text-[1.3rem] font-extrabold tracking-tight text-foreground"
-                style={{ fontFamily: "'DM Sans', sans-serif" }}
+                style={{ fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif" }}
               >
                 Dev<span className="text-teal-700 dark:text-teal-300">Vlt</span>
               </span>

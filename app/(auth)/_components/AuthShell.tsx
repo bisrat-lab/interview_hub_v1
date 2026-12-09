@@ -22,7 +22,7 @@ function Logo({ onDark = false }: { onDark?: boolean }) {
       </span>
       <span
         className={`text-[1.3rem] font-extrabold tracking-tight ${onDark ? "text-white" : "text-foreground"}`}
-        style={{ fontFamily: "'DM Sans', sans-serif" }}
+        style={{ fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif" }}
       >
         Dev<span className={onDark ? "text-teal-300" : "text-teal-700 dark:text-teal-300"}>Vlt</span>
       </span>
