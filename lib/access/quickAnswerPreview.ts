@@ -114,29 +114,31 @@ export const QUICK_ANSWER_PREVIEW_PILOT: QuickAnswerPreviewPilot = {
       note: "Reviewed pilot allowlist; MongoDB reviewStatus for these records is still 'draft'.",
     },
 
-    // --- SEO Phase 2C-1: PENDING editorial approval --------------------------
-    // Proposed in docs/SEO_PHASE2C1_EDITORIAL_REVIEW.md. Disabled, with nothing
-    // approved: guests see no change until an editor approves entries. To
-    // enable, follow docs/SEO_PHASE2C1_IMPLEMENTATION_REPORT.md §11.
+    // --- SEO Phase 2C-1: editorially approved (activation 2026-12-07) ----------
+    // Proposed in docs/SEO_PHASE2C1_EDITORIAL_REVIEW.md; decisions applied in
+    // docs/SEO_PHASE2C1_ACTIVATION_REPORT.md. 31 of 32 approved. The Python
+    // logging answer (…de6c) was marked Revise: it stays in `pending` (never
+    // served or read) until its revised text is saved, re-reviewed and its new
+    // fingerprint is approved (activation report §3).
     {
       id: "interview:javascript:medium",
       model: "interview",
       dbCategory: "Javascript",
       level: "medium",
       path: "/interview/language-specific/javascript/medium",
-      enabled: false,
-      approved: [],
-      pending: [
+      enabled: true,
+      approved: [
         { id: "6b05c89818f08f55fb973ffe", quickAnswerSha256: "b337109cc9907a52edbd39d816bcca1ee0325f0822d6626d72a1e84042096af8", topic: "closures-scope" },
         { id: "6b05c89818f08f55fb973fff", quickAnswerSha256: "73c6021f9229b6279325dfe0ce07475d6c3f4c4ec9c0c5012298f6f07ee7900f", topic: "this-binding" },
         { id: "6b05c89818f08f55fb974001", quickAnswerSha256: "e1d2113965bcd6f100f040ce2b6ac64dadd724d143864a0d6f12355442b8b158", topic: "prototype-chain" },
         { id: "6b05c89818f08f55fb974003", quickAnswerSha256: "dfc3b7961632d288b7d8a35124846b0dda9c274bd07a508c3f9f518bc44f4697", topic: "dom-event-propagation" },
-        { id: "6b05c89818f08f55fb974004", quickAnswerSha256: "3b3db90795223d30db3a7e8d75d770a623cf5b3221e9d25f36df7c70bd996626", topic: "debounce-throttle" },
-        { id: "6b05c89818f08f55fb974005", quickAnswerSha256: "3b94fad3936883d5292f89de34dbc66a72b4a52d7e5f676ceb74bc0a66c13c9e", topic: "promise-combinators" },
-        { id: "6b05c89818f08f55fb974006", quickAnswerSha256: "9a9e2aaf001bfc334e6fce346ce51938b6711d916979b69c6af5edebbf66a6e3", topic: "fetch-error-handling" },
         { id: "6b05c89818f08f55fb974008", quickAnswerSha256: "659a3a360b035d3ad9269fa9753cd6c82c0dbcd42b236a6061c248715ca81e93", topic: "event-loop" },
+        { id: "6b05c89818f08f55fb974005", quickAnswerSha256: "3b94fad3936883d5292f89de34dbc66a72b4a52d7e5f676ceb74bc0a66c13c9e", topic: "promise-combinators" },
+        { id: "6b05c89818f08f55fb974004", quickAnswerSha256: "3b3db90795223d30db3a7e8d75d770a623cf5b3221e9d25f36df7c70bd996626", topic: "debounce-throttle" },
+        { id: "6b05c89818f08f55fb974006", quickAnswerSha256: "9a9e2aaf001bfc334e6fce346ce51938b6711d916979b69c6af5edebbf66a6e3", topic: "fetch-error-handling" },
       ],
-      note: "Phase 2C-1 candidates pending editorial approval.",
+      pending: [],
+      note: "Phase 2C-1: 8 approved (editorial decision recorded 2026-12-07). MongoDB reviewStatus is still 'draft'.",
     },
     {
       id: "interview:typescript:medium",
@@ -144,19 +146,19 @@ export const QUICK_ANSWER_PREVIEW_PILOT: QuickAnswerPreviewPilot = {
       dbCategory: "TypeScript",
       level: "medium",
       path: "/interview/language-specific/typescript/medium",
-      enabled: false,
-      approved: [],
-      pending: [
-        { id: "6afb56d3c22a4ae56efca379", quickAnswerSha256: "35bdffbd80b04dd862df2879c7e66dbd174bff4d5a64f9280d289f19e9d6f285", topic: "as-const-satisfies" },
+      enabled: true,
+      approved: [
         { id: "6afb56d3c22a4ae56efca37a", quickAnswerSha256: "0ff3b93363df7605d886b7241e6bf6082e36f26e655a976d5e6e184b4c2b1886", topic: "structural-typing" },
-        { id: "6afb56d3c22a4ae56efca384", quickAnswerSha256: "3eae0d9ee7dffbdd70dfa722836cd5d7dc5cf2951901e5c65a0617cc979f0ba6", topic: "keyof-indexed-access" },
-        { id: "6afb56d3c22a4ae56efca38b", quickAnswerSha256: "bba4edb71cb9bc347e963718af04b8d602cb77c2554790799495a9ae5bf130b0", topic: "record-index-signature" },
-        { id: "6afb56d3c22a4ae56efca390", quickAnswerSha256: "dd9c94a396101d2719085ff3483d78ba17c8e393b648db457f12bc7db6c3d4a6", topic: "object-narrowing" },
         { id: "6afb56d3c22a4ae56efca391", quickAnswerSha256: "5a35afebc5b0f95f4f1cbfe861979f15791a97da8d3711a69699bc53bce91069", topic: "exhaustive-unions" },
-        { id: "6afb56d3c22a4ae56efca395", quickAnswerSha256: "74649c2d5272c3e6e737a958681c1233811d9c0bcd905c6bee04aefcfcc66e42", topic: "async-error-typing" },
+        { id: "6afb56d3c22a4ae56efca379", quickAnswerSha256: "35bdffbd80b04dd862df2879c7e66dbd174bff4d5a64f9280d289f19e9d6f285", topic: "as-const-satisfies" },
+        { id: "6afb56d3c22a4ae56efca384", quickAnswerSha256: "3eae0d9ee7dffbdd70dfa722836cd5d7dc5cf2951901e5c65a0617cc979f0ba6", topic: "keyof-indexed-access" },
+        { id: "6afb56d3c22a4ae56efca390", quickAnswerSha256: "dd9c94a396101d2719085ff3483d78ba17c8e393b648db457f12bc7db6c3d4a6", topic: "object-narrowing" },
         { id: "6afb56d3c22a4ae56efca396", quickAnswerSha256: "fa71bf6e9a289d00a7a630d074beeadc26ed0342b610d8c7e880f726ddd6a485", topic: "object-keys-typing" },
+        { id: "6afb56d3c22a4ae56efca38b", quickAnswerSha256: "bba4edb71cb9bc347e963718af04b8d602cb77c2554790799495a9ae5bf130b0", topic: "record-index-signature" },
+        { id: "6afb56d3c22a4ae56efca395", quickAnswerSha256: "74649c2d5272c3e6e737a958681c1233811d9c0bcd905c6bee04aefcfcc66e42", topic: "async-error-typing" },
       ],
-      note: "Phase 2C-1 candidates pending editorial approval.",
+      pending: [],
+      note: "Phase 2C-1: 8 approved (editorial decision recorded 2026-12-07). MongoDB reviewStatus is still 'draft'.",
     },
     {
       id: "interview:python:medium",
@@ -164,19 +166,20 @@ export const QUICK_ANSWER_PREVIEW_PILOT: QuickAnswerPreviewPilot = {
       dbCategory: "Python",
       level: "medium",
       path: "/interview/language-specific/python/medium",
-      enabled: false,
-      approved: [],
-      pending: [
+      enabled: true,
+      approved: [
         { id: "6b04606cbfcc7d8e90cfde5c", quickAnswerSha256: "28d617c4ba6cf43c47f20bb940f52e4b3fc6cbc1619ac6158b3cf0b8ff099477", topic: "mutable-defaults" },
-        { id: "6b04606cbfcc7d8e90cfde5e", quickAnswerSha256: "a0de948d3edb396b9cd401c36dfa2a6704b8b0d10aa90b0bd209ae623b2852b2", topic: "iterators-generators" },
         { id: "6b04606cbfcc7d8e90cfde5f", quickAnswerSha256: "1c7088aa9b9090b6efb3604fdac4857d3d3438becbfdb620efc331fc6e10b2c4", topic: "decorators" },
-        { id: "6b04606cbfcc7d8e90cfde62", quickAnswerSha256: "09a05c60352050c5e067789a4c56da99179af00efdb6ef6fa0a683d49594a9cd", topic: "method-types" },
-        { id: "6b04606cbfcc7d8e90cfde63", quickAnswerSha256: "d9449be9ae1a15384dc2224f0f2765b2b6f2a062124ac84fcb44505466f46fd2", topic: "dataclasses" },
+        { id: "6b04606cbfcc7d8e90cfde5e", quickAnswerSha256: "a0de948d3edb396b9cd401c36dfa2a6704b8b0d10aa90b0bd209ae623b2852b2", topic: "iterators-generators" },
         { id: "6b04606cbfcc7d8e90cfde66", quickAnswerSha256: "7ed0edca7829c8da02be9a2090bd9a2f7e15a74f8a355447a95c6435927c172f", topic: "concurrency-models" },
-        { id: "6b04606cbfcc7d8e90cfde6c", quickAnswerSha256: "438b4ea1a47fae3fd2497b2a7a977dd4f6dbfce471870a718fc8e8e9415368f2", topic: "logging" },
         { id: "6b04606cbfcc7d8e90cfde6d", quickAnswerSha256: "c770eda12e4a04a4eed29dac1f31b2bc419522943e11463f2ae85d507dc16449", topic: "sql-injection" },
+        { id: "6b04606cbfcc7d8e90cfde63", quickAnswerSha256: "d9449be9ae1a15384dc2224f0f2765b2b6f2a062124ac84fcb44505466f46fd2", topic: "dataclasses" },
+        { id: "6b04606cbfcc7d8e90cfde62", quickAnswerSha256: "09a05c60352050c5e067789a4c56da99179af00efdb6ef6fa0a683d49594a9cd", topic: "method-types" },
       ],
-      note: "Phase 2C-1 candidates pending editorial approval.",
+      pending: [
+        { id: "6b04606cbfcc7d8e90cfde6c", quickAnswerSha256: "438b4ea1a47fae3fd2497b2a7a977dd4f6dbfce471870a718fc8e8e9415368f2", topic: "logging" },
+      ],
+      note: "Phase 2C-1: 7 approved (editorial decision recorded 2026-12-07); logging (…de6c) marked Revise and stays pending. MongoDB reviewStatus is still 'draft'.",
     },
     {
       id: "interview:node:medium",
@@ -184,19 +187,19 @@ export const QUICK_ANSWER_PREVIEW_PILOT: QuickAnswerPreviewPilot = {
       dbCategory: "Node",
       level: "medium",
       path: "/interview/language-specific/node/medium",
-      enabled: false,
-      approved: [],
-      pending: [
+      enabled: true,
+      approved: [
         { id: "6b0464233c4b66606bbf94ad", quickAnswerSha256: "d411b64645930c999143cc164caf7667652cb442f92b7afde75141036debad4e", topic: "scheduling-queues" },
-        { id: "6b0464233c4b66606bbf94b0", quickAnswerSha256: "8be0140d8f851e9cf2a2ab9aaa137ad91c39e48768b8220b360c7ea64160d3e3", topic: "streams-backpressure" },
-        { id: "6b0464233c4b66606bbf94b5", quickAnswerSha256: "a4e76ccee5d47a5f22425df11385718752584f2b554eb97fa85755d1199621cd", topic: "child-processes" },
-        { id: "6b0464233c4b66606bbf94b6", quickAnswerSha256: "75b8792cdf32f1b3acd9a63dbcce95015d8cec781a7ef95b6f2ce600674e0b3f", topic: "graceful-shutdown" },
-        { id: "6b0464233c4b66606bbf94b8", quickAnswerSha256: "0aabff092f343a4c4391cd452f401da3b53d1f8782ff31f225ee81748d1808a3", topic: "async-context" },
         { id: "6b0464233c4b66606bbf94b9", quickAnswerSha256: "e39948cd41e060bc42fee7ab2c132444d0fbc39b2108de71af8e4bdcda87f709", topic: "cpu-bound-work" },
+        { id: "6b0464233c4b66606bbf94b0", quickAnswerSha256: "8be0140d8f851e9cf2a2ab9aaa137ad91c39e48768b8220b360c7ea64160d3e3", topic: "streams-backpressure" },
+        { id: "6b0464233c4b66606bbf94b6", quickAnswerSha256: "75b8792cdf32f1b3acd9a63dbcce95015d8cec781a7ef95b6f2ce600674e0b3f", topic: "graceful-shutdown" },
         { id: "6b0464233c4b66606bbf94ba", quickAnswerSha256: "91ddc37144f1a1dcbc9c3e53181a4be32747dfbc0bcf0245bf1598869de0be55", topic: "path-traversal" },
+        { id: "6b0464233c4b66606bbf94b5", quickAnswerSha256: "a4e76ccee5d47a5f22425df11385718752584f2b554eb97fa85755d1199621cd", topic: "child-processes" },
         { id: "6b0464233c4b66606bbf94be", quickAnswerSha256: "f7092650c19ba0e0f902840eede63af29a78d3ddefc7b8666b1ecb6fbf4fc15d", topic: "unhandled-rejections" },
+        { id: "6b0464233c4b66606bbf94b8", quickAnswerSha256: "0aabff092f343a4c4391cd452f401da3b53d1f8782ff31f225ee81748d1808a3", topic: "async-context" },
       ],
-      note: "Phase 2C-1 candidates pending editorial approval.",
+      pending: [],
+      note: "Phase 2C-1: 8 approved (editorial decision recorded 2026-12-07). MongoDB reviewStatus is still 'draft'.",
     },
   ],
 };

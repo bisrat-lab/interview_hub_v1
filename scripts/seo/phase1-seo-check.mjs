@@ -233,17 +233,18 @@ for (const path of [
 }
 
 // ------------------------------------------- SEO Phase 2A quick-answer pilot
-// Phase 2C-1 scopes (JS/TS/Python/Node Medium) are pending editorial approval,
-// so they expect 0. Override for verification builds:
+// Phase 2C-1 scopes (JS/TS/Python/Node Medium) activated 2026-12-07; Python
+// logging is pending revision, so Python expects 7. Override for verification
+// builds (e.g. rollback checks):
 //   EXPECT_PREVIEWS="javascript/medium=8,next/medium=0"
 console.log("\n## quick-answer preview pages (Phase 2A pilot + Phase 2C-1 scopes)");
 const PREVIEW_EXPECTED = {
   "next/medium": 8,
   "react/medium": 0,
-  "javascript/medium": 0,
-  "typescript/medium": 0,
-  "python/medium": 0,
-  "node/medium": 0,
+  "javascript/medium": 8,
+  "typescript/medium": 8,
+  "python/medium": 7,
+  "node/medium": 8,
 };
 for (const pair of (process.env.EXPECT_PREVIEWS || "").split(",").map((s) => s.trim()).filter(Boolean)) {
   const [key, n] = pair.split("=");

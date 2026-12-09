@@ -71,12 +71,25 @@ function routes(category) {
 
 // --- Selection ---------------------------------------------------------------
 
-test("config: only React Medium and Next.js Medium serve previews (Phase 2C-1 scopes are pending), max 8 each", () => {
+test("config: Next.js Medium plus the approved Phase 2C-1 Medium scopes serve previews, max 8 each", () => {
   const serving = QUICK_ANSWER_PREVIEW_PILOT.scopes.filter((s) => s.enabled && s.approved.length > 0).map((s) => s.path);
-  assert.deepEqual(serving, ["/interview/language-specific/next/medium"]);
+  assert.deepEqual(serving, [
+    "/interview/language-specific/next/medium",
+    "/interview/language-specific/javascript/medium",
+    "/interview/language-specific/typescript/medium",
+    "/interview/language-specific/python/medium",
+    "/interview/language-specific/node/medium",
+  ]);
   assert.deepEqual(
     QUICK_ANSWER_PREVIEW_PILOT.scopes.filter((s) => s.enabled).map((s) => s.path).sort(),
-    ["/interview/language-specific/next/medium", "/interview/language-specific/react/medium"]
+    [
+      "/interview/language-specific/javascript/medium",
+      "/interview/language-specific/next/medium",
+      "/interview/language-specific/node/medium",
+      "/interview/language-specific/python/medium",
+      "/interview/language-specific/react/medium",
+      "/interview/language-specific/typescript/medium",
+    ]
   );
   for (const scope of QUICK_ANSWER_PREVIEW_PILOT.scopes) {
     assert.equal(scope.model, "interview");
@@ -348,8 +361,13 @@ test("all previews on the pilot page are inside the guest's server-rendered wind
 // --- Scope + rollback -------------------------------------------------------------
 
 test("other categories and the profession model are untouched (no previews, no extra DB read)", () => {
-  for (const db of ["JavaScript", "TypeScript", "Node", "Python", "HTML", "CSS", "Git"]) {
-    assert.deepEqual(getPilotCandidateIds("interview", db, QUICK_ANSWER_PREVIEW_PILOT, true), []);
+  for (const db of ["HTML", "CSS", "Git", "Java", "SQL", "React"]) {
+    assert.deepEqual(getPilotCandidateIds("interview", db, QUICK_ANSWER_PREVIEW_PILOT, true, {}), [], db);
+  }
+  // Phase 2C-1 categories read only their approved IDs (never pending ones).
+  for (const db of ["JavaScript", "TypeScript", "Node", "Python"]) {
+    const scope = QUICK_ANSWER_PREVIEW_PILOT.scopes.find((s) => s.dbCategory.toLowerCase() === db.toLowerCase());
+    assert.deepEqual(getPilotCandidateIds("interview", db, QUICK_ANSWER_PREVIEW_PILOT, true, {}), scope.approved.map((a) => a.id), db);
   }
   assert.deepEqual(getPilotCandidateIds("profession", "Next.js", QUICK_ANSWER_PREVIEW_PILOT, true), []);
   assert.equal(selectGuestQuickAnswerPreviews(nextCategory, "profession", "Next.js", { enabled: true }).size, 0);

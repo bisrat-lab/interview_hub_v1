@@ -1,11 +1,13 @@
 /**
  * SEO Phase 2C-1 — Medium-level quick-answer scopes for JavaScript,
- * TypeScript, Python and Node.js (pending editorial approval).
+ * TypeScript, Python and Node.js (activated 2026-12-07 after editorial review).
  *
- * Proves: the shipped config exposes nothing new (pending is never served or
- * read), each proposed set is valid against the real data (8 distinct topics,
- * Medium, not fully free, fingerprints match), and once a scope is approved
- * the existing guarantees hold for it: exactly 8, stable, fingerprint-gated,
+ * Proves: the shipped config approves exactly the editorially approved IDs
+ * (31: JS 8, TS 8, Python 7, Node 8) and keeps the Python logging answer
+ * pending (never served or read, even if its stored text is later edited to
+ * the proposed revision); each reviewed set is valid against the real data (8
+ * distinct topics, Medium, not fully free, fingerprints match); and for the
+ * shipped scopes the existing guarantees hold: exact counts, stable, fingerprint-gated,
  * one canonical set across routes, free questions untouched, protected fields
  * and JSON-LD clean, signed-in users unaffected, and every switch (global,
  * per-scope code flag, per-scope env) turns it off. Also covers the hub ->
@@ -40,6 +42,34 @@ import { javascriptCategory, typescriptCategory, pythonCategory, nodeCategory } 
 const h = React.createElement;
 const NO_ENV = {};
 
+// Editorial decisions (docs/SEO_PHASE2C1_ACTIVATION_REPORT.md), in review-sheet order.
+// Pinned here so any config change to an approved list must also change this test.
+const DECISIONS = {
+  "interview:javascript:medium": {
+    approved: ["6b05c89818f08f55fb973ffe", "6b05c89818f08f55fb973fff", "6b05c89818f08f55fb974001", "6b05c89818f08f55fb974003",
+      "6b05c89818f08f55fb974008", "6b05c89818f08f55fb974005", "6b05c89818f08f55fb974004", "6b05c89818f08f55fb974006"],
+    pending: [],
+  },
+  "interview:typescript:medium": {
+    approved: ["6afb56d3c22a4ae56efca37a", "6afb56d3c22a4ae56efca391", "6afb56d3c22a4ae56efca379", "6afb56d3c22a4ae56efca384",
+      "6afb56d3c22a4ae56efca390", "6afb56d3c22a4ae56efca396", "6afb56d3c22a4ae56efca38b", "6afb56d3c22a4ae56efca395"],
+    pending: [],
+  },
+  "interview:python:medium": {
+    approved: ["6b04606cbfcc7d8e90cfde5c", "6b04606cbfcc7d8e90cfde5f", "6b04606cbfcc7d8e90cfde5e", "6b04606cbfcc7d8e90cfde66",
+      "6b04606cbfcc7d8e90cfde6d", "6b04606cbfcc7d8e90cfde63", "6b04606cbfcc7d8e90cfde62"],
+    pending: ["6b04606cbfcc7d8e90cfde6c"], // logging: Revise
+  },
+  "interview:node:medium": {
+    approved: ["6b0464233c4b66606bbf94ad", "6b0464233c4b66606bbf94b9", "6b0464233c4b66606bbf94b0", "6b0464233c4b66606bbf94b6",
+      "6b0464233c4b66606bbf94ba", "6b0464233c4b66606bbf94b5", "6b0464233c4b66606bbf94be", "6b0464233c4b66606bbf94b8"],
+    pending: [],
+  },
+};
+const PYTHON_LOGGING_ID = "6b04606cbfcc7d8e90cfde6c";
+const PYTHON_LOGGING_REVISED =
+  "Python's logging module records diagnostic messages with severity levels, timestamps, and configurable handlers. Unlike print, it can send messages to files or centralized logging systems and filter them by level. I log useful context without exposing passwords or tokens, and I use logger.exception() inside exception handlers when I need a traceback.";
+
 const CASES = [
   { scopeId: "interview:javascript:medium", slug: "javascript", data: javascriptCategory },
   { scopeId: "interview:typescript:medium", slug: "typescript", data: typescriptCategory },
@@ -48,21 +78,18 @@ const CASES = [
 ].map((c) => {
   const scope = QUICK_ANSWER_PREVIEW_PILOT.scopes.find((s) => s.id === c.scopeId);
   const registry = LANGUAGE_CATEGORIES.find((l) => l.slug === c.slug);
-  return { ...c, scope, dbCategory: registry.dbCategory };
+  const count = DECISIONS[c.scopeId].approved.length;
+  // Everything that went through editorial review for this scope (approved + still pending).
+  const reviewed = [...scope.approved, ...(scope.pending ?? [])];
+  return { ...c, scope, dbCategory: registry.dbCategory, count, reviewed };
 });
+
+/** The configuration exactly as shipped. */
+const SHIPPED = QUICK_ANSWER_PREVIEW_PILOT;
 
 const PREVIEW_KEYS = ["_id", "question", "category", "level", "type", "likes", "quickAnswer", "answer", "quickAnswerPreview", "isLocked"];
 const PROTECTED_KEYS = ["detailedExplanation", "codeExample", "codeExplanation", "realWorldExample",
   "commonMistakes", "followUpQuestions", "references", "description", "codeLanguage", "tags", "contentVersion", "reviewStatus"];
-
-/** The pilot as it would look after an editor approves a scope's pending list. */
-function approve(scopeIds, base = QUICK_ANSWER_PREVIEW_PILOT) {
-  const ids = new Set(scopeIds);
-  return {
-    ...base,
-    scopes: base.scopes.map((s) => (ids.has(s.id) ? { ...s, enabled: true, approved: s.pending ?? [], pending: [] } : s)),
-  };
-}
 
 function access(c, opts = {}) {
   const publicIds = selectGuestPublicQuestionIds(c.data, "interview");
@@ -81,37 +108,68 @@ function routes(data) {
   return pages;
 }
 
-// --- Shipped configuration: nothing new is public --------------------------------
+// --- Shipped configuration: exactly the editorial decisions ---------------------------
 
-test("shipped config: the four Phase 2C-1 scopes exist, are disabled, and approve nothing", () => {
+test("shipped config: the four Phase 2C-1 scopes are enabled with exactly the approved IDs", () => {
   for (const c of CASES) {
     assert.ok(c.scope, c.scopeId);
-    assert.equal(c.scope.enabled, false, c.scopeId);
-    assert.equal(c.scope.approved.length, 0, c.scopeId);
-    assert.equal(c.scope.pending.length, 8, c.scopeId);
+    assert.equal(c.scope.enabled, true, c.scopeId);
+    assert.deepEqual(c.scope.approved.map((a) => a.id), DECISIONS[c.scopeId].approved, `${c.scopeId}: approved list`);
+    assert.deepEqual((c.scope.pending ?? []).map((a) => a.id), DECISIONS[c.scopeId].pending, `${c.scopeId}: pending list`);
+    assert.ok(c.scope.approved.length <= QUICK_ANSWER_PREVIEW_MAX_PER_SCOPE);
     assert.equal(c.scope.level, "medium");
     assert.equal(c.scope.path, `/interview/language-specific/${c.slug}/medium`);
     assert.equal(taxonomyKey(c.scope.dbCategory), taxonomyKey(c.dbCategory), "scope must use the registry dbCategory");
   }
+  const total = CASES.reduce((n, c) => n + c.scope.approved.length, 0);
+  assert.equal(total, 31);
   const ids = QUICK_ANSWER_PREVIEW_PILOT.scopes.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length, "scope ids are unique");
+  // No other scope was switched on by this activation.
+  assert.deepEqual(
+    QUICK_ANSWER_PREVIEW_PILOT.scopes.filter((s) => s.enabled && s.approved.length > 0).map((s) => s.id).sort(),
+    ["interview:javascript:medium", "interview:next:medium", "interview:node:medium", "interview:python:medium", "interview:typescript:medium"]
+  );
 });
 
-test("pending candidates are never exposed and never read from the database", () => {
+test("pending entries are never exposed and never read from the database", () => {
   for (const c of CASES) {
-    assert.equal(access(c).previews.size, 0, c.scopeId);
-    assert.deepEqual(getPilotCandidateIds("interview", c.dbCategory, QUICK_ANSWER_PREVIEW_PILOT, true, NO_ENV), []);
-    // Even if someone flips the scope on without approving anything, pending stays private.
-    const flipped = {
-      ...QUICK_ANSWER_PREVIEW_PILOT,
-      scopes: QUICK_ANSWER_PREVIEW_PILOT.scopes.map((s) => (s.id === c.scopeId ? { ...s, enabled: true } : s)),
+    const pendingIds = (c.scope.pending ?? []).map((a) => a.id);
+    const { previews } = access(c);
+    const candidates = getPilotCandidateIds("interview", c.dbCategory, SHIPPED, true, NO_ENV);
+    for (const id of pendingIds) {
+      assert.equal(previews.has(id), false, `${c.scopeId}: pending ${id} served`);
+      assert.equal(candidates.includes(id), false, `${c.scopeId}: pending ${id} read`);
+    }
+    // A scope with only pending entries serves nothing, even when switched on.
+    const onlyPending = {
+      ...SHIPPED,
+      scopes: SHIPPED.scopes.map((s) => (s.id === c.scopeId ? { ...s, enabled: true, approved: [], pending: c.reviewed } : s)),
     };
-    assert.equal(access(c, { pilot: flipped }).previews.size, 0, `${c.scopeId} enabled with only pending`);
-    assert.deepEqual(getPilotCandidateIds("interview", c.dbCategory, flipped, true, NO_ENV), []);
-    // Guest output for the whole category carries no quickAnswer outside the free set.
-    const { publicIds } = access(c);
-    const guest = redactQuestionsForViewer(sortQuestionsBeginnerFirst(c.data, "interview"), false, publicIds, new Map());
-    for (const q of guest) if (!publicIds.includes(q._id)) assert.equal("quickAnswer" in q, false);
+    assert.equal(access(c, { pilot: onlyPending }).previews.size, 0, `${c.scopeId} enabled with only pending`);
+    assert.deepEqual(getPilotCandidateIds("interview", c.dbCategory, onlyPending, true, NO_ENV), []);
+  }
+});
+
+test("Python logging (Revise) stays locked for guests, before and after its text is revised in MongoDB", () => {
+  const c = CASES.find((x) => x.scopeId === "interview:python:medium");
+  const stored = c.data.find((q) => q._id === PYTHON_LOGGING_ID);
+  assert.ok(stored, "logging question in fixture");
+  const pending = c.scope.pending.find((a) => a.id === PYTHON_LOGGING_ID);
+  assert.equal(pending.quickAnswerSha256, fingerprintQuickAnswer(stored.quickAnswer), "pending pins the original (unapproved) text");
+  assert.notEqual(fingerprintQuickAnswer(PYTHON_LOGGING_REVISED), pending.quickAnswerSha256);
+  assert.ok(!c.scope.approved.some((a) => a.id === PYTHON_LOGGING_ID));
+
+  const revised = c.data.map((q) => (q._id === PYTHON_LOGGING_ID ? { ...q, quickAnswer: PYTHON_LOGGING_REVISED } : q));
+  for (const data of [c.data, revised]) {
+    const { publicIds, previews } = access({ ...c, data });
+    assert.equal(previews.size, 7);
+    assert.equal(previews.has(PYTHON_LOGGING_ID), false);
+    const guest = redactQuestionsForViewer(sortQuestionsBeginnerFirst(data, "interview"), false, publicIds, previews);
+    const q = guest.find((x) => x._id === PYTHON_LOGGING_ID);
+    assert.equal(q.isLocked, true);
+    assert.equal("quickAnswer" in q, false);
+    assert.equal(q.quickAnswerPreview, undefined);
   }
 });
 
@@ -126,10 +184,10 @@ test("Next.js Medium pilot is unaffected by the new scopes", () => {
 
 // --- Proposed sets are valid against the real data ---------------------------------
 
-test("each proposed set: 8 distinct IDs and topics, Medium, not fully free, fingerprints match the stored text", () => {
+test("each reviewed set: 8 distinct IDs and topics, Medium, not fully free, fingerprints match the stored text", () => {
   for (const c of CASES) {
     const free = new Set(selectGuestPublicQuestionIds(c.data, "interview"));
-    const pending = c.scope.pending;
+    const pending = c.reviewed;
     assert.equal(new Set(pending.map((a) => a.id)).size, 8, c.scopeId);
     assert.equal(new Set(pending.map((a) => a.topic)).size, 8, `${c.scopeId}: topics must be distinct`);
     for (const a of pending) {
@@ -161,20 +219,20 @@ test("no pending ID appears in two scopes, and pending never overlaps approved",
 
 // --- Behaviour once approved (simulated) ---------------------------------------------
 
-test("approved scope: exactly 8 previews, in allowlist order, text = stored quickAnswer", () => {
+test("shipped scope: exactly the approved previews, in allowlist order, text = stored quickAnswer", () => {
   for (const c of CASES) {
-    const pilot = approve([c.scopeId]);
+    const pilot = SHIPPED;
     const { previews } = access(c, { pilot });
-    assert.equal(previews.size, 8, c.scopeId);
-    assert.deepEqual([...previews.keys()], c.scope.pending.map((a) => a.id));
+    assert.equal(previews.size, c.count, c.scopeId);
+    assert.deepEqual([...previews.keys()], DECISIONS[c.scopeId].approved);
     for (const [id, text] of previews) assert.equal(text, c.data.find((q) => q._id === id).quickAnswer.trim());
-    assert.deepEqual(getPilotCandidateIds("interview", c.dbCategory, pilot, true, NO_ENV), c.scope.pending.map((a) => a.id));
+    assert.deepEqual(getPilotCandidateIds("interview", c.dbCategory, pilot, true, NO_ENV), DECISIONS[c.scopeId].approved);
   }
 });
 
-test("approved scope: selection is stable across requests, input order and likes", () => {
+test("shipped scope: selection is stable across requests, input order and likes", () => {
   for (const c of CASES) {
-    const pilot = approve([c.scopeId]);
+    const pilot = SHIPPED;
     const base = [...access(c, { pilot }).previews];
     assert.deepEqual([...access(c, { pilot }).previews], base, "second request");
     const variants = [
@@ -186,10 +244,10 @@ test("approved scope: selection is stable across requests, input order and likes
   }
 });
 
-test("approved scope: a fingerprint mismatch, empty answer or level move returns the question to locked", () => {
+test("shipped scope: a fingerprint mismatch, empty answer or level move returns the question to locked", () => {
   for (const c of CASES) {
-    const pilot = approve([c.scopeId]);
-    const [edited, emptied, moved] = c.scope.pending.map((a) => a.id);
+    const pilot = SHIPPED;
+    const [edited, emptied, moved] = c.scope.approved.map((a) => a.id);
     const data = c.data.map((q) => {
       if (q._id === edited) return { ...q, quickAnswer: `${q.quickAnswer} (edited)` };
       if (q._id === emptied) return { ...q, quickAnswer: "" };
@@ -197,7 +255,7 @@ test("approved scope: a fingerprint mismatch, empty answer or level move returns
       return q;
     });
     const { publicIds, previews } = access({ ...c, data }, { pilot });
-    assert.equal(previews.size, 5, c.scopeId);
+    assert.equal(previews.size, c.count - 3, c.scopeId);
     const guest = redactQuestionsForViewer(sortQuestionsBeginnerFirst(data, "interview"), false, publicIds, previews);
     for (const id of [edited, emptied, moved]) {
       const q = guest.find((x) => x._id === id);
@@ -208,7 +266,7 @@ test("approved scope: a fingerprint mismatch, empty answer or level move returns
   }
 });
 
-test("approved scope: never more than 8, even with a longer allowlist", () => {
+test("shipped scope: never more than 8, even with a longer allowlist", () => {
   for (const c of CASES) {
     const medium = c.data.filter((q) => taxonomyKey(q.level) === "medium");
     const long = medium.map((q) => ({ id: q._id, quickAnswerSha256: fingerprintQuickAnswer(q.quickAnswer), topic: q._id }));
@@ -218,9 +276,9 @@ test("approved scope: never more than 8, even with a longer allowlist", () => {
   }
 });
 
-test("approved scope: fully free questions stay fully visible and identical; one permission per question on every route", () => {
+test("shipped scope: fully free questions stay fully visible and identical; one permission per question on every route", () => {
   for (const c of CASES) {
-    const pilot = approve([c.scopeId]);
+    const pilot = SHIPPED;
     const { publicIds, previews } = access(c, { pilot });
     assert.equal(publicIds.length, 8);
     const permission = new Map();
@@ -239,9 +297,9 @@ test("approved scope: fully free questions stay fully visible and identical; one
   }
 });
 
-test("approved scope: guest objects carry only allow-listed keys; no protected content in payload or JSON-LD", () => {
+test("shipped scope: guest objects carry only allow-listed keys; no protected content in payload or JSON-LD", () => {
   for (const c of CASES) {
-    const pilot = approve([c.scopeId]);
+    const pilot = SHIPPED;
     const { publicIds, previews } = access(c, { pilot });
     for (const [route, list] of Object.entries(routes(c.data))) {
       const guest = redactQuestionsForViewer(list, false, publicIds, previews);
@@ -263,16 +321,16 @@ test("approved scope: guest objects carry only allow-listed keys; no protected c
   }
 });
 
-test("approved scope: signed-in users receive the unmodified list", () => {
+test("shipped scope: signed-in users receive the unmodified list", () => {
   for (const c of CASES) {
-    const { publicIds, previews } = access(c, { pilot: approve([c.scopeId]) });
+    const { publicIds, previews } = access(c, { pilot: SHIPPED });
     for (const list of Object.values(routes(c.data))) assert.equal(redactQuestionsForViewer(list, true, publicIds, previews), list);
   }
 });
 
-test("approved scope: the level page's first-load window contains every preview", () => {
+test("shipped scope: the level page's first-load window contains every preview", () => {
   for (const c of CASES) {
-    const { previews } = access(c, { pilot: approve([c.scopeId]) });
+    const { previews } = access(c, { pilot: SHIPPED });
     const medium = routes(c.data).medium;
     const window = getGuestInitialVisibleCount(medium, previews);
     const last = Math.max(...medium.map((q, i) => (previews.has(q._id) ? i : -1)));
@@ -283,10 +341,10 @@ test("approved scope: the level page's first-load window contains every preview"
 // --- Switches ---------------------------------------------------------------------------
 
 test("global kill switch disables approved scopes (code flag and env)", () => {
-  const all = approve(CASES.map((c) => c.scopeId));
+  const all = SHIPPED;
   for (const c of CASES) {
     // `enabled: undefined` -> computed from the pilot + env, exactly as production calls it.
-    assert.equal(access(c, { pilot: all, enabled: undefined }).previews.size, 8, `${c.scopeId} baseline`);
+    assert.equal(access(c, { pilot: all, enabled: undefined }).previews.size, c.count, `${c.scopeId} baseline`);
     assert.equal(access(c, { pilot: { ...all, enabled: false }, enabled: undefined }).previews.size, 0, "code flag");
     for (const value of ["off", "false", "0", "disabled"]) {
       assert.equal(access(c, { pilot: all, enabled: undefined, env: { QUICK_ANSWER_PREVIEW_PILOT: value } }).previews.size, 0, `env ${value}`);
@@ -296,14 +354,14 @@ test("global kill switch disables approved scopes (code flag and env)", () => {
 });
 
 test("a single scope can be disabled (code flag or env) without affecting others", () => {
-  const all = approve(CASES.map((c) => c.scopeId));
+  const all = SHIPPED;
   const [off, ...rest] = CASES;
   // Env switch, case/space tolerant, comma-separated.
   const env = { QUICK_ANSWER_PREVIEW_DISABLED_SCOPES: ` ${off.scopeId.toUpperCase()} , interview:unknown:medium` };
   assert.ok(getEnvDisabledScopeIds(env).has(off.scopeId));
   assert.equal(access(off, { pilot: all, env }).previews.size, 0);
   assert.deepEqual(getPilotCandidateIds("interview", off.dbCategory, all, true, env), []);
-  for (const c of rest) assert.equal(access(c, { pilot: all, env }).previews.size, 8, c.scopeId);
+  for (const c of rest) assert.equal(access(c, { pilot: all, env }).previews.size, c.count, c.scopeId);
   // Next.js can be switched off the same way.
   const next = QUICK_ANSWER_PREVIEW_PILOT.scopes.find((s) => s.id === "interview:next:medium");
   assert.equal(isQuickAnswerPreviewScopeEnabled(next, { QUICK_ANSWER_PREVIEW_DISABLED_SCOPES: "interview:next:medium" }), false);
@@ -311,12 +369,12 @@ test("a single scope can be disabled (code flag or env) without affecting others
   // Code flag.
   const codeOff = { ...all, scopes: all.scopes.map((s) => (s.id === off.scopeId ? { ...s, enabled: false } : s)) };
   assert.equal(access(off, { pilot: codeOff }).previews.size, 0);
-  for (const c of rest) assert.equal(access(c, { pilot: codeOff }).previews.size, 8);
+  for (const c of rest) assert.equal(access(c, { pilot: codeOff }).previews.size, c.count);
 });
 
 test("legacy fallback stays safe: an approved scope never previews a question without a matching quickAnswer", () => {
   for (const c of CASES) {
-    const pilot = approve([c.scopeId]);
+    const pilot = SHIPPED;
     const legacy = c.data.map((q) => {
       const { quickAnswer, ...rest } = q; // eslint-disable-line @typescript-eslint/no-unused-vars
       return { ...rest, contentVersion: undefined };
@@ -337,7 +395,7 @@ test("hub level links: self-canonical level URLs, counts, and free quick answers
   assert.deepEqual(none.map((l) => [l.href, l.count, l.freeQuickAnswers]), [
     [`${base}/easy`, 20, 0], [`${base}/medium`, 20, 0], [`${base}/hard`, 10, 0],
   ]);
-  const { previews } = access(c, { pilot: approve([c.scopeId]) });
+  const { previews } = access(c, { pilot: SHIPPED });
   const links = buildCategoryLevelLinks(c.data, previews, base, DIFFICULTY_LEVELS);
   assert.deepEqual(links.map((l) => l.freeQuickAnswers), [0, 8, 0]);
 

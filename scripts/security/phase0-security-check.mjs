@@ -348,8 +348,8 @@ async function main() {
 
   // 5c. Quick-answer previews (lib/access/quickAnswerPreview.ts): Phase 2A
   // pilot (Next.js Medium) + Phase 2C-1 scopes (JS/TS/Python/Node Medium,
-  // pending editorial approval, so 0 previews). Expected counts can be
-  // overridden for verification builds, e.g. after approving a scope or with
+  // activated 2026-12-07; Python logging still pending, so 7). Expected counts
+  // can be overridden for verification builds, e.g. for a rollback check with
   // QUICK_ANSWER_PREVIEW_DISABLED_SCOPES set on the server:
   //   EXPECT_PREVIEWS="javascript/medium=8,next/medium=0"
   console.log("\n5c) Quick-answer previews (Next.js Medium pilot + Phase 2C-1 scopes)");
@@ -359,10 +359,10 @@ async function main() {
     const expected = {
       "next/medium": 8,
       "react/medium": 0,
-      "javascript/medium": 0, // Phase 2C-1: pending approval
-      "typescript/medium": 0, // Phase 2C-1: pending approval
-      "python/medium": 0, // Phase 2C-1: pending approval
-      "node/medium": 0, // Phase 2C-1: pending approval
+      "javascript/medium": 8, // Phase 2C-1: approved
+      "typescript/medium": 8, // Phase 2C-1: approved
+      "python/medium": 7, // Phase 2C-1: approved; logging (…de6c) pending revision
+      "node/medium": 8, // Phase 2C-1: approved
     };
     for (const pair of (process.env.EXPECT_PREVIEWS || "").split(",").map((s) => s.trim()).filter(Boolean)) {
       const [key, n] = pair.split("=");
