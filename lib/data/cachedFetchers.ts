@@ -16,6 +16,7 @@ import {
   selectGuestQuickAnswerPreviews,
   type GuestQuickAnswerPreviews,
 } from "@/lib/access/quickAnswerPreview";
+import { isStrictGuestAccessPolicy } from "@/lib/access/guestAccessPolicy";
 
 /**
  * The filter that defines a category's full question list (its main page).
@@ -95,7 +96,9 @@ export const getCachedGuestPublicQuestionIds = cache(
         : await InterviewQuestion.find(filter, projection).lean();
     return selectGuestPublicQuestionIds(
       rows.map((row) => ({ _id: String(row._id), level: row.level })),
-      model
+      model,
+      // Strict guest policy: the free set never extends past Easy / Junior.
+      { entryLevelOnly: isStrictGuestAccessPolicy() }
     );
   }
 );

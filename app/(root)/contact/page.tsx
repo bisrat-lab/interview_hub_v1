@@ -40,9 +40,9 @@ const contactSchema = {
   "contactPoint": [
     {
       "@type": "ContactPoint",
-      "email": "support@devvlt.com",
+      "email": "team@devpluspro.com",
       "contactType": "Customer Support",
-      "url": "mailto:support@devvlt.com",
+      "url": "mailto:team@devpluspro.com",
     },
     {
       "@type": "ContactPoint",
@@ -88,10 +88,10 @@ const ContactPage = () => {
                   Feel free to shoot us a message anytime!
                 </p>
                 <a
-                  href="mailto:support@interviewprep.com"
+                  href="mailto:team@devpluspro.com"
                   className="mt-2 inline-block text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition-colors duration-200"
                 >
-                  support@devvlt.com
+                  team@devpluspro.com
                 </a>
               </div>
             </div>

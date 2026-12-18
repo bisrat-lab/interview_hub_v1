@@ -79,8 +79,8 @@ const PrivacyPolicyPage = () => {
             </h2>
             <p className="mt-2">
               Questions? Reach us at{' '}
-              <Link href="mailto:support@devvlt.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                support@devvlt.com
+              <Link href="mailto:team@devpluspro.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                team@devpluspro.com
               </Link>{' '}
               or{' '}
               <Link href="https://t.me/devvlt" className="text-indigo-600 dark:text-indigo-400 hover:underline">

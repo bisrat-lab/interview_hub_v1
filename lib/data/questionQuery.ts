@@ -158,10 +158,24 @@ export function sortQuestionsBeginnerFirst<T extends SortableQuestion>(
  */
 export function selectGuestPublicQuestionIds<T extends SortableQuestion>(
   categoryQuestions: readonly T[],
-  model: QuestionModelKind
+  model: QuestionModelKind,
+  {
+    entryLevelOnly = false,
+  }: {
+    /**
+     * Strict guest access policy (lib/access/guestAccessPolicy.ts): keep only
+     * selected questions at the entry level (Easy / Junior), so a category
+     * with fewer entry-level questions than the allowance never makes a
+     * Medium/Hard (Mid/Senior) answer fully free. It only removes IDs from
+     * the existing set; it never adds a different question.
+     */
+    entryLevelOnly?: boolean;
+  } = {}
 ): string[] {
+  const entryLevel = BEGINNER_FIRST_LEVELS[model][0];
   return sortQuestionsBeginnerFirst(categoryQuestions, model, "id")
     .slice(0, GUEST_FREE_QUESTION_COUNT)
+    .filter((question) => !entryLevelOnly || taxonomyKey(question.level) === entryLevel)
     .map((question) => idKey(question._id))
     .filter((id) => id !== "");
 }

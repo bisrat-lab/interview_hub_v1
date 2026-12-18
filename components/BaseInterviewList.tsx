@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useId, useMemo, useState } from "react";
 import { InterviewQuestion } from "@/types";
-import { ChevronDown, RotateCcw, Search, SearchX, Sparkles } from "lucide-react";
+import { BookOpenCheck, ChevronDown, Lock, RotateCcw, Search, SearchX, Sparkles } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import LockedQuestionCard from "./LockedQuestionCard";
@@ -10,6 +10,9 @@ import { GUEST_INITIAL_VISIBLE_COUNT } from "@/lib/access/freeTier";
 import QuestionCard from "./question/QuestionCard";
 import type { QuestionContext } from "@/lib/interview/questionContent";
 import { buildTaxonomyOptions, matchesQuestionFilters } from "@/lib/interview/taxonomy";
+import { numberQuestions, partitionGuestQuestions } from "@/lib/interview/guestGrouping";
+import GuestRegistrationCTA from "./question/GuestRegistrationCTA";
+import LockedQuestionList from "./question/LockedQuestionList";
 
 interface BaseInterviewListProps {
   InterviewData: InterviewQuestion[];
@@ -42,9 +45,20 @@ interface BaseInterviewListProps {
    * read was already decided and enforced on the server.
    */
   guestInitialVisibleCount?: number;
+  /**
+   * "grouped" (guest only, decided on the server by isGuestGroupedLayoutEnabled):
+   * readable answers first, one registration CTA, then a compact list of the
+   * locked titles. Presentation only; the data is the same redacted list.
+   */
+  guestLayout?: "default" | "grouped";
+  /** Topic used in the grouped layout's section headings, e.g. "TypeScript Medium". */
+  guestTopicLabel?: string;
 }
 
 const PAGE_SIZE = 5;
+/** Locked titles shown per step in the grouped layout's compact list. */
+const LOCKED_LIST_PAGE_SIZE = 10;
+const SECTION_HEADING = "text-xl font-semibold tracking-tight text-foreground sm:text-2xl";
 
 const FIELD_LABEL =
   "mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground";
@@ -112,6 +126,8 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
   accent = "primary",
   searchOnly = false,
   guestInitialVisibleCount = GUEST_INITIAL_VISIBLE_COUNT,
+  guestLayout = "default",
+  guestTopicLabel,
 }) => {
   const { user } = useUser();
   const uid = useId();
@@ -126,15 +142,18 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
     search: "",
   });
   const [visibleItems, setVisibleItems] = useState(PAGE_SIZE);
+  const [visibleLocked, setVisibleLocked] = useState(LOCKED_LIST_PAGE_SIZE);
 
   const handleFilterChange = (key: string, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
     setVisibleItems(PAGE_SIZE);
+    setVisibleLocked(LOCKED_LIST_PAGE_SIZE);
   };
 
   const handleResetFilters = () => {
     setFilters({ level: "", type: "", search: "" });
     setVisibleItems(PAGE_SIZE);
+    setVisibleLocked(LOCKED_LIST_PAGE_SIZE);
   };
 
   const handleToggleAnswer = (id: string) => {
@@ -207,6 +226,52 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
     accent === "secondary"
       ? "hover:border-secondary/50 hover:bg-secondary/5"
       : "hover:border-primary/50 hover:bg-primary/5";
+
+  // Guest grouped layout: stable partition of the filtered list. Q-numbers are
+  // positions in the full server-sorted list, so grouping and filtering never
+  // renumber a question.
+  const isGrouped = guestLayout === "grouped";
+  const grouped = useMemo(() => {
+    if (!isGrouped) return null;
+    const matching = numberQuestions(InterviewData).filter(({ question }) =>
+      matchesQuestionFilters(question, filters)
+    );
+    return partitionGuestQuestions(matching);
+  }, [isGrouped, InterviewData, filters]);
+
+  const emptyState = hasActiveFilters ? (
+    <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+      <SearchX aria-hidden="true" className="mx-auto h-10 w-10 text-muted-foreground" />
+      <h2 className="mt-4 text-lg font-semibold text-foreground">No questions match your {filterNoun}</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+        {searchOnly
+          ? "Try a shorter or different keyword, or reset the search to see every question."
+          : "Try a shorter keyword or a different level, or clear the filters to see every question."}
+      </p>
+      <button
+        type="button"
+        onClick={handleResetFilters}
+        className={cn(
+          "mt-6 inline-flex h-11 items-center gap-2 rounded-full border-2 border-border px-5 text-sm font-semibold text-foreground transition-colors duration-200",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          accentHover
+        )}
+      >
+        <RotateCcw aria-hidden="true" className="h-4 w-4" />
+        {resetLabel}
+      </button>
+    </div>
+  ) : (
+    <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+      <Sparkles aria-hidden="true" className="mx-auto h-10 w-10 text-muted-foreground" />
+      <h2 className="mt-4 text-lg font-semibold text-foreground">No questions here yet</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+        We&apos;re preparing questions for this topic. Check back soon or explore another category.
+      </p>
+    </div>
+  );
+
+  const topic = guestTopicLabel ? `${guestTopicLabel} ` : "";
 
   return (
     <div>
@@ -289,91 +354,158 @@ const BaseInterviewList: React.FC<BaseInterviewListProps> = ({
         </p>
       </section>
 
-      {/* Interview Questions List */}
-      <div className="space-y-4 sm:space-y-5">
-        {visibleData.length > 0 ? (
-          visibleData.map((question, index) => {
-            // The server decides what is locked (lib/interview/redaction.ts) and
-            // strips locked answers before they reach the client. This flag
-            // only controls presentation.
-            const isPreview = question.quickAnswerPreview === true;
-            if (question.isLocked === true && !isPreview) {
-              return <LockedQuestionCard key={question._id} question={question} />;
-            }
+      {grouped ? (
+        <div className="space-y-10">
+          {grouped.readable.length === 0 && grouped.locked.length === 0 && emptyState}
 
-            return (
-              <QuestionCard
-                key={question._id}
-                question={question}
-                index={index}
-                isExpanded={Boolean(showAnswers[question._id])}
-                onToggle={() => handleToggleAnswer(question._id)}
-                likes={likes[question._id] ?? question.likes ?? 0}
-                hasLiked={Boolean(userLikes[question._id])}
-                onLike={() => handleLike(question._id)}
-                context={cardContext}
-                accent={accent}
-                quickAnswerPreview={isPreview}
+          {/* Section A: answers a guest can read (fully free + approved quick answers) */}
+          {grouped.readable.length > 0 && (
+            <section aria-labelledby={`${uid}-free`}>
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id={`${uid}-free`} className={cn(SECTION_HEADING, "flex items-center gap-2")}>
+                  <BookOpenCheck
+                    aria-hidden="true"
+                    className={cn("h-5 w-5 shrink-0", accent === "secondary" ? "text-secondary" : "text-primary")}
+                  />
+                  Free {topic}interview answers
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {grouped.readable.length} {grouped.readable.length === 1 ? "question" : "questions"}
+                </p>
+              </div>
+              <div className="space-y-4 sm:space-y-5">
+                {grouped.readable.map(({ question, position }) => {
+                  const isPreview = question.quickAnswerPreview === true;
+                  return (
+                    <QuestionCard
+                      key={question._id}
+                      question={question}
+                      index={position - 1}
+                      isExpanded={Boolean(showAnswers[question._id])}
+                      onToggle={() => handleToggleAnswer(question._id)}
+                      likes={likes[question._id] ?? question.likes ?? 0}
+                      hasLiked={Boolean(userLikes[question._id])}
+                      onLike={() => handleLike(question._id)}
+                      context={cardContext}
+                      accent={accent}
+                      quickAnswerPreview={isPreview}
+                      titleAs="h3"
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Section B: one registration CTA */}
+          {grouped.locked.length > 0 && (
+            <GuestRegistrationCTA
+              lockedCount={grouped.locked.length}
+              hasReadable={grouped.readable.length > 0}
+              accent={accent}
+            />
+          )}
+
+          {/* Section C: remaining questions, titles only */}
+          {grouped.locked.length > 0 && (
+            <section aria-labelledby={`${uid}-more`}>
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id={`${uid}-more`} className={cn(SECTION_HEADING, "flex items-center gap-2")}>
+                  <Lock aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  {/* "More" only when free answers precede this list. */}
+                  {grouped.readable.length > 0 ? `More ${topic}interview questions` : `${topic}interview questions`}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {grouped.locked.length} {grouped.locked.length === 1 ? "question" : "questions"} · free account
+                </p>
+              </div>
+              <LockedQuestionList
+                items={grouped.locked.slice(0, visibleLocked)}
+                // Level label only where the page mixes levels (not on a level page).
+                showLevel={new Set(InterviewData.map((q) => q.level?.toLowerCase())).size > 1}
               />
-            );
-          })
-        ) : hasActiveFilters ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
-            <SearchX aria-hidden="true" className="mx-auto h-10 w-10 text-muted-foreground" />
-            <h2 className="mt-4 text-lg font-semibold text-foreground">No questions match your {filterNoun}</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              {searchOnly
-                ? "Try a shorter or different keyword, or reset the search to see every question."
-                : "Try a shorter keyword or a different level, or clear the filters to see every question."}
-            </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className={cn(
-                "mt-6 inline-flex h-11 items-center gap-2 rounded-full border-2 border-border px-5 text-sm font-semibold text-foreground transition-colors duration-200",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                accentHover
+              {grouped.locked.length > visibleLocked && (
+                <div className="mt-6 flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLocked((n) => n + LOCKED_LIST_PAGE_SIZE)}
+                    className={cn(
+                      "inline-flex h-11 items-center rounded-full border-2 border-border px-6 text-sm font-semibold text-foreground shadow-sm transition-colors duration-200",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                      accentHover
+                    )}
+                  >
+                    Show more questions
+                  </button>
+                  <p className="text-xs text-muted-foreground">
+                    Showing {Math.min(visibleLocked, grouped.locked.length)} of {grouped.locked.length}
+                  </p>
+                </div>
               )}
-            >
-              <RotateCcw aria-hidden="true" className="h-4 w-4" />
-              {resetLabel}
-            </button>
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
-            <Sparkles aria-hidden="true" className="mx-auto h-10 w-10 text-muted-foreground" />
-            <h2 className="mt-4 text-lg font-semibold text-foreground">No questions here yet</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              We&apos;re preparing questions for this topic. Check back soon or explore another category.
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* CTA for unauthenticated users */}
-      {!isAuthenticated && filteredData.some((question) => question.isLocked === true) && (
-        <UnlockQuestionsCTA />
-      )}
-
-      {/* Load More Button */}
-      {hasMoreItems && (
-        <div className="mt-8 flex flex-col items-center gap-2">
-          <button
-            type="button"
-            // Grow from what is on screen (a guest may start above visibleItems).
-            onClick={() => setVisibleItems(() => actualVisibleItems + PAGE_SIZE)}
-            className={cn(
-              "inline-flex h-11 items-center rounded-full border-2 border-border px-6 text-sm font-semibold text-foreground shadow-sm transition-colors duration-200",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              accentHover
-            )}
-          >
-            Load more questions
-          </button>
-          <p className="text-xs text-muted-foreground">
-            Showing {visibleData.length} of {filteredData.length}
-          </p>
+            </section>
+          )}
         </div>
+      ) : (
+        <>
+          {/* Interview Questions List */}
+          <div className="space-y-4 sm:space-y-5">
+            {visibleData.length > 0 ? (
+              visibleData.map((question, index) => {
+                // The server decides what is locked (lib/interview/redaction.ts) and
+                // strips locked answers before they reach the client. This flag
+                // only controls presentation.
+                const isPreview = question.quickAnswerPreview === true;
+                if (question.isLocked === true && !isPreview) {
+                  return <LockedQuestionCard key={question._id} question={question} />;
+                }
+
+                return (
+                  <QuestionCard
+                    key={question._id}
+                    question={question}
+                    index={index}
+                    isExpanded={Boolean(showAnswers[question._id])}
+                    onToggle={() => handleToggleAnswer(question._id)}
+                    likes={likes[question._id] ?? question.likes ?? 0}
+                    hasLiked={Boolean(userLikes[question._id])}
+                    onLike={() => handleLike(question._id)}
+                    context={cardContext}
+                    accent={accent}
+                    quickAnswerPreview={isPreview}
+                  />
+                );
+              })
+            ) : (
+              emptyState
+            )}
+          </div>
+
+          {/* CTA for unauthenticated users */}
+          {!isAuthenticated && filteredData.some((question) => question.isLocked === true) && (
+            <UnlockQuestionsCTA />
+          )}
+
+          {/* Load More Button */}
+          {hasMoreItems && (
+            <div className="mt-8 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                // Grow from what is on screen (a guest may start above visibleItems).
+                onClick={() => setVisibleItems(() => actualVisibleItems + PAGE_SIZE)}
+                className={cn(
+                  "inline-flex h-11 items-center rounded-full border-2 border-border px-6 text-sm font-semibold text-foreground shadow-sm transition-colors duration-200",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  accentHover
+                )}
+              >
+                Load more questions
+              </button>
+              <p className="text-xs text-muted-foreground">
+                Showing {visibleData.length} of {filteredData.length}
+              </p>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

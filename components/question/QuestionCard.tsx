@@ -41,6 +41,12 @@ interface QuestionCardProps {
    * reviewed quickAnswer. Adds the free-account note under it.
    */
   quickAnswerPreview?: boolean;
+  /**
+   * Heading level of the question title. Defaults to h2 (unchanged markup).
+   * The guest grouped layout nests cards under a section h2, so it passes h3;
+   * the card's section headings then step down to h4.
+   */
+  titleAs?: "h2" | "h3";
 }
 
 const ACCENT = {
@@ -64,13 +70,15 @@ function SectionHeading({
   icon: Icon,
   children,
   className,
+  as: Tag = "h3",
 }: {
   icon: React.ElementType;
   children: React.ReactNode;
   className?: string;
+  as?: "h3" | "h4";
 }) {
   return (
-    <h3
+    <Tag
       className={cn(
         "mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em]",
         className ?? "text-muted-foreground"
@@ -78,7 +86,7 @@ function SectionHeading({
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {children}
-    </h3>
+    </Tag>
   );
 }
 
@@ -109,7 +117,9 @@ export default function QuestionCard({
   context = "language",
   accent = "primary",
   quickAnswerPreview = false,
+  titleAs: TitleTag = "h2",
 }: QuestionCardProps) {
+  const sub = TitleTag === "h3" ? "h4" : "h3";
   const uid = useId();
   const titleId = `${uid}-title`;
   const panelId = `${uid}-panel`;
@@ -136,7 +146,7 @@ export default function QuestionCard({
 
   const codeSection = content.code && (
     <section>
-      <SectionHeading icon={Code2}>{labels.code}</SectionHeading>
+      <SectionHeading as={sub} icon={Code2}>{labels.code}</SectionHeading>
       <QuestionCodeBlock code={content.code.source} language={content.code.language} />
       {content.code.explanation && (
         <QuestionMarkdown
@@ -150,7 +160,7 @@ export default function QuestionCard({
 
   const realWorldSection = content.realWorldExample && (
     <section className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-3.5 sm:p-4">
-      <SectionHeading icon={Briefcase} className="text-emerald-800 dark:text-emerald-300">
+      <SectionHeading as={sub} icon={Briefcase} className="text-emerald-800 dark:text-emerald-300">
         {labels.realWorld}
       </SectionHeading>
       <QuestionMarkdown source={content.realWorldExample} category={question.category} />
@@ -190,12 +200,12 @@ export default function QuestionCard({
           <QuestionBadges category={question.category} level={question.level} type={question.type} />
         </div>
 
-        <h2
+        <TitleTag
           id={titleId}
           className="mt-2 break-words text-lg font-semibold leading-snug tracking-tight text-foreground md:text-xl"
         >
           {question.question}
-        </h2>
+        </TitleTag>
 
         <div className="mt-3 flex items-center justify-between gap-3">
           <button
@@ -263,7 +273,7 @@ export default function QuestionCard({
             <div className="space-y-3">
               {content.answerVariant === "quick" ? (
                 <section className="rounded-xl border border-blue-500/20 border-l-4 border-l-blue-500 bg-blue-500/[0.06] p-3.5 sm:p-4 dark:bg-blue-400/[0.07]">
-                  <SectionHeading icon={Zap} className="text-blue-700 dark:text-blue-300">
+                  <SectionHeading as={sub} icon={Zap} className="text-blue-700 dark:text-blue-300">
                     Quick interview answer
                   </SectionHeading>
                   <QuestionMarkdown
@@ -274,7 +284,7 @@ export default function QuestionCard({
                 </section>
               ) : (
                 <section>
-                  <SectionHeading icon={MessageSquareText}>Answer</SectionHeading>
+                  <SectionHeading as={sub} icon={MessageSquareText}>Answer</SectionHeading>
                   <QuestionMarkdown source={content.primaryAnswer} category={question.category} />
                 </section>
               )}
@@ -318,7 +328,7 @@ export default function QuestionCard({
             {/* 3. Detailed explanation */}
             {content.explanation && (
               <section>
-                <SectionHeading icon={BookOpen}>Detailed explanation</SectionHeading>
+                <SectionHeading as={sub} icon={BookOpen}>Detailed explanation</SectionHeading>
                 <QuestionMarkdown source={content.explanation} category={question.category} />
               </section>
             )}
@@ -339,7 +349,7 @@ export default function QuestionCard({
             {/* 6. Common interview mistakes */}
             {content.commonMistakes.length > 0 && (
               <section className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3.5 sm:p-4">
-                <SectionHeading icon={AlertTriangle} className="text-amber-800 dark:text-amber-300">
+                <SectionHeading as={sub} icon={AlertTriangle} className="text-amber-800 dark:text-amber-300">
                   Common interview mistakes
                 </SectionHeading>
                 <ul role="list" className="space-y-1.5">
@@ -359,7 +369,7 @@ export default function QuestionCard({
             {/* 7. Follow-up questions */}
             {content.followUpQuestions.length > 0 && (
               <section>
-                <SectionHeading icon={ListOrdered}>Follow-up questions</SectionHeading>
+                <SectionHeading as={sub} icon={ListOrdered}>Follow-up questions</SectionHeading>
                 {/* role="list" keeps list semantics in Safari when list-style is removed */}
                 <ol role="list" className="space-y-1.5">
                   {content.followUpQuestions.map((followUp, i) => (
@@ -379,7 +389,7 @@ export default function QuestionCard({
 
             {content.references.length > 0 && (
               <section className="border-t border-border/60 pt-3">
-                <SectionHeading icon={ExternalLink}>References</SectionHeading>
+                <SectionHeading as={sub} icon={ExternalLink}>References</SectionHeading>
                 <ul className="flex flex-wrap gap-2">
                   {content.references.map((ref) => (
                     <li key={ref.url}>
