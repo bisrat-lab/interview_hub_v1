@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { getPublicQuestions, redactQuestionsForViewer } from "@/lib/interview/redaction";
 import { getCachedGuestPublicQuestionIds, getCachedUserFavorites } from "@/lib/data/cachedFetchers";
+import { isGuestGroupedLayoutEnabled } from "@/lib/access/guestQuestionLayout";
 import { getQuestionsByFilters } from "@/lib/data/seo-fetchers";
 import { generateInterviewMetadata } from "@/lib/seo/metadata-generator";
 import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
@@ -91,6 +92,10 @@ const ProfessionFilterPage = async ({
   ]);
 
   const questionCount = questions.length;
+  // Guest grouped layout on level pages: presentation only, decided from
+  // sign-in state and route. The list below is redacted identically either way.
+  const groupedGuestLayout =
+    !userId && isGuestGroupedLayoutEnabled({ model: "profession", categorySlug: role, filter });
 
   // Structured data: only category-public answers displayed on this page.
   const faqSchema = generateFAQSchema(getPublicQuestions(questions, publicIds));
@@ -147,6 +152,8 @@ const ProfessionFilterPage = async ({
             InterviewData={redactQuestionsForViewer(questions, Boolean(userId), publicIds)}
             category={role}
             userFavorites={userFavorites}
+            guestLayout={groupedGuestLayout ? "grouped" : "default"}
+            guestTopicLabel={`${filterType === "level" ? levelLabel : capitalizedFilter} ${capitalizedRole}`}
           />
 
           {/* SEO Content: Why These Questions Matter */}

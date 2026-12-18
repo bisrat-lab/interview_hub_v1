@@ -8,6 +8,9 @@ interface InterviewListProps {
   InterviewData: InterviewQuestion[];
   category: string;
   userFavorites: string[];
+  /** Guest grouped layout (see BaseInterviewList). */
+  guestLayout?: "default" | "grouped";
+  guestTopicLabel?: string;
 }
 
 /**
@@ -18,6 +21,8 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
   InterviewData,
   category,
   userFavorites,
+  guestLayout,
+  guestTopicLabel,
 }) => {
   return (
     <BaseInterviewList
@@ -28,6 +33,8 @@ const RoleInterviewList: React.FC<InterviewListProps> = ({
       cardContext="role"
       accent="secondary"
       searchOnly
+      guestLayout={guestLayout}
+      guestTopicLabel={guestTopicLabel}
     />
   );
 };

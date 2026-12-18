@@ -16,6 +16,7 @@ import {
 } from "@/lib/data/cachedFetchers";
 import { getQuestionsByFilters } from "@/lib/data/seo-fetchers";
 import { generateInterviewMetadata } from "@/lib/seo/metadata-generator";
+import { isGuestGroupedLayoutEnabled } from "@/lib/access/guestQuestionLayout";
 import { generateFAQSchema, generateBreadcrumbSchema, generateJSONLD } from "@/lib/seo/structured-data";
 import { getBreadcrumbItems } from "@/lib/seo/internal-links";
 import {
@@ -111,6 +112,10 @@ const LanguageFilterPage = async ({
 
   const questionCount = questions.length;
   const previewCount = countPreviewsOnPage(questions, previews);
+  // Guest grouped layout (all level pages): presentation only, decided from sign-in
+  // state and route. The list below is redacted identically either way.
+  const groupedGuestLayout =
+    !userId && isGuestGroupedLayoutEnabled({ model: "interview", categorySlug: category, filter });
 
   // Structured data: only category-public (fully free) answers displayed on
   // this page. Quick-answer previews are deliberately left out of FAQ markup
@@ -234,6 +239,8 @@ const LanguageFilterPage = async ({
             category={category}
             userFavorites={userFavorites}
             guestInitialVisibleCount={getGuestInitialVisibleCount(questions, previews)}
+            guestLayout={groupedGuestLayout ? "grouped" : "default"}
+            guestTopicLabel={`${capitalizedCategory} ${capitalizedFilter}`}
           />
 
           {/* SEO Content: Why These Questions Matter */}

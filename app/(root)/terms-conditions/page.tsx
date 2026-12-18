@@ -75,8 +75,8 @@ const TermsConditionsPage = () => {
             </h2>
             <div className="mt-2">
               Questions? Reach us at{' '}
-              <Link href="mailto:support@interviewprep.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                support@devvlt.com
+              <Link href="mailto:team@devpluspro.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                team@devpluspro.com
               </Link>{' '}
               or{' '}
               <Link href="https://t.me/interviewprep" className="text-indigo-600 dark:text-indigo-400 hover:underline">

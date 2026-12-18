@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { taxonomyKey } from "@/lib/interview/taxonomy";
+import { isStrictGuestAccessPolicy } from "@/lib/access/guestAccessPolicy";
 import type { QuestionModelKind } from "@/lib/data/questionQuery";
 
 /**
@@ -30,7 +31,9 @@ import type { QuestionModelKind } from "@/lib/data/questionQuery";
  *
  * Switches (any one of them turns previews off; none touches MongoDB):
  * - Everything:   `enabled: false` on QUICK_ANSWER_PREVIEW_PILOT (redeploy), or
- *                 env QUICK_ANSWER_PREVIEW_PILOT=off (restart).
+ *                 env QUICK_ANSWER_PREVIEW_PILOT=off (restart), or the strict
+ *                 guest access policy, env GUEST_ACCESS_POLICY=strict
+ *                 (lib/access/guestAccessPolicy.ts).
  * - One scope:    `enabled: false` on that scope (redeploy), or list its `id` in
  *                 env QUICK_ANSWER_PREVIEW_DISABLED_SCOPES, comma-separated
  *                 (restart), e.g. "interview:javascript:medium".
@@ -204,12 +207,17 @@ export const QUICK_ANSWER_PREVIEW_PILOT: QuickAnswerPreviewPilot = {
   ],
 };
 
-/** Runtime kill switch on top of the code flag. Read per call (server env, not inlined). */
+/**
+ * Runtime kill switch on top of the code flag. Read per call (server env, not inlined).
+ * The strict guest access policy (lib/access/guestAccessPolicy.ts) also turns
+ * every preview off, without touching the approval lists below.
+ */
 export function isQuickAnswerPreviewPilotEnabled(
   pilot: QuickAnswerPreviewPilot = QUICK_ANSWER_PREVIEW_PILOT,
   env: Record<string, string | undefined> = process.env
 ): boolean {
   if (!pilot.enabled) return false;
+  if (isStrictGuestAccessPolicy(env)) return false;
   const flag = env.QUICK_ANSWER_PREVIEW_PILOT?.trim().toLowerCase();
   return !(flag === "off" || flag === "false" || flag === "0" || flag === "disabled");
 }

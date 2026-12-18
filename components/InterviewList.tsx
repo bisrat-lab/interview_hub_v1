@@ -10,6 +10,9 @@ interface InterviewListProps {
   userFavorites: string[];
   /** Guest first-load window (see BaseInterviewList). */
   guestInitialVisibleCount?: number;
+  /** Guest grouped layout (see BaseInterviewList). */
+  guestLayout?: "default" | "grouped";
+  guestTopicLabel?: string;
 }
 
 const InterviewList: React.FC<InterviewListProps> = ({
@@ -17,6 +20,8 @@ const InterviewList: React.FC<InterviewListProps> = ({
   category,
   userFavorites,
   guestInitialVisibleCount,
+  guestLayout,
+  guestTopicLabel,
 }) => {
   return (
     <BaseInterviewList
@@ -25,6 +30,8 @@ const InterviewList: React.FC<InterviewListProps> = ({
       userFavorites={userFavorites}
       onLike={updateLike}
       guestInitialVisibleCount={guestInitialVisibleCount}
+      guestLayout={guestLayout}
+      guestTopicLabel={guestTopicLabel}
       levelOptions={[
         { value: "easy", label: "Easy" },
         { value: "medium", label: "Medium" },
